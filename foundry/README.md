@@ -22,7 +22,7 @@ behaves the same from any folder of the design system.
 | Command | Does |
 |---|---|
 | `check:config` | Validates `foundry.config.json` against the schema; exits 1 on any problem |
-| `typecheck` | Type-checks Foundry's own code |
+| `typecheck` | Type-checks Foundry's own code, then (inside a design system) the content modules its config names, against Foundry's formats |
 | `tokens:css [file]` | Writes the token CSS: `dist/tokens.css` under the design system's root, or the file given (from the working folder) |
 | `contrast [--failures-only] [tokens.json]` | WCAG contrast of every pair in the token file's contrast rules, in every mode of the tested collection; exits 1 on a failure |
 | `contrast:failures` | The same, listing only failing pairs |
@@ -37,6 +37,17 @@ A design system calls Foundry from its own scripts, which keep their names, for 
 
 The token CSS takes every name from the config. Two things are code: font weights by Figma style name (Thin …
 Extra Bold), and the folder diagram sources are found under (`docs/`).
+
+## Content formats
+
+`format/` holds the shapes Foundry reads from a design system, as types only: component definitions (`components.ts`),
+the contract of events, inputs and slots (`contract.ts`), documentation entries (`docs.ts`), guidelines and patterns
+(`guidelines.ts`), the AI export's content module (`ai.ts`) and the MCP server's profile (`mcp.ts`). A design system's
+own tables may keep their own copies of these types (its package declarations then never import Foundry); Foundry reads
+them structurally.
+
+`targets/react/mapping.ts` is the React mapping: a definition and its contract become React props (camelCase names,
+`on` + event, `children` for the default slot, State through CSS, `disabled` and the contract's state inputs).
 
 ## The config
 

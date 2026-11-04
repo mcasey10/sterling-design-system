@@ -84,7 +84,7 @@ export interface FoundryConfig {
   addresses?: { module: Path; pluginModule?: Path; pages?: string[]; viewOnly?: string; maintainerDocs?: Path[] };
   ai?: { out: Path; files: string[]; extensionKey?: string; content?: Path; codeTargets?: string[] };
   mcp?: { folder: Path; serverName: string; releaseFile?: string; profile?: Path; fixture?: Path; codeBlock?: string };
-  targets?: Record<string, { kind: string; folder: Path; index?: Path; coded?: Path; package?: object; storybook?: object; css?: object; examples?: object }>;
+  targets?: Record<string, Target>;
   checks?: {
     on?: string[];
     terms?: {
@@ -109,6 +109,20 @@ export interface FoundryConfig {
     demoKit?: Record<string, string>;
     replay?: Record<string, string>;
   };
+}
+
+/** One code target (React today). */
+export interface Target {
+  kind: string;
+  folder: Path;
+  /** The file whose exports are the package's API. */
+  index?: Path;
+  /** The coded table: design-system component name → the target's component and its source file. */
+  coded?: Path;
+  package?: { name: string; [key: string]: unknown };
+  storybook?: { static?: Path; iconDocs?: string; [key: string]: unknown };
+  css?: Record<string, unknown>;
+  examples?: Record<string, unknown>;
 }
 
 /** What loadConfig (load.mjs) returns. */

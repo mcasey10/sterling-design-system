@@ -13,3 +13,5 @@ All notable changes to Foundry are recorded here. The format follows
 - The token pipeline (`tokens/`): `tokens:css`, `contrast`, `contrast:failures`, `check:tokens`, `diagrams`,
   `check:diagrams`, with the shared loader (`load.mjs`), the CSS generator (`css.mjs`) and the name rule for any
   prefix (`names.mjs`). Everything the CSS, the checks and the diagrams name comes from the config.
+- The content formats (`format/`: components, contract, docs, guidelines, the AI export's content, the MCP profile)
+  and the React mapping (`targets/react/mapping.ts`). `typecheck` also checks the design system's content modules.

@@ -7,8 +7,10 @@
 // through Foundry's own tsx. Exit code: the command's, or 1 if the config can't be used.
 
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, relative } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ConfigError, FORMATS, SCHEMA_FILE, loadConfig } from "../config/load.mjs";
 
@@ -27,7 +29,7 @@ const COMMANDS = {
   diagrams: { file: "tokens/render-diagrams.mjs", about: "Render every Mermaid diagram (themed ones per color mode)" },
   "check:diagrams": { file: "tokens/check-diagrams.mjs", about: "Every diagram's SVGs are current with their source" },
   "check:config": { builtIn: checkConfig, about: "Validate foundry.config.json against Foundry's schema" },
-  typecheck: { builtIn: typecheck, config: false, about: "Type-check Foundry's own code" },
+  typecheck: { builtIn: typecheck, config: false, about: "Type-check Foundry's own code, then the design system's content modules" },
 };
 
 function usage() {
@@ -48,11 +50,34 @@ function checkConfig({ file, config }) {
   return 0;
 }
 
+/**
+ * Foundry's own code; then, when run inside a design system, the content modules its config names (the AI export's
+ * words, the MCP profile), with Foundry's compiler settings, so they match the formats Foundry reads.
+ */
 function typecheck() {
   const tsc = join(dirname(require.resolve("typescript/package.json")), "bin", "tsc");
-  const result = spawnSync(process.execPath, [tsc, "--noEmit", "-p", join(foundry, "tsconfig.json")], { stdio: "inherit" });
-  if (result.status === 0) console.log("Foundry type-checks — 0 problem(s).");
-  return result.status ?? 1;
+  const run = (project) => spawnSync(process.execPath, [tsc, "--noEmit", "-p", project], { stdio: "inherit" }).status ?? 1;
+  const own = run(join(foundry, "tsconfig.json"));
+  if (own !== 0) return own;
+  console.log("Foundry type-checks — 0 problem(s).");
+  let loaded = null;
+  try {
+    loaded = loadConfig({ config: configOption });
+  } catch (error) {
+    if (!(error instanceof ConfigError)) throw error;
+  }
+  const modules = loaded ? [loaded.config.ai?.content, loaded.config.mcp?.profile].filter(Boolean).map((path) => resolve(loaded.root, path)) : [];
+  if (!modules.length) return 0;
+  const dir = mkdtempSync(join(tmpdir(), "foundry-typecheck-"));
+  try {
+    const project = join(dir, "tsconfig.json");
+    writeFileSync(project, JSON.stringify({ extends: join(foundry, "tsconfig.json"), compilerOptions: { typeRoots: [join(foundry, "node_modules", "@types")] }, files: modules, include: [] }));
+    const status = run(project);
+    if (status === 0) console.log(`${loaded.config.designSystem.name}'s content modules type-check against Foundry's formats (${modules.map(shown).join(", ")}) — 0 problem(s).`);
+    return status;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 const args = process.argv.slice(2);

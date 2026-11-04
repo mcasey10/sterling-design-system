@@ -4,12 +4,14 @@
 // Usage: npm run export:ai
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { loadConfig } from "../../foundry/config/load.mjs";
 import { buildExport } from "./lib/ai-export";
 
-const out = resolve(dirname(fileURLToPath(import.meta.url)), "../../ai");
+// The export folder, from the design system's root (foundry.config.json `ai.out`).
+const { root, config } = loadConfig();
+const out = resolve(root, config.ai.out);
 mkdirSync(out, { recursive: true });
 const files = buildExport();
 for (const [name, text] of Object.entries(files)) writeFileSync(resolve(out, name), text);
-console.log(`Wrote ai/: ${Object.keys(files).join(", ")}.`);
+console.log(`Wrote ${config.ai.out}/: ${Object.keys(files).join(", ")}.`);

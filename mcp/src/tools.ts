@@ -1,9 +1,11 @@
 // The server's tools: what each is called, what it tells a client about itself, and what it returns. Every
 // tool is read-only and answers from the bundled export (data.ts). The logic is plain functions over that
-// data, so the tests call it directly; server.ts only wires it to the protocol.
+// data, so the tests call it directly; server.ts only wires it to the protocol. Every sentence that is the
+// design system's own (titles, descriptions, argument descriptions, some replies) comes from its profile.
 
 import { z } from "zod";
-import { COMPONENTS, EXTENSION, ICONS, INDEX, PATTERNS, SECTIONS, TOKENS, type ComponentEntry, type TokenNode } from "./data";
+import PROFILE from "@foundry-mcp/profile";
+import { CODE_BLOCK, COMPONENTS, EXTENSION, ICONS, INDEX, PATTERNS, PREFIX, SECTIONS, TOKENS, type ComponentEntry, type TokenNode } from "./data";
 import { closest, indexBy, norm, type Candidate } from "./lookup";
 import { TOOL_NAMES, type ToolName } from "./tool-names";
 
@@ -20,24 +22,29 @@ const list = (names: string[]) => names.join(", ");
 // ---------------------------------------------------------------- components
 
 const categoryOf = (name: string) => name.split("/")[0];
-/** The component folders, alphabetically after Controls, with Icon last. */
-export const CATEGORIES = [...[...new Set(COMPONENTS.map((c) => categoryOf(c.name)))].sort((a, b) => Number(b === "Controls") - Number(a === "Controls") || a.localeCompare(b)), "Icon"];
+const { first: FIRST, last: ICON_CATEGORY } = PROFILE.categories;
+/** The component folders, alphabetically after the profile's first, with the icons' category last. */
+export const CATEGORIES = [...[...new Set(COMPONENTS.map((c) => categoryOf(c.name)))].sort((a, b) => Number(b === FIRST) - Number(a === FIRST) || a.localeCompare(b)), ICON_CATEGORY];
+/** "icon": the icons' category as names are matched. */
+const ICON_KEY = norm(ICON_CATEGORY);
 const leafOf = (name: string) => name.slice(name.indexOf("/") + 1);
+/** A component's code block (mcp.codeBlock): its component name and props in the target the tools describe. */
+const codeOf = (c: ComponentEntry): ComponentEntry["react"] => (c as unknown as Record<string, ComponentEntry["react"]>)[CODE_BLOCK];
 
-const componentIndex = indexBy(COMPONENTS, (c) => [c.name, c.react.component, leafOf(c.name), c.id]);
+const componentIndex = indexBy(COMPONENTS, (c) => [c.name, codeOf(c).component, leafOf(c.name), c.id]);
 /** "search" → "search", "chevrondown" → "chevron-down": an icon's name by its letters. */
 const iconIndex = new Map(ICONS.names.map((full) => [norm(leafOf(full)), leafOf(full)]));
 const componentCandidates: Candidate[] = [
-  ...COMPONENTS.map((c) => ({ label: `${c.name} (${c.react.component})`, keys: [c.name, c.react.component, leafOf(c.name)] })),
+  ...COMPONENTS.map((c) => ({ label: `${c.name} (${codeOf(c).component})`, keys: [c.name, codeOf(c).component, leafOf(c.name)] })),
   ...ICONS.names.map((full) => ({ label: full, keys: [full, leafOf(full)] })),
 ];
 const iconCandidates: Candidate[] = ICONS.names.map((full) => ({ label: full, keys: [leafOf(full)] }));
 
-const summaryOf = (c: ComponentEntry) => ({ name: c.name, react: c.react.component, category: categoryOf(c.name), description: c.description });
+const summaryOf = (c: ComponentEntry) => ({ name: c.name, react: codeOf(c).component, category: categoryOf(c.name), description: c.description });
 const iconSummary = () => ({
   name: ICONS.name,
-  react: ICONS.react.component,
-  category: "Icon",
+  react: codeOf(ICONS).component,
+  category: ICON_CATEGORY,
   description: `${ICONS.names.length} icons that share one entry: ${ICONS.details}`,
   names: ICONS.names,
 });
@@ -46,14 +53,14 @@ export function listComponents(category?: string): Result {
   if (!category) return ok({ count: COMPONENTS.length, categories: CATEGORIES, package: INDEX.package, components: COMPONENTS.map(summaryOf), icons: iconSummary() });
   const wanted = CATEGORIES.find((c) => norm(c) === norm(category) || norm(`${c}s`) === norm(category));
   if (!wanted) return fail(`No category named "${category}".`, [], `Categories: ${list(CATEGORIES)}.`);
-  if (wanted === "Icon") return ok({ count: 0, category: wanted, components: [], icons: iconSummary() });
+  if (wanted === ICON_CATEGORY) return ok({ count: 0, category: wanted, components: [], icons: iconSummary() });
   const components = COMPONENTS.filter((c) => categoryOf(c.name) === wanted).map(summaryOf);
   return ok({ count: components.length, category: wanted, components });
 }
 
 /** The shared Icon entry, saying which icon was asked for when one was. */
 const iconResult = (icon?: string) => ({
-  ...(icon ? { requested: { icon, figmaName: `Icon/${icon}`, react: `<Icon name="${icon}" />` } } : {}),
+  ...(icon ? { requested: { icon, figmaName: `${ICON_CATEGORY}/${icon}`, react: PROFILE.messages.iconSnippet(icon) } } : {}),
   ...ICONS,
 });
 
@@ -61,12 +68,12 @@ export function getComponent(name: string): Result {
   const key = norm(name);
   const component = componentIndex.get(key);
   if (component) return ok(component);
-  if (key === "icon" || key === "icons") return ok(iconResult());
+  if (key === ICON_KEY || key === `${ICON_KEY}s`) return ok(iconResult());
   // "Icon/search", "IconSearch", or the bare "search" when no component answers to it.
-  const icon = iconIndex.get(key.startsWith("icon") ? key.slice(4) : key) ?? iconIndex.get(key);
+  const icon = iconIndex.get(key.startsWith(ICON_KEY) ? key.slice(ICON_KEY.length) : key) ?? iconIndex.get(key);
   if (icon) return ok(iconResult(icon));
-  if (key.startsWith("icon") && name.includes("/")) {
-    return fail(`No icon named "${leafOf(name)}".`, suggest(leafOf(name), iconCandidates, ["icon"]), `Sterling has ${ICONS.names.length} icons; get_component("Icon") lists them.`);
+  if (key.startsWith(ICON_KEY) && name.includes("/")) {
+    return fail(`No icon named "${leafOf(name)}".`, suggest(leafOf(name), iconCandidates, ["icon"]), PROFILE.messages.iconCount(ICONS.names.length));
   }
   return fail(`No component named "${name}".`, suggest(name, componentCandidates, ["component", "icon"]), "Call list_components to see every component.");
 }
@@ -236,8 +243,8 @@ interface Doc {
 
 const DOCS: Doc[] = [
   ...COMPONENTS.map((c): Doc => ({
-    type: "component", name: c.name, aliases: [c.react.component],
-    text: [c.description, c.details, `Use when: ${c.useWhen}`, `Don't use when: ${c.dontUseWhen}`, ...c.react.props.map((p) => (p.note ? `${p.name}: ${p.note}` : p.name))],
+    type: "component", name: c.name, aliases: [codeOf(c).component],
+    text: [c.description, c.details, `Use when: ${c.useWhen}`, `Don't use when: ${c.dontUseWhen}`, ...codeOf(c).props.map((p) => (p.note ? `${p.name}: ${p.note}` : p.name))],
     tool: "get_component", argument: { name: c.name },
   })),
   ...ICONS.names.map((full): Doc => ({
@@ -313,7 +320,7 @@ function labelOf(doc: Doc): string {
 function suggest(name: string, candidates: Candidate[], types: Doc["type"][]): string[] {
   const typos = closest(name, candidates);
   // "DataTable" → data, table. Short words say too little to match on.
-  const words = [...new Set(name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && w !== "icon" && w !== "stl"))];
+  const words = [...new Set(name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && w !== ICON_KEY && w !== PREFIX))];
   const about = words.length ? rank(words, words.join(" ")).filter((s) => types.includes(s.doc.type)).slice(0, 3).map((s) => labelOf(s.doc)) : [];
   return [...new Set([...typos, ...about])].slice(0, 5);
 }
@@ -321,7 +328,7 @@ function suggest(name: string, candidates: Candidate[], types: Doc["type"][]): s
 export function search(query: string): Result {
   const phrase = query.trim().toLowerCase();
   const words = [...new Set(phrase.split(/[^a-z0-9/-]+/).filter((w) => w.length > 1))];
-  if (!words.length) return fail("Give search a word or phrase of two or more letters, for example \"sort\" or \"empty state\".");
+  if (!words.length) return fail(PROFILE.messages.searchEmpty);
   const scored = rank(words, phrase);
   const results = scored.slice(0, SEARCH_LIMIT).map(({ doc }) => ({ type: doc.type, name: doc.name, excerpt: excerpt(doc, words), tool: doc.tool, arguments: doc.argument }));
   return ok({
@@ -346,96 +353,31 @@ export interface Tool {
   run: (args: Record<string, string | undefined>) => Result;
 }
 
-const example = <T extends { name: string }>(items: T[]) => list(items.map((item) => item.name));
-const patternNames = PATTERNS.map((p) => p.name).join("; ");
+/** What a tool's wording may use. */
+const FACTS = { categories: CATEGORIES, collections: COLLECTIONS, modesOf, sections: SECTIONS, patterns: PATTERNS, iconCount: ICONS.names.length, searchLimit: SEARCH_LIMIT };
+const WORDING = PROFILE.tools(FACTS);
+/** A string argument, required or optional, described as the profile says. */
+const arg = (tool: ToolName, name: string, optional = false) => {
+  const description = WORDING[tool]?.args?.[name];
+  if (!description) throw new Error(`The profile describes no argument ${name} of ${tool}`);
+  return optional ? z.string().optional().describe(description) : z.string().describe(description);
+};
+/** A tool's title, description and arguments from the profile, with its logic. */
+const tool = (name: ToolName, input: z.ZodRawShape, run: Tool["run"]): Tool => {
+  const wording = WORDING[name];
+  if (!wording) throw new Error(`The profile has no wording for the ${name} tool`);
+  return { name, title: wording.title, description: wording.description, input, run };
+};
 
 export const TOOLS: Tool[] = [
-  {
-    name: "list_components",
-    title: "List Sterling components",
-    description:
-      "List Sterling's components with a one-line description of each. Call this first to see what exists before designing or coding " +
-      "a screen: Sterling has no components beyond these. Optional `category` narrows the list to one folder: " +
-      `${list(CATEGORIES.slice(0, -1))}, or ${CATEGORIES[CATEGORIES.length - 1]}. Returns each component's Figma name, React component ` +
-      "name, and description, and, with no category, how to install the React package and import its components and styles. Use " +
-      "get_component for the full entry.",
-    input: { category: z.string().optional().describe(`One of: ${list(CATEGORIES)}. Leave out for every component.`) },
-    run: (args) => listComponents(args.category),
-  },
-  {
-    name: "get_component",
-    title: "Get a Sterling component",
-    description:
-      "Get everything about one Sterling component: what it is for, when to use it and when not to, its Figma variant and component " +
-      "properties, its React props (each with the Figma property it stands for), how each state is expressed in code, and links to " +
-      'Storybook and Figma. `name` accepts the Figma name ("Grid/Data grid"), the React name ("DataGrid"), or an icon ("Icon/search"), ' +
-      `in any letter case. All ${ICONS.names.length} icons share one entry. An unknown name returns an error listing the closest matches.`,
-    input: { name: z.string().describe('A Figma name ("Grid/Data grid"), a React component name ("DataGrid"), or an icon ("Icon/search").') },
-    run: (args) => getComponent(args.name ?? ""),
-  },
-  {
-    name: "get_tokens",
-    title: "List Sterling design tokens",
-    description:
-      `List Sterling's design tokens. With no arguments, returns the collections (${list(COLLECTIONS)}), how many tokens each has, ` +
-      "and their modes. With `collection`, returns every token in it: name, CSS custom property or class, value, and description. " +
-      `Optional \`mode\` gives values for one mode: ${modesOf("color").join(" or ")} for color; ${list(modesOf("density").slice(0, -1))}, or ` +
-      `${modesOf("density").slice(-1)[0]} for density. Use semantic color tokens, not primitives, in designs and code.`,
-    input: {
-      collection: z.string().optional().describe(`One of: ${list(COLLECTIONS)}. Leave out for an overview of the collections.`),
-      mode: z.string().optional().describe(`${list(modesOf("color"))} (color) or ${list(modesOf("density"))} (density). Leave out for every mode.`),
-    },
-    run: (args) => getTokens(args.collection, args.mode),
-  },
-  {
-    name: "get_token",
-    title: "Get a Sterling design token",
-    description:
-      "Get one Sterling design token: its type, description, CSS custom property or class, the token it aliases, and its value in every " +
-      'mode with the value it resolves to. `name` accepts the Figma name ("surface/background"), the CSS name ' +
-      '("--stl-color-surface-background"), the DTCG path ("color.surface.background"), or a text style ("Body"). An unknown name ' +
-      "returns an error listing the closest matches.",
-    input: { name: z.string().describe('A token name in any of its forms: "surface/background", "--stl-color-surface-background", "color.surface.background", or "Body".') },
-    run: (args) => getToken(args.name ?? ""),
-  },
-  {
-    name: "list_guidelines",
-    title: "List Sterling guidelines and patterns",
-    description:
-      `List Sterling's ${SECTIONS.length} guideline sections (the rules) and ${PATTERNS.length} patterns (complete compositions), each with a ` +
-      "one-line summary. Call this to see which rules and patterns exist before reading one with get_guideline or get_pattern.",
-    input: {},
-    run: () => listGuidelines(),
-  },
-  {
-    name: "get_guideline",
-    title: "Get a Sterling guideline section",
-    description:
-      `Get one section of Sterling's design guidelines: its rules, and its do / don't pairs. Sections: ${example(SECTIONS)}. Call this ` +
-      "before making a decision the section covers, for example Accessibility for focus and contrast, or Data display for numbers, " +
-      "column widths, and sorting.",
-    input: { section: z.string().describe(`One of: ${example(SECTIONS)}.`) },
-    run: (args) => getGuideline(args.section ?? ""),
-  },
-  {
-    name: "get_pattern",
-    title: "Get a Sterling pattern",
-    description:
-      "Get one Sterling pattern: a complete composition, with when to use it, when not to, and its numbered steps. Patterns: " +
-      `${patternNames}. Call this before building a screen or a flow the pattern covers.`,
-    input: { name: z.string().describe(`One of: ${patternNames}.`) },
-    run: (args) => getPattern(args.name ?? ""),
-  },
-  {
-    name: "search",
-    title: "Search Sterling",
-    description:
-      'Search Sterling\'s components, guidelines, patterns, and tokens for a word or phrase, for example "sort", "disabled", or ' +
-      '"empty state". Use this when you don\'t know which component, guideline section, pattern, or token covers a question. Returns ' +
-      `the best matches (up to ${SEARCH_LIMIT}) with their type, name, a short excerpt, and the tool to call for the full entry.`,
-    input: { query: z.string().describe('A word or short phrase, for example "sort" or "empty state".') },
-    run: (args) => search(args.query ?? ""),
-  },
+  tool("list_components", { category: arg("list_components", "category", true) }, (args) => listComponents(args.category)),
+  tool("get_component", { name: arg("get_component", "name") }, (args) => getComponent(args.name ?? "")),
+  tool("get_tokens", { collection: arg("get_tokens", "collection", true), mode: arg("get_tokens", "mode", true) }, (args) => getTokens(args.collection, args.mode)),
+  tool("get_token", { name: arg("get_token", "name") }, (args) => getToken(args.name ?? "")),
+  tool("list_guidelines", {}, () => listGuidelines()),
+  tool("get_guideline", { section: arg("get_guideline", "section") }, (args) => getGuideline(args.section ?? "")),
+  tool("get_pattern", { name: arg("get_pattern", "name") }, (args) => getPattern(args.name ?? "")),
+  tool("search", { query: arg("search", "query") }, (args) => search(args.query ?? "")),
 ];
 
 if (TOOLS.map((t) => t.name).join() !== TOOL_NAMES.join()) throw new Error("TOOLS and TOOL_NAMES list different tools");

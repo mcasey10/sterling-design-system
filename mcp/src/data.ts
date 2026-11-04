@@ -1,11 +1,14 @@
-// The export, as bundled: a copy of ../ai made by scripts/build.mjs, with the shapes the tools rely on.
-// The server reads nothing from disk at run time.
+// The export, as bundled: a copy of the design system's ai/ made by the build, with the shapes the tools rely on,
+// and the settings the server takes from foundry.config.json. The server reads nothing from disk at run time.
+// "@foundry-mcp/data" (the copy) and "@foundry-mcp/config" (foundry.config.json) are aliases the build, the
+// type-check and the tests resolve to the design system's own files.
 
-import componentsJson from "../data/components.json";
-import guidelinesJson from "../data/guidelines.json";
-import indexJson from "../data/index.json";
-import metaJson from "../data/meta.json";
-import tokensJson from "../data/tokens.dtcg.json";
+import componentsJson from "@foundry-mcp/data/components.json";
+import guidelinesJson from "@foundry-mcp/data/guidelines.json";
+import indexJson from "@foundry-mcp/data/index.json";
+import metaJson from "@foundry-mcp/data/meta.json";
+import tokensJson from "@foundry-mcp/data/tokens.dtcg.json";
+import { ai, mcp, tokens } from "@foundry-mcp/config";
 
 export interface Related {
   type: string;
@@ -75,5 +78,11 @@ export const ICONS = (componentsJson as unknown as { icons: IconEntry }).icons;
 export const SECTIONS = (guidelinesJson as { sections: Section[] }).sections;
 export const PATTERNS = (guidelinesJson as { patterns: Pattern[] }).patterns;
 export const TOKENS = tokensJson as TokenNode;
-/** The key of Sterling's own data in a token's $extensions. */
-export const EXTENSION = "io.github.mcasey10.sterling";
+/** The key of the design system's own data in a token's $extensions (ai.extensionKey). */
+export const EXTENSION: string = ai.extensionKey;
+/** The block of each component entry the tools read (mcp.codeBlock). Replies keep the block under its own key. */
+export const CODE_BLOCK: string = mcp.codeBlock;
+/** The name a client registers the server under (mcp.serverName). */
+export const SERVER_NAME: string = mcp.serverName;
+/** The design system's code prefix (tokens.prefix): a word search never matches on. */
+export const PREFIX: string = tokens.prefix;

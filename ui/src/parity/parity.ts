@@ -1,7 +1,7 @@
 // Parity between the Figma library and the coded components. Both are built from definitions/components.ts;
-// this module says how a definition maps to code, and reports where a coded component doesn't follow it.
+// this module reports where a coded component doesn't follow its definition, and where a contract entry breaks
+// the format. How a definition maps to code is Foundry's React mapping (foundry/targets/react/mapping.ts):
 //
-// The mapping:
 //   • A property name becomes camelCase: "Show icon" → showIcon. Values keep the same strings.
 //   • Every variant property except State is a prop, typed from the definition with
 //     VariantValue<"Controls/Button", "Kind">, so its values can't differ.
@@ -19,90 +19,13 @@
 
 import type { ComponentDef } from "../../../definitions/components";
 // Types only: the contract's data is passed in by the scripts that read it, so nothing under src/ imports it.
-import type { ComponentContract, Member } from "../../../definitions/contract";
+import type { ComponentContract } from "../../../definitions/contract";
+import { CSS_STATES, DISABLED, REST, propName, stateParts, type CodedComponent } from "../../../foundry/targets/react/mapping";
 
-/** Figma State values that code expresses with a CSS pseudo-class instead of a prop. */
-export const CSS_STATES: Record<string, string> = { hover: ":hover", pressed: ":active", focus: ":focus-visible" };
-/** The Figma State value that code expresses with the boolean prop of the same name. */
-export const DISABLED = "disabled";
-/** The Figma State value that means "no state": nothing in code. */
-export const REST = "default";
-
-/** A coded component's entry in coded.ts. */
-export interface ReactComponent {
-  /** The React component's name, as its source file exports it. */
-  component: string;
-  /** The component's source file, relative to ui/. */
-  source: string;
-}
-
-/** A coded component with everything its definition and contract give it in React (built by codedComponent). */
-export interface CodedComponent extends ReactComponent {
-  /** The component's design props, by code name. */
-  props: readonly string[];
-  /** State parts expressed by a prop: Figma part → the prop, e.g. { selected: "selected", error: "validation" }. */
-  stateProps?: Record<string, string>;
-  /** Figma properties with no prop in code: Figma name → reason. */
-  figmaOnly?: Record<string, string>;
-  /** Props in `props` with no Figma property: code name → reason. */
-  codeOnly?: Record<string, string>;
-}
-
-/** "Show icon" → "showIcon" */
-export function propName(figmaName: string): string {
-  const [first, ...rest] = figmaName.trim().split(/\s+/);
-  return first.toLowerCase() + rest.map((word) => word[0].toUpperCase() + word.slice(1)).join("");
-}
-
-/** The parts of a State value: "error-focus" → ["error", "focus"]. */
-export const stateParts = (value: string): string[] => value.split("-");
-
-// ---------------------------------------------------------------- the React mapping of definitions/contract.ts
-
-/** A member's React name: an event keeps its name after "on" (remove → onRemove), the default slot is children. */
-export function reactMemberName(member: Member): string {
-  if ("event" in member) return `on${member.event[0].toUpperCase()}${member.event.slice(1)}`;
-  if ("slot" in member) return member.slot === "default" ? "children" : member.slot;
-  return member.input;
-}
-
-/**
- * A component's React props, in order: its variant axes except State, then its properties (a slot is
- * children), then its state inputs (`disabled` last unless the contract lists it), then the contract's members.
- * Axes and properties the contract marks notInCode are left out.
- */
-export function reactProps(def: ComponentDef, contract: ComponentContract = {}): string[] {
-  const notInCode = contract.notInCode ?? {};
-  const props: string[] = [];
-  for (const axis of Object.keys(def.variants)) {
-    if (axis !== "State" && !(axis in notInCode)) props.push(propName(axis));
-  }
-  for (const property of def.properties) {
-    if (!(property.name in notInCode)) props.push(property.type === "SLOT" ? "children" : propName(property.name));
-  }
-  const parts = new Set((def.variants.State ?? []).flatMap(stateParts));
-  const stateInputs = contract.stateInputs ?? {};
-  const inputs: string[] = [];
-  for (const [part, input] of Object.entries(stateInputs)) {
-    if (parts.has(part) && !inputs.includes(input)) inputs.push(input);
-  }
-  if (parts.has(DISABLED) && !(DISABLED in stateInputs) && !inputs.includes(DISABLED)) inputs.push(DISABLED);
-  props.push(...inputs);
-  for (const member of contract.members ?? []) props.push(reactMemberName(member));
-  return props;
-}
-
-/** A coded component from its coded.ts entry, its definition, and its contract, under React's names. */
-export function codedComponent(def: ComponentDef, react: ReactComponent, contract: ComponentContract = {}): CodedComponent {
-  return {
-    component: react.component,
-    source: react.source,
-    props: reactProps(def, contract),
-    stateProps: contract.stateInputs,
-    figmaOnly: contract.notInCode,
-    codeOnly: Object.fromEntries((contract.members ?? []).map((member) => [reactMemberName(member), member.note])),
-  };
-}
+// The mapping itself is Foundry's React target (foundry/targets/react/mapping.ts). Re-exported here, where the
+// stories, coded.ts and check:parity have always found it.
+export { CSS_STATES, DISABLED, REST, codedComponent, propName, reactMemberName, reactProps, stateParts } from "../../../foundry/targets/react/mapping";
+export type { CodedComponent, ReactComponent } from "../../../foundry/targets/react/mapping";
 
 /** Where a contract entry breaks the format's rules (definitions/contract.ts); empty when it doesn't. */
 export function contractProblems(name: string, def: ComponentDef, contract: ComponentContract = {}): string[] {

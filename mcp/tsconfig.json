@@ -9,7 +9,12 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@foundry-mcp/data/*": ["./data/*"],
+      "@foundry-mcp/profile": ["../content/mcp"],
+      "@foundry-mcp/config": ["../foundry.config.json"]
+    }
   },
   "include": ["src", "test"]
 }
