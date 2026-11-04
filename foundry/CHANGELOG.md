@@ -26,3 +26,6 @@ All notable changes to Foundry are recorded here. The format follows
   the token reference (`tokens:site`, words from `site.tokenSite`), `docs:sync` and `check:docs-sync` over the design
   system's table, and the MCP exchange (`mcp/exchange.mjs`) a page can show. The setup-block and audience formats
   (`format/setup.ts`, `format/audiences.ts`). The MCP server package's dependencies are now Foundry's alone.
+- The release tools (`release/`, `checks/replay-record.mjs`): `demo:kit`, `demo:extract`, `demo:transcript`,
+  `figma:fingerprint` and `check:demo-session`, reading `release.demoKit`, `release.replay`, `mcp.serverName` and
+  `figma.pages`.

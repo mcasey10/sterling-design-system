@@ -4,14 +4,14 @@
 //   • a local path, a user folder, a local server address, or an email address;
 //   • a web address that isn't one of the design system's (the addresses in the AI export's index.json links);
 //   • an event that isn't a note, a tool call, or an MCP call with its tool, arguments, and answer.
-// Banned terms are kept out by the extractor (ui/scripts/demo-extract.ts), which reads them from outside the
+// Banned terms are kept out by the extractor (release/demo-extract.ts), which reads them from outside the
 // repository, and by the grep before every commit.
 //
-// Usage: npm run check:demo-session
+// Usage: foundry check:demo-session
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadConfig } from "../foundry/config/load.mjs";
+import { loadConfig } from "../config/load.mjs";
 
 const { root, config } = loadConfig();
 const RECORD = config.release.replay.record;

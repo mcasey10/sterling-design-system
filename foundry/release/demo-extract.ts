@@ -9,20 +9,20 @@
 // Left out: every path, the user's messages, anything after the report, and the session's reasoning.
 // The answers are as the server gave them on the day, from a pre-release build: never regenerated.
 //
-// Usage: npm run demo:extract -- <transcript.jsonl> --banned <file>
+// Usage: foundry demo:extract <transcript.jsonl> --banned <file>
 //   <file> lists the maintainer's banned terms, one per line. It lives outside the repository, like the list.
 //   A line may give a substitute, "term => substitute": where the session's own words use the term, the extract
 //   shows the substitute in square brackets, the usual mark for an edited quotation. Any other banned term in the
-//   extract stops it being written. `npm run check:demo-session` checks the extract.
+//   extract stops it being written. `foundry check:demo-session` checks the extract.
 // For a repeat run (docs/demo/runs/), add --out <file> to write somewhere other than the record, and
 // --answers "<label>" to say which server answered (the default, release.replay.label, describes the October 14
 // session).
 
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { loadConfig } from "../../foundry/config/load.mjs";
-import type { FoundryConfig } from "../../foundry/config/types";
-import { shortJson, type Shape } from "../../foundry/site/excerpts";
+import { loadConfig } from "../config/load.mjs";
+import type { FoundryConfig } from "../config/types";
+import { shortJson, type Shape } from "../site/excerpts";
 
 const loaded = loadConfig();
 const root: string = loaded.root;
@@ -35,11 +35,11 @@ const OPTIONS = ["--banned", "--out", "--answers"];
 const optionValues = new Set(OPTIONS.filter((o) => args.includes(o)).map((o) => args[args.indexOf(o) + 1]));
 const transcript = args.find((a) => !a.startsWith("--") && !optionValues.has(a));
 const bannedFile = args[args.indexOf("--banned") + 1];
-// A relative --out is relative to where the command was run (npm --prefix ui runs this script from ui/).
+// A relative --out is relative to where the command was run (INIT_CWD when npm runs it, as with npm --prefix ui).
 const outFile = args.includes("--out") ? resolve(process.env.INIT_CWD ?? process.cwd(), args[args.indexOf("--out") + 1]) : resolve(root, REPLAY.record);
 const answersLabel = args.includes("--answers") ? args[args.indexOf("--answers") + 1] : REPLAY.label;
 if (!transcript || !args.includes("--banned") || !bannedFile) {
-  console.error("Usage: npm run demo:extract -- <transcript.jsonl> --banned <file>");
+  console.error("Usage: foundry demo:extract <transcript.jsonl> --banned <file>");
   process.exit(1);
 }
 const banned = readFileSync(bannedFile, "utf8")

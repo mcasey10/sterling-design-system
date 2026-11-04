@@ -47,6 +47,11 @@ const COMMANDS = {
   "check:decks": { file: "checks/decks.mjs", about: "Every .pptx and .pdf: banned terms (with a list), local paths, author and company metadata" },
   "check:terms": { file: "checks/terms.mjs", about: "Banned and restricted terms in every text file and the built site (lists by argument or environment)" },
   "check:paths": { file: "checks/paths.mjs", about: "Local paths and user folders in every text file and the built site" },
+  "check:demo-session": { file: "checks/replay-record.mjs", about: "The replay record has no local path or unknown address, and the shape the replay page expects" },
+  "demo:kit": { file: "release/demo-kit.mjs", about: "Build the demo kit (release.demoKit): the package, the MCP server, the data and the design in the template" },
+  "demo:extract": { file: "release/demo-extract.ts", tsx: true, about: "Write the replay record from a demo session's transcript (--banned <file>; --out, --answers)" },
+  "demo:transcript": { file: "release/demo-transcript.mjs", about: "Print a demo session's MCP calls and an isolation audit from its transcript (--json)" },
+  "figma:fingerprint": { file: "release/figma-fingerprint.mjs", about: "Print the use_figma call that fingerprints a Figma file, or compare two fingerprints" },
   "check:config": { builtIn: checkConfig, about: "Validate foundry.config.json against Foundry's schema" },
   typecheck: { builtIn: typecheck, config: false, about: "Type-check Foundry's own code, then the design system's content modules" },
 };

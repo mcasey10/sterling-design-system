@@ -30,7 +30,7 @@
     "check:excerpts": "node ../foundry/bin/foundry.mjs check:excerpts",
     "check:interactions": "node scripts/check-interactions.mjs",
     "docs:sync": "node ../foundry/bin/foundry.mjs docs:sync",
-    "demo:extract": "tsx scripts/demo-extract.ts",
+    "demo:extract": "node ../foundry/bin/foundry.mjs demo:extract",
     "check:docs-sync": "node ../foundry/bin/foundry.mjs check:docs-sync",
     "export:demo-data": "tsx scripts/export-demo-data.ts",
     "check:demo-data": "tsx scripts/export-demo-data.ts --check",

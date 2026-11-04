@@ -173,8 +173,8 @@
       "restricted": { "argument": "--restricted", "environment": "STERLING_RESTRICTED_TERMS",
                       "allowedIn": ["plugin/src/example/loan-pooling/loanData.ts"] },
       "paths": { "allowedIn": ["definitions/setup.ts", "demo/kit.local.example.json", "mcp/README.md",
-                               "scripts/build-demo-kit.mjs", "scripts/check-demo-session.mjs",
-                               "demo/scoring/audit-transcript.mjs", "ui/scripts/demo-extract.ts", "foundry/lib/chrome.mjs"],
+                               "foundry/release/demo-kit.mjs", "foundry/checks/replay-record.mjs",
+                               "demo/scoring/audit-transcript.mjs", "foundry/release/demo-extract.ts", "foundry/lib/chrome.mjs"],
                  "allowedFolders": { "argument": "--allowed-folders", "environment": "STERLING_ALLOWED_FOLDERS" },
                  "userName": { "argument": "--user-name", "environment": "STERLING_USER_NAME" } }
     }

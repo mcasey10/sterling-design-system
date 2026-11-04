@@ -5,14 +5,14 @@
 // folder, web and Figma calls, shell commands that reach the network, and calls the settings denied). The
 // transcript's path is an argument, never stored here.
 //
-// Usage: node scripts/demo-transcript.mjs <transcript.jsonl> [--json]
+// Usage: foundry demo:transcript <transcript.jsonl> [--json]
 
 import { readFileSync } from "node:fs";
-import { loadConfig } from "../foundry/config/load.mjs";
+import { loadConfig } from "../config/load.mjs";
 
 const file = process.argv[2];
 if (!file) {
-  console.error("Usage: node scripts/demo-transcript.mjs <transcript.jsonl> [--json]");
+  console.error("Usage: foundry demo:transcript <transcript.jsonl> [--json]");
   process.exit(1);
 }
 const { config } = loadConfig();

@@ -11,13 +11,13 @@
 // file. The template's settings deny what the session may not use. The folders the session must not read are this
 // machine's own, so they come from demoKit.localSettings, which is never committed, and exist only in the built kit.
 //
-// Usage: npm run demo:kit
+// Usage: foundry demo:kit
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
-import { loadConfig } from "../foundry/config/load.mjs";
+import { loadConfig } from "../config/load.mjs";
 
 const { root, config } = loadConfig();
 const K = config.release.demoKit;

@@ -45,6 +45,11 @@ behaves the same from any folder of the design system.
 | `docs:sync` | Writes the parts of documents that come from data: the design system's table (`docs.sync`) of blocks between markers, counts and addresses in sentences, and whole lines |
 | `check:docs-sync` | The same, failing if any part is out of date |
 | `check:paths [--allowed-folders <file>] [--user-name <name>] [--list]` | No local path in any text file or the built site: drive paths, shares, home and user folders (placeholders allowed), the user name when given; paths inside the allowed folders or a standard install folder are allowed (`checks.terms.paths`) |
+| `check:demo-session` | The replay record (`release.replay.record`) has no local path, user folder, local server or email address, links only addresses in the AI export's `index.json`, and has the shape the replay page expects |
+| `demo:kit` | Builds the demo kit (`release.demoKit`): runs its `prepare` scripts, copies the template to `out` with the package tarball (named like `release.assets.package`), the MCP server, the data and the image; local folders to deny come from `localSettings`, never committed |
+| `demo:extract <transcript.jsonl> --banned <file> [--out <file>] [--answers <label>]` | Writes the replay record from a demo session's transcript: the request's opening, each call to the MCP server (`mcp.serverName`) with its answer shortened, the session's notes; no paths, no user messages. A banned term without a substitute stops it |
+| `demo:transcript <transcript.jsonl> [--json]` | Prints a demo session's MCP calls and an isolation audit (files outside its folder, web and other MCP calls, shell commands that can reach the network, denied calls) |
+| `figma:fingerprint <file key> \| compare <before.json> <after.json>` | Prints the `use_figma` call whose read-only code fingerprints the library pages (`figma.pages`), variables and text styles; `compare` compares two fingerprints row by row |
 
 A design system calls Foundry from its own scripts, which keep their names, for example
 `"check:tokens": "node foundry/bin/foundry.mjs check:tokens"`.
@@ -98,7 +103,7 @@ finds, reads and validates the file. The main groups:
 | `site`, `docs`, `addresses` | The website, the generated parts of documents, and where every address is written (with the names of the constants the address check reads) |
 | `ai`, `mcp` | The export for AI tools and the MCP server |
 | `targets` | Each code target (React today) |
-| `checks`, `diagrams`, `release` | Which checks run, where the term, folder and user-name lists come from and where a term or path is allowed, diagram theming, release assets and placeholder |
+| `checks`, `diagrams`, `release` | Which checks run, where the term, folder and user-name lists come from and where a term or path is allowed, diagram theming, release assets and placeholder, the demo kit and the replay record |
 
 No addresses and no term lists go in the config: addresses stay in the design system's own modules, which the config
 names, and term lists come from an argument or an environment variable.
