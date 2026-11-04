@@ -6,7 +6,7 @@
 //     data-stepping; the check undoes both. Turning scripts off in Chrome would stop axe too.);
 //   • a page's step-through (the AI page, the demo replay) doesn't work by keyboard: Tab reaches Next, Enter and
 //     Space work it, and a step's button opens that step;
-//   • a page scrolls sideways at phone width (375px);
+//   • a page scrolls sideways at phone width (site.check.phoneWidth: 375px);
 //   • an internal link or anchor goes nowhere: every link on every page is followed to its file, and an
 //     anchor (#…) to an element with that id;
 //   • a link or frame into Storybook names a story or docs page that the built Storybook doesn't have
@@ -17,25 +17,28 @@
 // Storybook (site/storybook/) is checked story by story by check:a11y; here only links into it are followed (and
 // axe doesn't reach into the frame on /example/, which shows a story).
 //
+// The pages it opens, the phone width, the site folder and the color modes come from foundry.config.json (`site`).
+//
 // Usage: npm run check:site   (needs site/: run `npm run site` at the repo root first)
 // Chrome: CHROME_PATH, or the usual install location.
 
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { extname, join, normalize, resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { extname, join, normalize, resolve } from "node:path";
 import WebSocket from "ws";
 import { startChrome } from "./lib/chrome.mjs";
 import { NAV } from "../../scripts/lib/page-shell.mjs";
+import { DESIGN_SYSTEM, collectionOf, loadTokens, modesOf } from "../../foundry/tokens/load.mjs";
 
-const ui = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const site = resolve(ui, "../site");
+const { root, config } = DESIGN_SYSTEM;
+const site = resolve(root, config.site.out);
 if (!existsSync(join(site, "index.html"))) {
   console.error("site/ is missing. Run `npm run site` at the repo root first.");
   process.exit(1);
 }
-const THEMES = JSON.parse(readFileSync(resolve(ui, "../tokens/tokens.json"), "utf8")).color.$modes;
+const THEMES = modesOf(loadTokens(), collectionOf(config.site.colorCollection));
+const PHONE_WIDTH = config.site.check.phoneWidth;
 /**
  * Pages linked before they are built: each is allowed to be missing, and the check says so. The list must be
  * empty before a release: remove a page from it in the change that builds it.
@@ -74,7 +77,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 // ------------------------------------------------------------ the pages, and every internal link on them
 
 /** The website's own pages: every index.html outside storybook/ and ai/. */
-const PAGES = ["", "tokens/", "install/", "ai-tools/", "demo/", "example/", "runs/", ...PENDING.filter((p) => existsSync(join(site, p, "index.html")))].filter((p) => existsSync(join(site, p, "index.html")));
+const PAGES = [...config.site.check.pages, ...PENDING.filter((p) => existsSync(join(site, p, "index.html")))].filter((p) => existsSync(join(site, p, "index.html")));
 const problems = [];
 const pending = new Set();
 /** Storybook's stories and docs pages, by id, as the built Storybook lists them. */
@@ -261,7 +264,7 @@ try {
       await checkSteps(tab, page);
     }
     // Phone width: nothing may make the page scroll sideways.
-    await tab.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
+    await tab.send("Emulation.setDeviceMetricsOverride", { width: PHONE_WIDTH, height: 812, deviceScaleFactor: 2, mobile: true });
     await load(tab, `${origin}/${page}`);
     const widths = await tab.evaluate("({ scroll: document.documentElement.scrollWidth, view: innerWidth })");
     if (widths.scroll > widths.view) problems.push(`/${page}: scrolls sideways at phone width (${widths.scroll}px content in a ${widths.view}px window)`);

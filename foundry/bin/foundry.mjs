@@ -63,7 +63,7 @@ function checkConfig({ file, config }) {
 
 /**
  * Foundry's own code; then, when run inside a design system, the content modules its config names (the AI export's
- * words, the MCP profile), with Foundry's compiler settings, so they match the formats Foundry reads.
+ * words, the MCP profile, the site's page list, the docs-sentence table), with Foundry's compiler settings, so they match the formats Foundry reads.
  */
 function typecheck() {
   const tsc = join(dirname(require.resolve("typescript/package.json")), "bin", "tsc");
@@ -77,7 +77,7 @@ function typecheck() {
   } catch (error) {
     if (!(error instanceof ConfigError)) throw error;
   }
-  const modules = loaded ? [loaded.config.ai?.content, loaded.config.mcp?.profile].filter(Boolean).map((path) => resolve(loaded.root, path)) : [];
+  const modules = loaded ? [loaded.config.ai?.content, loaded.config.mcp?.profile, loaded.config.site?.pages, loaded.config.docs?.sync].filter(Boolean).map((path) => resolve(loaded.root, path)) : [];
   if (!modules.length) return 0;
   const dir = mkdtempSync(join(tmpdir(), "foundry-typecheck-"));
   try {

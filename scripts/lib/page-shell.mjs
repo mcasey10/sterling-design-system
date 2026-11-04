@@ -1,20 +1,28 @@
-// The Sterling website's page shell: the head, Sterling's own fonts and token CSS, the header with the site
-// navigation and the color-mode switch, and the footer. Every page of the website uses it (Start here, the
-// token reference, the AI page), so they look and work alike. Styled only with Sterling's tokens, in Light and
-// Dark, and laid out to work from phone width up.
-// No imports beyond the token helpers, so both the Node scripts and the TypeScript page builder can use it.
+// The website's page shell: the head, the design system's own fonts and token CSS, the header with the site
+// navigation and the color-mode switch, and the footer. Every page of the website uses it (the page modules, the
+// token reference), so they look and work alike. Styled only with the design system's tokens, in every color mode,
+// and laid out to work from phone width up.
+// What it takes from foundry.config.json (`site`): the brand (header, footer, og:site_name), the navigation, the
+// color switch's storage key, the collection whose modes the switch offers (each mode's attribute value from `css`),
+// and the font files. No imports beyond the config and the token helpers, so both the Node scripts and the
+// TypeScript page builder can use it.
 
-import { loadTokens } from "../../foundry/tokens/load.mjs";
+import { DESIGN_SYSTEM, collectionOf, loadTokens, modesOf } from "../../foundry/tokens/load.mjs";
 import { PREFIX, buildTokenCss } from "../../foundry/tokens/css.mjs";
 
+const { config } = DESIGN_SYSTEM;
+const SITE = config.site;
+const BRAND = SITE.brand;
 const tokens = loadTokens();
-const [LIGHT, DARK] = tokens.color.$modes;
-/** The Inter files the site serves (copied by build-token-site.mjs into site/fonts/). */
-export const FONT_FILES = { 400: "Inter-Regular.woff2", 500: "Inter-Medium.woff2", 600: "Inter-SemiBold.woff2" };
+const THEME_COLLECTION = collectionOf(SITE.colorCollection);
+/** The color modes the switch offers, in order, each with the value of its attribute (data-theme="dark"). */
+const THEMES = modesOf(tokens, THEME_COLLECTION).map((mode) => ({ mode, value: config.css.groups[THEME_COLLECTION.group].modes[mode].attribute.value }));
+/** The font files the site serves, by weight (copied by the token site into site/fonts/). */
+export const FONT_FILES = SITE.fonts.files;
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-/** Page styles written with short token names (var(--color-…)); they get Sterling's prefix here. */
+/** Page styles written with short token names (var(--color-…)); they get the design system's prefix here (tokens.prefix). */
 export const tokenStyles = (css) => css.replace(/var\(--/g, `var(--${PREFIX}-`);
 
 const SHELL_CSS = tokenStyles(`
@@ -71,10 +79,10 @@ thead th { border-top: 0; color: var(--color-text-secondary); font-weight: 600; 
 
 // The color mode a visitor chose (light or dark), kept in localStorage under this key; nothing saved means System.
 // Storage can be unavailable (private windows, blocked site data), so every access is wrapped and System is the fallback.
-const THEME_KEY = "sterling-color-mode";
+const THEME_KEY = SITE.themeStorageKey;
 
 // In the head, before first paint: applies a saved choice, so a page never flashes in the other mode.
-const THEME_HEAD_JS = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+const THEME_HEAD_JS = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(${THEMES.map((t) => `t===${JSON.stringify(t.value)}`).join("||")})document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
 
 // Sets the color mode, and tells the page (a "themechange" event on document) so a page can follow it. The switch
 // starts from the saved choice (applied in the head) and saves each new one.
@@ -103,29 +111,7 @@ const THEME_JS = `
  * marks an item that isn't on this website (its address is passed to renderPage). A group's link opens its first page.
  * The header shows both groups, then the pages of the current page's group.
  */
-export const NAV = [
-  {
-    id: "sterling",
-    label: "Sterling",
-    items: [
-      { id: "start", label: "Start here", path: "" },
-      { id: "install", label: "Install", path: "install/" },
-      { id: "tokens", label: "Tokens", path: "tokens/" },
-      { id: "storybook", label: "Storybook", path: "storybook/" },
-      { id: "github", label: "GitHub", external: "repository" },
-    ],
-  },
-  {
-    id: "build-with-ai",
-    label: "Build with AI",
-    items: [
-      { id: "ai-tools", label: "Set up", path: "ai-tools/" },
-      { id: "demo", label: "Watch it build", path: "demo/" },
-      { id: "example", label: "Live example", path: "example/" },
-      { id: "runs", label: "Follow-up runs", path: "runs/" },
-    ],
-  },
-];
+export const NAV = SITE.nav;
 /** The group a page (a NAV item id) belongs to. */
 export const navGroupOf = (current) => NAV.find((group) => group.items.some((item) => item.id === current));
 
@@ -140,7 +126,7 @@ function head({ title, description, base, css, og = /** @type {any} */ (undefine
   const ogTags = og
     ? `
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Sterling">
+<meta property="og:site_name" content="${esc(BRAND)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(og.url)}">
@@ -168,9 +154,8 @@ ${tokenStyles(css)}
 }
 
 const themeSwitch = () => `<div class="theme" role="group" aria-label="Color mode">
-      <button type="button" data-theme="system">System</button>
-      <button type="button" data-theme="light">${esc(LIGHT)}</button>
-      <button type="button" data-theme="dark">${esc(DARK)}</button>
+      <button type="button" data-theme="system">System</button>${THEMES.map((t) => `
+      <button type="button" data-theme="${esc(t.value)}">${esc(t.mode)}</button>`).join("")}
     </div>`;
 
 /**
@@ -190,7 +175,7 @@ export function renderPage({ title, description, base, current, main, css = "", 
     return `<li><a href="${href(item)}"${here}>${esc(item.label)}</a></li>`;
   }).join("");
   const nav = `<nav class="site-nav" aria-label="Site">
-      <a class="brand" href="${esc(base) || "./"}">Sterling<span>${esc(version)}</span></a>
+      <a class="brand" href="${esc(base) || "./"}">${esc(BRAND)}<span>${esc(version)}</span></a>
       <ul class="site-nav__groups">${groups}</ul>
       <ul class="site-nav__pages" aria-label="${esc(group.label)}">${pages}</ul>
     </nav>`;
@@ -208,7 +193,7 @@ ${main}
 </main>
 <footer class="site-footer">
   <div class="site-footer__inner">
-    <span>Sterling ${esc(version)}</span>
+    <span>${esc(BRAND)} ${esc(version)}</span>
     <a href="${esc(releasesUrl)}">Releases</a>
     <a href="${esc(repositoryUrl)}">Source on GitHub</a>
     <span>Code under MIT; documentation and design under CC BY 4.0.</span>
@@ -244,7 +229,7 @@ export function renderFramePage({ title, description, base, bar, note = "", link
 <a class="skip" href="#main">Skip to the example</a>
 <header class="frame-bar">
   <div class="frame-bar__inner">
-    <a class="brand" href="${esc(base) || "./"}">Sterling<span>${esc(version)}</span></a>
+    <a class="brand" href="${esc(base) || "./"}">${esc(BRAND)}<span>${esc(version)}</span></a>
     <h1>${bar}</h1>
     <div class="links">${links}</div>
     ${themeSwitch()}
