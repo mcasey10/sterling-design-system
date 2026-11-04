@@ -12,13 +12,16 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { flattenPrimitives, loadTokens, resolveColor } from "./tokens.mjs";
+import { COLOR, DESIGN_SYSTEM, flattenPrimitives, loadTokens, modesOf, resolveColor } from "./tokens.mjs";
 
+// Everything Sterling-specific comes from foundry.config.json (`diagrams`): the CLI version, the themed folder,
+// the font, which Color token each part of a diagram takes, the words in the stamp, and the files for plain ones.
+const DIAGRAMS = DESIGN_SYSTEM.config.diagrams;
 /** The Mermaid CLI, at the version every diagram is rendered with. */
-export const MERMAID_CLI = "@mermaid-js/mermaid-cli@12.0.0";
+export const MERMAID_CLI = DIAGRAMS.mermaidCli;
 /** Diagrams in this folder are rendered in Sterling's colors, once per color mode. */
-const THEMED = "docs/diagrams/";
-const FONT = "Arial, Helvetica, sans-serif";
+const THEMED = DIAGRAMS.themed;
+const FONT = DIAGRAMS.font;
 
 /** Every Mermaid source under docs/. */
 export function diagramSources(root) {
@@ -34,11 +37,11 @@ export function diagramSources(root) {
   return found.sort();
 }
 
-/** Mermaid's settings and CSS for one color mode, from the Color tokens. */
+/** Mermaid's settings and CSS for one color mode, from the Color tokens the config names for each role. */
 function sterlingTheme(tokens, mode) {
   const primitives = flattenPrimitives(tokens);
-  const color = (name) => resolveColor(tokens, primitives, name, mode).hex;
-  const panel = color("surface/panel");
+  const role = (name) => resolveColor(tokens, primitives, DIAGRAMS.theme[name], mode).hex;
+  const panel = role("background");
   return {
     background: panel,
     config: {
@@ -47,21 +50,21 @@ function sterlingTheme(tokens, mode) {
       flowchart: { htmlLabels: false },
       fontFamily: FONT,
       themeVariables: {
-        darkMode: mode !== tokens.color.$modes[0],
+        darkMode: mode !== modesOf(tokens, COLOR)[0],
         fontFamily: FONT,
         background: panel,
-        primaryColor: color("surface/hover"),
-        primaryBorderColor: color("border/strong"),
-        primaryTextColor: color("text/primary"),
-        textColor: color("text/primary"),
-        lineColor: color("text/secondary"),
+        primaryColor: role("node"),
+        primaryBorderColor: role("nodeBorder"),
+        primaryTextColor: role("text"),
+        textColor: role("text"),
+        lineColor: role("line"),
         edgeLabelBackground: panel,
       },
     },
     // Opaque edge-label backgrounds, so arrows don't strike through the label text.
     css:
       `.edgeLabel rect, .edgeLabel .label rect { opacity: 1 !important; fill: ${panel} !important; }\n` +
-      `.edgeLabel text, .edgeLabel tspan { fill: ${color("text/secondary")} !important; }\n`,
+      `.edgeLabel text, .edgeLabel tspan { fill: ${role("edgeLabel")} !important; }\n`,
   };
 }
 
@@ -73,12 +76,12 @@ export function renders(root, source) {
   const name = relative(root, source).replace(/\\/g, "/");
   const text = readFileSync(source, "utf8").replace(/\r\n/g, "\n");
   if (!name.startsWith(THEMED)) {
-    const config = readFileSync(join(root, "docs/mermaid-config.json"), "utf8");
-    const css = readFileSync(join(root, "docs/mermaid.css"), "utf8");
+    const config = readFileSync(join(root, DIAGRAMS.plain.config), "utf8");
+    const css = readFileSync(join(root, DIAGRAMS.plain.css), "utf8");
     return [{ svg: source.replace(/\.mmd$/, ".svg"), config, css, background: "white", stamp: stamp(name, null, hash(text)) }];
   }
   const tokens = loadTokens();
-  return tokens.color.$modes.map((mode, i) => {
+  return modesOf(tokens, COLOR).map((mode, i) => {
     const theme = sterlingTheme(tokens, mode);
     const config = JSON.stringify(theme.config, null, 2);
     return {
@@ -96,4 +99,4 @@ const hash = (text) => createHash("sha256").update(text).digest("hex").slice(0, 
 
 /** The first line of a rendered SVG. */
 const stamp = (name, mode, digest) =>
-  `<!-- Rendered from ${name}${mode ? ` in Sterling's ${mode} colors` : ""} (${mode ? "source and colors" : "source"} ${digest}) by npm run diagrams. Edit the source, not this file. -->`;
+  `<!-- Rendered from ${name}${mode ? ` in ${DIAGRAMS.stampLabel} ${mode} colors` : ""} (${mode ? "source and colors" : "source"} ${digest}) by npm run diagrams. Edit the source, not this file. -->`;

@@ -6,11 +6,12 @@
 // Usage: npm run check:diagrams   (fix with npm run diagrams)
 
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { relative } from "node:path";
 import { diagramSources, renders } from "./lib/diagrams.mjs";
+import { DESIGN_SYSTEM } from "./lib/tokens.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// The design system's root: the folder of foundry.config.json.
+const { root } = DESIGN_SYSTEM;
 const problems = [];
 let svgs = 0;
 const sources = diagramSources(root);

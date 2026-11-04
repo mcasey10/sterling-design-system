@@ -6,13 +6,15 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { loadTokens } from "./lib/tokens.mjs";
+import { DESIGN_SYSTEM, loadTokens } from "./lib/tokens.mjs";
 import { buildTokenCss } from "./lib/token-css.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// The default output is under the design system's root (the folder of foundry.config.json); an argument is a
+// path from the working folder.
+const { root, config } = DESIGN_SYSTEM;
 const out = resolve(process.argv[2] ?? resolve(root, "dist/tokens.css"));
 const css = buildTokenCss(loadTokens());
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, css);
-console.log(`Wrote ${relative(process.cwd(), out)} (${css.split("\n").filter((l) => /^\s*--stl-/.test(l)).length} custom property declarations).`);
+const declaration = new RegExp(`^\\s*--${config.tokens.prefix}-`);
+console.log(`Wrote ${relative(process.cwd(), out)} (${css.split("\n").filter((l) => declaration.test(l)).length} custom property declarations).`);

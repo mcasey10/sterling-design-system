@@ -11,11 +11,12 @@
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative, resolve } from "node:path";
 import { MERMAID_CLI, diagramSources, renders } from "./lib/diagrams.mjs";
+import { DESIGN_SYSTEM } from "./lib/tokens.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// The design system's root: the folder of foundry.config.json.
+const { root } = DESIGN_SYSTEM;
 const asked = process.argv.slice(2).map((file) => resolve(root, file));
 const sources = asked.length ? asked : diagramSources(root);
 const work = mkdtempSync(join(tmpdir(), "stl-diagrams-"));

@@ -16,25 +16,28 @@
 // Usage: npm run tokens:site   (output in site/, which is gitignored)
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { loadTokens, entries, flattenPrimitives, resolveColor, aliasOf, evaluateContrast } from "./lib/tokens.mjs";
-import { PREFIX, cssVar, cssClass, defaultDensity, buildTokenCss } from "./lib/token-css.mjs";
+import { resolve } from "node:path";
+import {
+  COLOR, DESIGN_SYSTEM, collectionOf, defaultModeOf, modesOf, loadTokens, entries, flattenPrimitives, resolveColor, aliasOf, evaluateContrast,
+} from "./lib/tokens.mjs";
+import { PREFIX, cssVar, cssClass, buildTokenCss } from "./lib/token-css.mjs";
 import { FONT_FILES, esc, renderPage } from "./lib/page-shell.mjs";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = resolve(here, "../site");
+// Paths from the design system's root (the folder of foundry.config.json): the site folder, the fonts, the export.
+const { root, config } = DESIGN_SYSTEM;
+const outDir = resolve(root, config.site.out);
 const tokens = loadTokens();
 const primitives = flattenPrimitives(tokens);
-const [LIGHT, DARK] = tokens.color.$modes;
-const DENSITY_MODES = tokens.density.$modes;
-const DEFAULT_DENSITY = defaultDensity(tokens);
+const [LIGHT, DARK] = modesOf(tokens, COLOR);
+const DENSITY = collectionOf("density");
+const DENSITY_MODES = modesOf(tokens, DENSITY);
+const DEFAULT_DENSITY = defaultModeOf(tokens, DENSITY);
 
 // Inter, from the package ui/src/styles/fonts.css loads (FONT_FILES in page-shell.mjs). Change both together.
-const INTER = resolve(here, "../ui/node_modules/inter-ui");
+const INTER = resolve(root, config.site.fonts.from);
 const HAS_FONTS = Object.values(FONT_FILES).every((file) => existsSync(resolve(INTER, "Inter (web)", file)));
 /** The website's addresses, as the export wrote them from definitions/site.ts. */
-const LINKS = JSON.parse(readFileSync(resolve(here, "../ai/index.json"), "utf8")).links;
+const LINKS = JSON.parse(readFileSync(resolve(root, config.ai.out, "index.json"), "utf8")).links;
 const VERSION = tokens.$meta?.version ?? "?";
 // ------------------------------------------------------------ index.html
 
@@ -147,7 +150,7 @@ function contrastSection(results) {
   return `
   <section id="contrast">
     <h2>Contrast</h2>
-    <p><strong>${results.length} pairs checked across ${tokens.color.$modes.length} modes — ${failures} failure(s).</strong>
+    <p><strong>${results.length} pairs checked across ${modesOf(tokens, COLOR).length} modes — ${failures} failure(s).</strong>
       Text needs 4.5:1; large text and UI graphics need 3:1; disabled content is reported only. Same results as <code>npm run contrast</code>.</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Mode</th><th>Rule</th><th>Sample</th><th>Pair</th><th>Ratio</th><th>Requirement</th><th>Result</th></tr></thead>

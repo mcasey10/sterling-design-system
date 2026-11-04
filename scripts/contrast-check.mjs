@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Reports WCAG 2.x contrast ratios for every text/background pair defined in
-// tokens/tokens.json (contrast.rules), in every Color mode.
+// tokens/tokens.json (contrast.rules), in every Color mode. The token file, the rules' group, the collection
+// they test, and the minimum ratio per level come from foundry.config.json (tokens.contrast).
 // Exits 1 if any enforced pair falls below its threshold.
 //
 // Usage: node scripts/contrast-check.mjs [--failures-only] [path/to/tokens.json]
 
 import { resolve } from "node:path";
-import { loadTokens, evaluateContrast, DEFAULT_TOKENS_PATH } from "./lib/tokens.mjs";
+import { COLOR, loadTokens, evaluateContrast, contrastRules, modesOf, DEFAULT_TOKENS_PATH } from "./lib/tokens.mjs";
 
 const args = process.argv.slice(2);
 const failuresOnly = args.includes("--failures-only");
@@ -15,9 +16,10 @@ const tokens = loadTokens(tokensPath);
 const results = evaluateContrast(tokens);
 const pad = (s, n) => String(s).padEnd(n);
 
-for (const mode of tokens.color.$modes) {
+const modes = modesOf(tokens, COLOR);
+for (const mode of modes) {
   console.log(`\n=== Mode: ${mode} ===`);
-  for (const rule of tokens.contrast.rules) {
+  for (const rule of contrastRules(tokens)) {
     const lines = results
       .filter((r) => r.mode === mode && r.rule === rule.name && (!failuresOnly || !r.pass))
       .map((r) => {
@@ -34,5 +36,5 @@ for (const mode of tokens.color.$modes) {
 }
 
 const failures = results.filter((r) => !r.pass).length;
-console.log(`\n${results.length} pairs checked across ${tokens.color.$modes.length} modes — ${failures} failure(s).`);
+console.log(`\n${results.length} pairs checked across ${modes.length} modes — ${failures} failure(s).`);
 process.exit(failures ? 1 : 0);
