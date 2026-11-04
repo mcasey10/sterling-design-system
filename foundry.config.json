@@ -1,0 +1,195 @@
+{
+  "$schema": "foundry/config/schema.json",
+  "format": 1,
+  "designSystem": {
+    "name": "Sterling",
+    "id": "sterling",
+    "tagline": "A design system for data-dense applications",
+    "versionFrom": "package.json",
+    "versionedParts": ["plugin", "ui", "mcp"]
+  },
+  "tokens": {
+    "file": "tokens/tokens.json",
+    "prefix": "stl",
+    "namesModule": "scripts/lib/token-names.mjs",
+    "collections": [
+      { "group": "primitives", "name": "Primitives", "type": "color", "shape": "ramps", "modes": ["Value"],
+        "defaultMode": "Value", "published": false, "figmaScopes": [{ "scopes": [] }] },
+      { "group": "color", "name": "Color", "type": "color", "shape": "flat", "modes": "$modes", "defaultMode": "first",
+        "aliases": ["primitives"], "published": true,
+        "figmaScopes": [
+          { "match": "^text/", "scopes": ["TEXT_FILL"] },
+          { "match": "^(border|focus)/", "scopes": ["STROKE_COLOR"] },
+          { "match": "^(surface|selection)/", "scopes": ["FRAME_FILL", "SHAPE_FILL"] },
+          { "scopes": ["ALL_FILLS", "STROKE_COLOR"] }
+        ] },
+      { "group": "spacing", "name": "Spacing", "type": "dimension", "shape": "flat", "modes": ["Value"],
+        "defaultMode": "Value", "published": true,
+        "figmaScopes": [
+          { "match": "^radius/", "scopes": ["CORNER_RADIUS"] },
+          { "match": "height|size", "scopes": ["WIDTH_HEIGHT"] },
+          { "scopes": ["GAP"] }
+        ] },
+      { "group": "size", "name": "Size", "type": "dimension", "shape": "flat", "modes": ["Value"],
+        "defaultMode": "Value", "published": true,
+        "figmaScopes": [{ "match": "^stroke/", "scopes": ["STROKE_FLOAT"] }, { "scopes": ["WIDTH_HEIGHT"] }] },
+      { "group": "density", "name": "Density", "type": "dimension", "shape": "flat", "modes": "$modes",
+        "defaultMode": "Default", "aliases": ["size", "spacing"], "aliasesRequired": true, "published": true,
+        "figmaScopes": [
+          { "match": "^radius/", "scopes": ["CORNER_RADIUS"] },
+          { "match": "height|size", "scopes": ["WIDTH_HEIGHT"] },
+          { "scopes": ["GAP"] }
+        ] }
+    ],
+    "typography": { "group": "typography" },
+    "contrast": { "group": "contrast", "collection": "color", "levels": { "body": 4.5, "large": 3, "ui": 3, "exempt": null } }
+  },
+  "css": {
+    "header": "/* Generated from tokens/tokens.json by scripts/lib/token-css.mjs. Do not edit; run `npm run tokens:css`. */",
+    "rootOrder": ["primitives", "spacing", "size", "color", "density"],
+    "groups": {
+      "primitives": { "name": "{name}", "comment": "Primitives" },
+      "spacing": { "name": "{name}", "comment": "Spacing and radius" },
+      "size": { "name": "{name}", "comment": "Size" },
+      "color": { "name": "color/{name}", "comment": "Color",
+        "modes": {
+          "Light": { "root": true, "attribute": { "name": "data-theme", "value": "light" } },
+          "Dark": { "attribute": { "name": "data-theme", "value": "dark" }, "media": "(prefers-color-scheme: dark)",
+                    "comment": "follows the OS unless data-theme is set" }
+        } },
+      "density": { "name": "{name}", "comment": "Density",
+        "modes": {
+          "Default": { "root": true },
+          "Compact": { "class": "density-{mode}" },
+          "Comfortable": { "class": "density-{mode}" }
+        } }
+    },
+    "fontFamilyVar": "font-family",
+    "fontFallback": "system-ui, sans-serif",
+    "monoFallback": "ui-monospace, monospace",
+    "textClass": "text-{name}"
+  },
+  "figma": {
+    "plugin": {
+      "name": "Sterling", "id": "sterling-design-system-local", "key": "sterling", "logPrefix": "[sterling]",
+      "commands": [{ "name": "Build library", "command": "library" }, { "name": "Build example", "command": "example" }]
+    },
+    "pinModes": { "color": "Light", "density": "Default" },
+    "pages": ["Cover", "Read me", "Foundations", "Components", "Guidelines", "Patterns", "Template", "Component architecture"],
+    "redrawnPages": ["Cover", "Read me", "Foundations", "Components", "Guidelines", "Patterns"],
+    "componentsPage": "Components",
+    "screen": { "width": 1440, "height": 900, "columns": 12, "gutter": "space/16" },
+    "examples": [{ "id": "loan-pooling", "page": "Example: Loan pooling", "command": "example" }]
+  },
+  "site": {
+    "out": "site",
+    "brand": "Sterling",
+    "themeStorageKey": "sterling-color-mode",
+    "colorCollection": "color",
+    "fonts": { "from": "ui/node_modules/inter-ui", "files": { "400": "Inter-Regular.woff2", "500": "Inter-Medium.woff2", "600": "Inter-SemiBold.woff2" } },
+    "nav": [
+      { "id": "sterling", "label": "Sterling", "items": [
+        { "id": "start", "label": "Start here", "path": "" },
+        { "id": "install", "label": "Install", "path": "install/" },
+        { "id": "tokens", "label": "Tokens", "path": "tokens/" },
+        { "id": "storybook", "label": "Storybook", "path": "storybook/" },
+        { "id": "github", "label": "GitHub", "external": "repository" } ] },
+      { "id": "build-with-ai", "label": "Build with AI", "items": [
+        { "id": "ai-tools", "label": "Set up", "path": "ai-tools/" },
+        { "id": "demo", "label": "Watch it build", "path": "demo/" },
+        { "id": "example", "label": "Live example", "path": "example/" },
+        { "id": "runs", "label": "Follow-up runs", "path": "runs/" } ] }
+    ],
+    "pages": "content/site/pages.ts",
+    "tokenSite": "content/site/tokens.ts",
+    "storybook": { "target": "react", "path": "storybook/", "env": { "STORYBOOK_TOKEN_SITE_URL": "../" } },
+    "copy": [{ "from": "ai", "to": "ai" }],
+    "decks": "docs/decks",
+    "llmsTxt": "llms.txt",
+    "check": { "pages": ["", "tokens/", "install/", "ai-tools/", "demo/", "example/", "runs/"], "phoneWidth": 375 }
+  },
+  "docs": { "sync": "content/docs-sync.ts" },
+  "addresses": {
+    "module": "definitions/site.ts",
+    "pluginModule": "definitions/pluginAddresses.ts",
+    "pages": ["TOKENS_URL", "INSTALL_PACKAGE_URL", "AI_PAGE_URL", "DEMO_PAGE_URL", "EXAMPLE_PAGE_URL", "RUNS_PAGE_URL",
+              "DECKS_URL", "STORYBOOK_URL", "AI_FILES_URL", "LLMS_TXT_URL"],
+    "viewOnly": "FIGMA_FILE_URL",
+    "maintainerDocs": ["ARCHITECTURE.md", "CONTRIBUTING.md", "docs/reference.md"]
+  },
+  "ai": {
+    "out": "ai",
+    "files": ["index.json", "components.json", "tokens.dtcg.json", "guidelines.json"],
+    "extensionKey": "io.github.mcasey10.sterling",
+    "content": "content/ai.ts",
+    "codeTargets": ["react"]
+  },
+  "mcp": {
+    "folder": "mcp",
+    "serverName": "sterling",
+    "releaseFile": "sterling-mcp.js",
+    "profile": "content/mcp.ts",
+    "fixture": "mcp/test/fixture.json",
+    "codeBlock": "react"
+  },
+  "targets": {
+    "react": {
+      "kind": "react",
+      "folder": "ui",
+      "index": "ui/src/index.ts",
+      "coded": "ui/src/parity/coded.ts",
+      "package": {
+        "name": "sterling-ui",
+        "description": "Sterling's React components, with their types and the token CSS. Install from the tarball; it isn't published to a registry.",
+        "readme": "ui/package-readme.md",
+        "license": "LICENSE",
+        "types": "./dist/types/ui/src/index.d.ts",
+        "peerDependencies": { "react": ">=19", "react-dom": ">=19" },
+        "dependenciesFromTarget": ["react-aria", "react-stately"]
+      },
+      "storybook": {
+        "static": "ui/storybook-static",
+        "a11y": { "disabledRules": ["region", "landmark-one-main", "page-has-heading-one"], "viewport": [1440, 900], "report": "ui/a11y-report.json" },
+        "interactionsTag": "play-fn",
+        "iconDocs": "Icon/plus"
+      },
+      "css": { "scan": "ui/src", "skip": ["tokens.css", "fonts.css"] },
+      "examples": {
+        "folder": "ui/src/examples",
+        "allowImports": ["sterling-ui", "react", "react-dom"],
+        "allowClassPrefixes": ["text-", "density-", "size-", "stroke-", "radius-", "row-", "cell-", "control-", "icon-", "card-", "font-"]
+      }
+    }
+  },
+  "checks": {
+    "on": ["contrast", "tokens", "diagrams", "release-date", "demo-session", "urls", "decks", "parity", "css", "examples",
+           "a11y", "interactions", "docs", "ai", "site", "excerpts", "docs-sync", "mcp"],
+    "terms": {
+      "banned": { "argument": "--banned", "environment": "STERLING_BANNED_TERMS" },
+      "restricted": { "argument": "--restricted", "environment": "STERLING_RESTRICTED_TERMS",
+                      "allowedIn": ["plugin/src/example/loan-pooling/loanData.ts"] },
+      "paths": { "allowedIn": ["definitions/setup.ts", "demo/kit.local.example.json", "mcp/README.md",
+                               "scripts/build-demo-kit.mjs", "scripts/check-demo-session.mjs",
+                               "demo/scoring/audit-transcript.mjs", "ui/scripts/demo-extract.ts", "ui/scripts/lib/chrome.mjs"],
+                 "notChecked": ["docs/demo/runs/"] }
+    }
+  },
+  "diagrams": {
+    "themed": "docs/diagrams/",
+    "theme": { "background": "surface/panel", "node": "surface/hover", "nodeBorder": "border/strong",
+               "text": "text/primary", "line": "text/secondary", "edgeLabel": "text/secondary" },
+    "stampLabel": "Sterling's",
+    "mermaidCli": "@mermaid-js/mermaid-cli@12.0.0",
+    "font": "Arial, Helvetica, sans-serif",
+    "plain": { "config": "docs/mermaid-config.json", "css": "docs/mermaid.css" }
+  },
+  "release": {
+    "assets": { "package": "sterling-ui-{version}.tgz", "mcp": "sterling-mcp.js" },
+    "changelog": "CHANGELOG.md",
+    "placeholder": "RELEASE-DATE",
+    "placeholderFiles": ["CHANGELOG.md", "ai/", "site/llms.txt", "mcp/dist/server.js"],
+    "demoKit": { "template": "demo/template", "data": "demo/data/pool-2026-07.json", "image": "docs/images/example-pool-loans.png",
+                 "out": "demo/kit", "localSettings": "demo/kit.local.json", "tarballPlaceholder": "STERLING_UI_TARBALL" },
+    "replay": { "record": "docs/demo/session.json" }
+  }
+}
