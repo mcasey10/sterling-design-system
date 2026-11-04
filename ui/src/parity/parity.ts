@@ -17,6 +17,8 @@
 // that a component passes through (onClick, href, …) are not design props and aren't listed.
 
 import type { ComponentDef } from "../../../definitions/components";
+// Types only: the contract's data is passed in by the scripts that read it, so nothing under src/ imports it.
+import type { ComponentContract, Member } from "../../../definitions/contract";
 
 /** Figma State values that code expresses with a CSS pseudo-class instead of a prop. */
 export const CSS_STATES: Record<string, string> = { hover: ":hover", pressed: ":active", focus: ":focus-visible" };
@@ -48,6 +50,79 @@ export function propName(figmaName: string): string {
 
 /** The parts of a State value: "error-focus" → ["error", "focus"]. */
 export const stateParts = (value: string): string[] => value.split("-");
+
+// ---------------------------------------------------------------- the React mapping of definitions/contract.ts
+
+/** A member's React name: an event keeps its name after "on" (remove → onRemove), the default slot is children. */
+export function reactMemberName(member: Member): string {
+  if ("event" in member) return `on${member.event[0].toUpperCase()}${member.event.slice(1)}`;
+  if ("slot" in member) return member.slot === "default" ? "children" : member.slot;
+  return member.input;
+}
+
+/**
+ * A component's React props, in order: its variant axes except State, then its properties (a slot is
+ * children), then its state inputs (`disabled` last unless the contract lists it), then the contract's members.
+ * Axes and properties the contract marks notInCode are left out.
+ */
+export function reactProps(def: ComponentDef, contract: ComponentContract = {}): string[] {
+  const notInCode = contract.notInCode ?? {};
+  const props: string[] = [];
+  for (const axis of Object.keys(def.variants)) {
+    if (axis !== "State" && !(axis in notInCode)) props.push(propName(axis));
+  }
+  for (const property of def.properties) {
+    if (!(property.name in notInCode)) props.push(property.type === "SLOT" ? "children" : propName(property.name));
+  }
+  const parts = new Set((def.variants.State ?? []).flatMap(stateParts));
+  const stateInputs = contract.stateInputs ?? {};
+  const inputs: string[] = [];
+  for (const [part, input] of Object.entries(stateInputs)) {
+    if (parts.has(part) && !inputs.includes(input)) inputs.push(input);
+  }
+  if (parts.has(DISABLED) && !(DISABLED in stateInputs) && !inputs.includes(DISABLED)) inputs.push(DISABLED);
+  props.push(...inputs);
+  for (const member of contract.members ?? []) props.push(reactMemberName(member));
+  return props;
+}
+
+/** Where a contract entry breaks the format's rules (definitions/contract.ts); empty when it doesn't. */
+export function contractProblems(name: string, def: ComponentDef, contract: ComponentContract = {}): string[] {
+  const problems: string[] = [];
+  const parts = new Set((def.variants.State ?? []).flatMap(stateParts));
+  for (const part of Object.keys(contract.stateInputs ?? {})) {
+    if (!parts.has(part)) problems.push(`${name}: stateInputs names "${part}", which is in none of its State values`);
+  }
+  const figmaNames = [...Object.keys(def.variants), ...def.properties.map((p) => p.name)];
+  for (const figmaName of Object.keys(contract.notInCode ?? {})) {
+    if (!figmaNames.includes(figmaName)) problems.push(`${name}: notInCode names "${figmaName}", which it doesn't define`);
+  }
+  const members = contract.members ?? [];
+  const inputs = new Set<string>([
+    ...Object.keys(def.variants).filter((axis) => axis !== "State").map(propName),
+    ...def.properties.map((p) => propName(p.name)),
+    ...Object.values(contract.stateInputs ?? {}),
+  ]);
+  const seen = { input: new Set<string>(), event: new Set<string>(), slot: new Set<string>() };
+  for (const member of members) {
+    const kind = "event" in member ? "event" : "slot" in member ? "slot" : "input";
+    const memberName = "event" in member ? member.event : "slot" in member ? member.slot : member.input;
+    if (kind === "input") inputs.add(memberName);
+    if (!/^[a-z][A-Za-z0-9]*$/.test(memberName)) problems.push(`${name}: member "${memberName}" isn't camelCase`);
+    if (memberName === "state") problems.push(`${name}: no member is named state; states come from CSS and state inputs`);
+    if (seen[kind].has(memberName)) problems.push(`${name}: two ${kind}s named ${memberName}`);
+    seen[kind].add(memberName);
+    if (!member.note.trim()) problems.push(`${name}: ${kind} ${memberName} has no note`);
+  }
+  for (const event of seen.event) {
+    const value = /^(.+)Change$/.exec(event)?.[1];
+    if (value && !inputs.has(value)) problems.push(`${name}: event ${event} has no input ${value} to report a new value for`);
+  }
+  if (seen.slot.has("default") && def.properties.some((p) => p.type === "SLOT")) {
+    problems.push(`${name}: a default slot member, but its Figma slot property is already the default slot`);
+  }
+  return problems;
+}
 
 /**
  * Where a coded component doesn't follow its definition; empty when it does. `sourceText` is the content of
