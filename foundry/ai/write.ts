@@ -1,12 +1,12 @@
-// Writes the machine-readable export to ai/ at the repo root (see scripts/lib/ai-export.ts for what is in it).
-// The files are committed; `npm run check:ai` fails if they differ from what the sources give.
+// Writes the machine-readable export to the design system's ai.out folder (see export.ts for what is in it).
+// The files are committed; `foundry check:ai` fails if they differ from what the sources give.
 //
-// Usage: npm run export:ai
+// Usage: foundry export:ai
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadConfig } from "../../foundry/config/load.mjs";
-import { buildExport } from "./lib/ai-export";
+import { loadConfig } from "../config/load.mjs";
+import { buildExport } from "./export";
 
 // The export folder, from the design system's root (foundry.config.json `ai.out`).
 const { root, config } = loadConfig();

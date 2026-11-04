@@ -15,3 +15,5 @@ All notable changes to Foundry are recorded here. The format follows
   prefix (`names.mjs`). Everything the CSS, the checks and the diagrams name comes from the config.
 - The content formats (`format/`: components, contract, docs, guidelines, the AI export's content, the MCP profile)
   and the React mapping (`targets/react/mapping.ts`). `typecheck` also checks the design system's content modules.
+- The AI export (`ai/`: `export:ai`, `check:ai`, llms.txt rendering), the DTCG writer (`tokens/dtcg.ts`), and the MCP
+  server with its build (`mcp/`: `mcp:build`).

@@ -2,7 +2,7 @@
 // Built only from the sources (the token file, the definitions and coded table the content module hands over, the
 // version file, and the changelog for the release date), so it holds nothing that isn't already true of the library.
 //   ai/index.json         What the export is, its version, the files, and how to use them; also the content
-//                         of llms.txt, which the site build writes from it (scripts/lib/llms.mjs)
+//                         of llms.txt, which the site build writes from it (llms.mjs)
 //   ai/components.json    Every published component: guidance, Figma properties, React props, links
 //   ai/tokens.dtcg.json   Every token in the Design Tokens (DTCG) format, version 2025.10
 //   ai/guidelines.json    The Guidelines sections and the Patterns
@@ -14,14 +14,14 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { loadConfig } from "../../../foundry/config/load.mjs";
-import type { Collection, FoundryConfig } from "../../../foundry/config/types";
-import type { AiContent } from "../../../foundry/format/ai";
-import { variantCount, type PropertyDef } from "../../../foundry/format/components";
-import type { DocTarget } from "../../../foundry/format/docs";
-import { CSS_STATES, DISABLED, REST, codedComponent, propName, stateParts, type CodedComponent, type ReactComponent } from "../../../foundry/targets/react/mapping";
-import { namesFor } from "../../../foundry/tokens/names.mjs";
-import { TOOL_NAMES } from "../../../mcp/src/tool-names";
+import { loadConfig } from "../config/load.mjs";
+import type { FoundryConfig } from "../config/types";
+import type { AiContent } from "../format/ai";
+import { variantCount, type PropertyDef } from "../format/components";
+import type { DocTarget } from "../format/docs";
+import { TOOL_NAMES } from "../mcp/src/tool-names";
+import { CSS_STATES, DISABLED, REST, codedComponent, propName, stateParts, type CodedComponent, type ReactComponent } from "../targets/react/mapping";
+import { buildDtcg } from "../tokens/dtcg";
 
 const loaded = loadConfig();
 const root: string = loaded.root;
@@ -35,7 +35,6 @@ const { components: COMPONENTS, contract: CONTRACT, docFor, iconDoc: ICON_DOC, i
 /** The code target that gets a block in components.json (ai.codeTargets; React in phase 1). */
 const TARGET = config.targets![config.ai!.codeTargets![0]];
 const CODED: Record<string, ReactComponent> = (await importFrom(TARGET.coded!)).CODED;
-const { cssVar, cssClass } = namesFor(config.tokens.prefix);
 
 /** Where the export is published. */
 export const AI_URL = CONTENT.urls.export;
@@ -205,137 +204,6 @@ function buildComponents() {
   };
 }
 
-// ---------------------------------------------------------------- tokens.dtcg.json
-
-type Json = Record<string, any>;
-const entries = (group: Json) => Object.entries(group).filter(([key]) => !key.startsWith("$"));
-const aliasOf = (raw: unknown) => /^\{(.+)\}$/.exec(String(raw))?.[1] ?? null;
-const WEIGHTS: Record<string, number> = { Thin: 100, Light: 300, Regular: 400, Medium: 500, "Semi Bold": 600, Bold: 700, "Extra Bold": 800 };
-const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 ** places;
-
-/** "#14181D80" → { colorSpace: "srgb", components: [r, g, b], alpha, hex } with components from 0 to 1. */
-function colorValue(hex: string) {
-  const digits = hex.replace("#", "");
-  const channel = (i: number) => parseInt(digits.slice(i, i + 2), 16);
-  return {
-    colorSpace: "srgb",
-    components: [0, 2, 4].map((i) => round(channel(i) / 255, 4)),
-    ...(digits.length === 8 ? { alpha: round(channel(6) / 255, 2) } : {}),
-    hex: `#${digits.slice(0, 6).toUpperCase()}`,
-  };
-}
-const px = (value: number) => ({ value, unit: "px" });
-/** A raw token value in the DTCG form for its collection's type. */
-const literal = (collection: Collection, raw: any) => (collection.type === "color" ? colorValue(raw) : px(raw));
-
-/** Puts a token at its path ("surface/background" → group.surface.background); a name can't also be a group. */
-function place(group: Json, name: string, token: Json) {
-  const parts = name.split("/");
-  let at = group;
-  for (const part of parts.slice(0, -1)) {
-    at[part] ??= {};
-    at = at[part];
-    if ("$value" in at) throw new Error(`Token "${name}" sits under another token`);
-  }
-  const leaf = parts[parts.length - 1];
-  if (leaf in at) throw new Error(`Token "${name}" is also a group`);
-  at[leaf] = token;
-}
-
-/** Every collection of the config in order, as a DTCG group: one writer, driven by each collection's shape and modes. */
-function buildTokens(tokens: Json) {
-  const collections = config.tokens.collections;
-  const byGroup = new Map(collections.map((c) => [c.group, c]));
-  const modesOf = (c: Collection): string[] => (c.modes === "$modes" ? tokens[c.group].$modes : c.modes);
-  const defaultOf = (c: Collection) => (c.defaultMode === "first" ? modesOf(c)[0] : c.defaultMode);
-  const moded = collections.filter((c) => c.modes === "$modes");
-  // A token's raw value by name in a collection: ramp/step in a ramps collection, the name in a flat one.
-  const rawIn = (c: Collection, name: string) => (c.shape === "ramps" ? tokens[c.group][name.split("/")[0]]?.[name.split("/")[1]] : tokens[c.group][name]);
-  // Which listed collection an alias names, so "{size/32}" becomes "{size.size.32}" with the value it resolves to.
-  const target = (c: Collection, alias: string) => {
-    const group = (c.aliases ?? []).find((g) => rawIn(byGroup.get(g)!, alias) !== undefined);
-    if (!group) throw new Error(`Alias {${alias}} names no token`);
-    return byGroup.get(group)!;
-  };
-  const reference = (c: Collection, alias: string) => `{${target(c, alias).group}.${alias.split("/").join(".")}}`;
-  const own = (data: Json) => ({ [EXTENSION]: data });
-  const cssName = (c: Collection, name: string) => cssVar(config.css.groups[c.group].name.replace("{name}", name));
-
-  const out: Json = {};
-  const defaultModes: Record<string, string> = Object.fromEntries(moded.map((c) => [c.group, defaultOf(c)]));
-  for (const c of collections) {
-    const words = CONTENT.dtcg.groups[c.group];
-    const isModed = c.modes === "$modes";
-    const group: Json = { $description: words ? words({ defaultMode: isModed ? defaultOf(c) : undefined }) : tokens[c.group].$notes };
-    const notes = typeof tokens[c.group].$notes === "object" ? tokens[c.group].$notes : {};
-    const base = (name: string) => ({ figmaName: name, collection: c.name, cssVar: cssName(c, name), ...(c.published ? {} : { published: false }) });
-    if (c.shape === "ramps") {
-      for (const [ramp, steps] of Object.entries(tokens[c.group] as Json)) {
-        for (const [step, raw] of Object.entries(steps as Json)) {
-          place(group, `${ramp}/${step}`, { $type: c.type, $value: literal(c, raw), $extensions: own(base(`${ramp}/${step}`)) });
-        }
-      }
-    } else if (!isModed) {
-      for (const [name, raw] of entries(tokens[c.group])) {
-        place(group, name, { $type: c.type, $value: literal(c, raw), $description: tokens[c.group].$descriptions[name], $extensions: own(base(name)) });
-      }
-    } else {
-      for (const [name, byMode] of entries(tokens[c.group])) {
-        const modes: Json = {};
-        for (const mode of modesOf(c)) {
-          const alias = aliasOf(byMode[mode]);
-          if (alias) modes[mode] = { $value: reference(c, alias), resolved: literal(c, rawIn(target(c, alias), alias)) };
-          else if (c.aliasesRequired) throw new Error(`${c.name} token "${name}" (${mode}) isn't an alias`);
-          else modes[mode] = { $value: literal(c, byMode[mode]), resolved: literal(c, byMode[mode]) };
-        }
-        const note = notes[name];
-        place(group, name, {
-          $type: c.type,
-          $value: modes[defaultOf(c)].$value,
-          $description: tokens[c.group].$descriptions[name],
-          $extensions: own({ ...base(name), ...(note ? { note } : {}), modes }),
-        });
-      }
-    }
-    out[c.group] = group;
-  }
-
-  const typographyGroup = config.tokens.typography!.group;
-  const typography: Json = { $description: CONTENT.dtcg.groups[typographyGroup]({}) };
-  for (const [name, style] of entries(tokens[typographyGroup].styles)) {
-    typography[name] = {
-      $type: "typography",
-      $value: {
-        fontFamily: style.fontFamily ?? tokens[typographyGroup].fontFamily,
-        fontSize: px(style.fontSize),
-        fontWeight: WEIGHTS[style.fontStyle] ?? 400,
-        letterSpacing: px(style.letterSpacing),
-        lineHeight: round(style.lineHeight / style.fontSize, 4),
-      },
-      ...(style.description ? { $description: style.description } : {}),
-      $extensions: own({
-        figmaName: name,
-        cssClass: `.${cssClass(config.css.textClass!.replace("{name}", name))}`,
-        lineHeightPx: style.lineHeight,
-        ...(style.tabularFigures ? { tabularFigures: true } : {}),
-        ...(style.textDecoration ? { textDecoration: style.textDecoration } : {}),
-      }),
-    };
-  }
-
-  return {
-    $description: CONTENT.dtcg.description({ defaultModes, extensionKey: EXTENSION }),
-    $extensions: own({
-      version: tokens.$meta.version,
-      modes: Object.fromEntries(moded.map((c) => [c.group, modesOf(c)])),
-      defaultModes,
-      css: CONTENT.dtcg.css,
-    }),
-    ...out,
-    [typographyGroup]: typography,
-  };
-}
-
 // ---------------------------------------------------------------- index.json
 
 /**
@@ -370,7 +238,7 @@ function buildIndex(version: string, counts: { components: number; icons: number
     // The MCP server: the same information, as tools an MCP client calls.
     mcpServer: { ...words.mcpServer, tools: [...TOOL_NAMES] },
     howToUse: words.howToUse,
-    // The content of llms.txt at the site root (scripts/lib/llms.mjs renders it).
+    // The content of llms.txt at the site root (llms.mjs renders it).
     llmsTxt: words.llmsTxt,
   };
 }
@@ -393,7 +261,7 @@ export function buildExport(): Record<string, string> {
       patterns: guidelines.patterns.length,
     })),
     "components.json": json(components),
-    "tokens.dtcg.json": json(buildTokens(tokens)),
+    "tokens.dtcg.json": json(buildDtcg(tokens, config, CONTENT.dtcg, EXTENSION)),
     "guidelines.json": json(guidelines),
   };
   return Object.fromEntries(FILES.map((file) => [file, files[file]]));

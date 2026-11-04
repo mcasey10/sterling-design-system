@@ -10,19 +10,19 @@
 // Every path comes from foundry.config.json, from the design system's root. `npm test` fails if data/ or the bundle
 // no longer matches the export (a stale copy), or if the bundle contains network code.
 //
-// Usage: npm run build          (npm run data does step 1 only, for the type-check)
+// Usage: foundry mcp:build [--data-only]   (--data-only does step 1 only, for the type-check)
 
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadConfig } from "../../foundry/config/load.mjs";
+import { loadConfig } from "../config/load.mjs";
 
 const { root, file: configFile, config } = loadConfig();
 /** The server package's folder (mcp.folder): its package.json, data/ and dist/. */
 const here = resolve(root, config.mcp.folder);
 /** The server's sources. */
-const src = resolve(dirname(fileURLToPath(import.meta.url)), "../src");
+const src = resolve(dirname(fileURLToPath(import.meta.url)), "src");
 export const FILES = config.ai.files;
 
 /** The SHA-256 of the export's files, in FILES order: what `--version` prints and the tests compare. */

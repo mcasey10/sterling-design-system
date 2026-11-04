@@ -1,5 +1,5 @@
 // The names of the server's tools, in the order they are registered. Plain data with no imports: the export
-// script (ui/scripts/lib/ai-export.ts) lists them in llms.txt, and a test fails if the server registers
+// (../../ai/export.ts) lists them in llms.txt, and a test fails if the server registers
 // anything else.
 
 export const TOOL_NAMES = [

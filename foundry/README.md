@@ -29,6 +29,9 @@ behaves the same from any folder of the design system.
 | `check:tokens [tokens.json]` | Every published token has a description; the versions agree; the design system's copy of the name rule (`tokens.namesModule`) gives Foundry's names |
 | `diagrams [file.mmd]` | Renders every Mermaid diagram under `docs/` to SVG with a stamp (themed ones once per color mode); uses the pinned Mermaid CLI through npx |
 | `check:diagrams` | Every diagram's SVGs carry the stamp their source (and colors) give now |
+| `export:ai` | Writes the AI export (`ai.out`): `index.json`, `components.json`, `tokens.dtcg.json`, `guidelines.json`, from the definitions and words the content module (`ai.content`) hands over |
+| `check:ai` | The committed export is what the sources give; every component's entry is complete; llms.txt links every file and names every MCP tool |
+| `mcp:build [--data-only]` | Copies the export into the server package (`mcp.folder`/data) and bundles the MCP server into `mcp.folder`/dist/server.js with the profile (`mcp.profile`) inside; `--data-only` copies only |
 
 A design system calls Foundry from its own scripts, which keep their names, for example
 `"check:tokens": "node foundry/bin/foundry.mjs check:tokens"`.
@@ -67,6 +70,13 @@ finds, reads and validates the file. The main groups:
 
 No addresses and no term lists go in the config: addresses stay in the design system's own modules, which the config
 names, and term lists come from an argument or an environment variable.
+
+## The MCP server
+
+`mcp/src/` is a read-only server over the export: eight tools (`tool-names.ts`), no network, no file reads at run
+time. It imports three things from the design system by alias, which `mcp:build` resolves with esbuild and the design
+system's type-check and tests resolve with tsconfig paths: `@foundry-mcp/profile` (the profile, `mcp.profile`),
+`@foundry-mcp/data/*` (the export copy) and `@foundry-mcp/config` (its `foundry.config.json`).
 
 ## Rules
 

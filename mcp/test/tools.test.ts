@@ -3,9 +3,9 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COMPONENTS, ICONS, PATTERNS, SECTIONS } from "../src/data";
-import { CATEGORIES, COLLECTIONS, TOOLS, getComponent, getGuideline, getPattern, getToken, getTokens, listComponents, listGuidelines, search, type Result } from "../src/tools";
-import { TOOL_NAMES } from "../src/tool-names";
+import { COMPONENTS, ICONS, PATTERNS, SECTIONS } from "../../foundry/mcp/src/data";
+import { CATEGORIES, COLLECTIONS, TOOLS, getComponent, getGuideline, getPattern, getToken, getTokens, listComponents, listGuidelines, search, type Result } from "../../foundry/mcp/src/tools";
+import { TOOL_NAMES } from "../../foundry/mcp/src/tool-names";
 
 const data = (result: Result): any => {
   assert.ok(result.ok, result.ok ? "" : result.error);

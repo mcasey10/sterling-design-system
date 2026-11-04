@@ -13,8 +13,8 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { INSTRUCTIONS, VERSION_LINE, createServer } from "../src/server";
-import { TOOL_NAMES } from "../src/tool-names";
+import { INSTRUCTIONS, VERSION_LINE, createServer } from "../../foundry/mcp/src/server";
+import { TOOL_NAMES } from "../../foundry/mcp/src/tool-names";
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const bundle = join(here, "dist/server.js");

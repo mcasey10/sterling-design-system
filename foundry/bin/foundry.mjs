@@ -28,6 +28,9 @@ const COMMANDS = {
   "check:tokens": { file: "tokens/check.mjs", about: "Token descriptions, versions, and the name rule" },
   diagrams: { file: "tokens/render-diagrams.mjs", about: "Render every Mermaid diagram (themed ones per color mode)" },
   "check:diagrams": { file: "tokens/check-diagrams.mjs", about: "Every diagram's SVGs are current with their source" },
+  "export:ai": { file: "ai/write.ts", tsx: true, about: "Write the AI export (ai.out): index, components, tokens (DTCG), guidelines" },
+  "check:ai": { file: "ai/check.ts", tsx: true, about: "The committed export matches the sources; entries complete; llms.txt links" },
+  "mcp:build": { file: "mcp/build.mjs", about: "Copy the export into the server package and bundle the MCP server (--data-only: copy only)" },
   "check:config": { builtIn: checkConfig, about: "Validate foundry.config.json against Foundry's schema" },
   typecheck: { builtIn: typecheck, config: false, about: "Type-check Foundry's own code, then the design system's content modules" },
 };

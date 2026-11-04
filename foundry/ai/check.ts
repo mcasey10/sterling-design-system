@@ -7,18 +7,18 @@
 //   • a related link points to a section, pattern, or component the export doesn't contain.
 //   • llms.txt, as the site build would write it from ai/index.json, doesn't link every file in ai/, links a
 //     repository document that doesn't exist, has a relative link, lacks its title and summary, or doesn't
-//     name every tool of the MCP server (mcp/src/tool-names.ts).
+//     name every tool of the MCP server (../mcp/src/tool-names.ts).
 // The Storybook Docs pages are checked against storybook-static/index.json when that build exists.
 //
-// Usage: npm run check:ai   (run `npm run build-storybook` first to include the Docs page check)
+// Usage: foundry check:ai   (build the target's Storybook first to include the Docs page check)
 
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { loadConfig } from "../../foundry/config/load.mjs";
-import type { FoundryConfig } from "../../foundry/config/types";
-import { llmsLinks, renderLlmsTxt } from "../../scripts/lib/llms.mjs";
-import { TOOL_NAMES } from "../../mcp/src/tool-names";
-import { CONTENT, FILES, PACKAGE, buildExport } from "./lib/ai-export";
+import { loadConfig } from "../config/load.mjs";
+import type { FoundryConfig } from "../config/types";
+import { TOOL_NAMES } from "../mcp/src/tool-names";
+import { CONTENT, FILES, PACKAGE, buildExport } from "./export";
+import { llmsLinks, renderLlmsTxt } from "./llms.mjs";
 
 // Paths from the design system's root and the config: the export folder, the code target's folder, its index, and
 // its Storybook build. The definitions come from the content module (ai.content).

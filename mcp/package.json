@@ -9,8 +9,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "data": "node scripts/build.mjs --data-only",
-    "build": "node scripts/build.mjs",
+    "data": "node ../foundry/bin/foundry.mjs mcp:build --data-only",
+    "build": "node ../foundry/bin/foundry.mjs mcp:build",
     "typecheck": "npm run data && tsc --noEmit -p .",
     "test": "npm run build && tsx --test test/*.test.ts"
   },

@@ -1,7 +1,7 @@
 // Prints what a client sees: each tool's description, and two sample calls. For reviewing wording.
 // Usage (from mcp/): npx tsx test/show.ts
 
-import { TOOLS, getComponent } from "../src/tools";
+import { TOOLS, getComponent } from "../../foundry/mcp/src/tools";
 
 for (const tool of TOOLS) console.log(`### ${tool.name}\n${tool.description}\n`);
 const sample = getComponent("DataGrid");
