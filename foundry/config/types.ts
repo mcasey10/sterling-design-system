@@ -1,0 +1,121 @@
+// The shape of foundry.config.json, format 1, for Foundry's TypeScript code. schema.json is what load.mjs
+// checks a file against; keep the two in step.
+
+/** A path relative to the folder that holds foundry.config.json. */
+export type Path = string;
+
+export interface Collection {
+  /** The group's key in the token file. */
+  group: string;
+  /** The Figma collection name; DTCG `$extensions.collection`. */
+  name: string;
+  type: "color" | "dimension";
+  /** `ramps`: group → ramp → step → value. `flat`: name → value, or name → { mode: value }. */
+  shape: "ramps" | "flat";
+  /** Read the group's `$modes`, or a fixed list (a single-mode collection's one Figma mode name). */
+  modes: "$modes" | string[];
+  /** The mode `$value`, `:root` and generated pages use; "first" for the first of `modes`. */
+  defaultMode: string;
+  /** Collections a value may alias, by `{name}`. */
+  aliases?: string[];
+  /** Every value must be an alias. */
+  aliasesRequired?: boolean;
+  /** Shown in Figma and described in `$descriptions`; false = hidden from publishing. */
+  published: boolean;
+  /** First match wins; the last rule has no `match`. */
+  figmaScopes?: { match?: string; scopes: string[] }[];
+}
+
+/** How a non-default mode is chosen in CSS. */
+export interface ModeSelector {
+  root?: true;
+  attribute?: { name: string; value: string };
+  media?: string;
+  comment?: string;
+  class?: string;
+}
+
+export interface FoundryConfig {
+  $schema?: string;
+  format: number;
+  designSystem: { name: string; id: string; tagline?: string; versionFrom: Path; versionedParts?: Path[] };
+  tokens: {
+    file: Path;
+    prefix: string;
+    namesModule?: Path;
+    collections: Collection[];
+    typography?: { group: string };
+    contrast?: { group: string; collection: string; levels: Record<string, number | null> };
+  };
+  css: {
+    header: string;
+    rootOrder: string[];
+    groups: Record<string, { name: string; comment: string; modes?: Record<string, ModeSelector> }>;
+    fontFamilyVar?: string;
+    fontFallback?: string;
+    monoFallback?: string;
+    textClass?: string;
+  };
+  figma?: {
+    plugin?: { name: string; id: string; key?: string; logPrefix?: string; commands?: { name: string; command: string }[] };
+    pinModes?: Record<string, string>;
+    pages?: string[];
+    redrawnPages?: string[];
+    componentsPage?: string;
+    screen?: { width: number; height: number; columns: number; gutter: string };
+    examples?: { id: string; page: string; command: string }[];
+  };
+  site?: {
+    out?: Path;
+    brand?: string;
+    themeStorageKey?: string;
+    colorCollection?: string;
+    fonts?: { from: Path; files: Record<string, string> };
+    nav?: { id: string; label: string; items: { id: string; label: string; path?: string; external?: string }[] }[];
+    pages?: Path;
+    tokenSite?: Path;
+    storybook?: { target: string; path: string; env?: Record<string, string> };
+    copy?: { from: Path; to: Path }[];
+    decks?: Path;
+    llmsTxt?: Path;
+    check?: { pages?: string[]; phoneWidth?: number };
+  };
+  docs?: { sync?: Path };
+  addresses?: { module: Path; pluginModule?: Path; pages?: string[]; viewOnly?: string; maintainerDocs?: Path[] };
+  ai?: { out: Path; files: string[]; extensionKey?: string; content?: Path; codeTargets?: string[] };
+  mcp?: { folder: Path; serverName: string; releaseFile?: string; profile?: Path; fixture?: Path; codeBlock?: string };
+  targets?: Record<string, { kind: string; folder: Path; index?: Path; coded?: Path; package?: object; storybook?: object; css?: object; examples?: object }>;
+  checks?: {
+    on?: string[];
+    terms?: {
+      banned?: { argument?: string; environment?: string; allowedIn?: Path[] };
+      restricted?: { argument?: string; environment?: string; allowedIn?: Path[] };
+      paths?: { allowedIn?: Path[]; notChecked?: Path[] };
+    };
+  };
+  diagrams?: {
+    themed?: Path;
+    theme?: Record<string, string>;
+    stampLabel?: string;
+    mermaidCli?: string;
+    font?: string;
+    plain?: { config: Path; css: Path };
+  };
+  release?: {
+    assets?: Record<string, string>;
+    changelog?: Path;
+    placeholder?: string;
+    placeholderFiles?: Path[];
+    demoKit?: Record<string, string>;
+    replay?: Record<string, string>;
+  };
+}
+
+/** What loadConfig (load.mjs) returns. */
+export interface LoadedConfig {
+  /** The config file's absolute path. */
+  file: string;
+  /** The folder that holds it: every path in the config is relative to it. */
+  root: string;
+  config: FoundryConfig;
+}

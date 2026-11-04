@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Foundry design-system config (foundry.config.json), format 1",
+  "description": "Everything Foundry's tools need to know about a design system. Paths are relative to the folder that holds the file. Lists are in the order the tools emit.",
+  "type": "object",
+  "required": ["format", "designSystem", "tokens", "css"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "type": "integer", "minimum": 1 },
+    "designSystem": {
+      "type": "object",
+      "required": ["name", "id", "versionFrom"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "tagline": { "$ref": "#/$defs/text" },
+        "versionFrom": { "$ref": "#/$defs/path" },
+        "versionedParts": { "$ref": "#/$defs/paths" }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "required": ["file", "prefix", "collections"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "$ref": "#/$defs/path" },
+        "prefix": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" },
+        "namesModule": { "$ref": "#/$defs/path" },
+        "collections": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/collection" } },
+        "typography": {
+          "type": "object",
+          "required": ["group"],
+          "additionalProperties": false,
+          "properties": { "group": { "$ref": "#/$defs/text" } }
+        },
+        "contrast": {
+          "type": "object",
+          "required": ["group", "collection", "levels"],
+          "additionalProperties": false,
+          "properties": {
+            "group": { "$ref": "#/$defs/text" },
+            "collection": { "$ref": "#/$defs/text" },
+            "levels": { "type": "object", "additionalProperties": { "type": ["number", "null"] } }
+          }
+        }
+      }
+    },
+    "css": {
+      "type": "object",
+      "required": ["header", "rootOrder", "groups"],
+      "additionalProperties": false,
+      "properties": {
+        "header": { "$ref": "#/$defs/text" },
+        "rootOrder": { "$ref": "#/$defs/names" },
+        "groups": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["name", "comment"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "pattern": "\\{name\\}" },
+              "comment": { "$ref": "#/$defs/text" },
+              "modes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/modeSelector" } }
+            }
+          }
+        },
+        "fontFamilyVar": { "$ref": "#/$defs/text" },
+        "fontFallback": { "$ref": "#/$defs/text" },
+        "monoFallback": { "$ref": "#/$defs/text" },
+        "textClass": { "type": "string", "pattern": "\\{name\\}" }
+      }
+    },
+    "figma": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plugin": {
+          "type": "object",
+          "required": ["name", "id"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/text" },
+            "id": { "$ref": "#/$defs/text" },
+            "key": { "$ref": "#/$defs/text" },
+            "logPrefix": { "$ref": "#/$defs/text" },
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "command"],
+                "additionalProperties": false,
+                "properties": { "name": { "$ref": "#/$defs/text" }, "command": { "$ref": "#/$defs/text" } }
+              }
+            }
+          }
+        },
+        "pinModes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "pages": { "$ref": "#/$defs/names" },
+        "redrawnPages": { "$ref": "#/$defs/names" },
+        "componentsPage": { "$ref": "#/$defs/text" },
+        "screen": {
+          "type": "object",
+          "required": ["width", "height", "columns", "gutter"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "columns": { "type": "integer", "minimum": 1 },
+            "gutter": { "$ref": "#/$defs/text" }
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "page", "command"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/text" }, "page": { "$ref": "#/$defs/text" }, "command": { "$ref": "#/$defs/text" } }
+          }
+        }
+      }
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "out": { "$ref": "#/$defs/path" },
+        "brand": { "$ref": "#/$defs/text" },
+        "themeStorageKey": { "$ref": "#/$defs/text" },
+        "colorCollection": { "$ref": "#/$defs/text" },
+        "fonts": {
+          "type": "object",
+          "required": ["from", "files"],
+          "additionalProperties": false,
+          "properties": { "from": { "$ref": "#/$defs/path" }, "files": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } } }
+        },
+        "nav": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "items"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/text" },
+              "label": { "$ref": "#/$defs/text" },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "label"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "$ref": "#/$defs/text" },
+                    "label": { "$ref": "#/$defs/text" },
+                    "path": { "type": "string" },
+                    "external": { "$ref": "#/$defs/text" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pages": { "$ref": "#/$defs/path" },
+        "tokenSite": { "$ref": "#/$defs/path" },
+        "storybook": {
+          "type": "object",
+          "required": ["target", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "target": { "$ref": "#/$defs/text" },
+            "path": { "$ref": "#/$defs/text" },
+            "env": { "type": "object", "additionalProperties": { "type": "string" } }
+          }
+        },
+        "copy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "additionalProperties": false,
+            "properties": { "from": { "$ref": "#/$defs/path" }, "to": { "$ref": "#/$defs/path" } }
+          }
+        },
+        "decks": { "$ref": "#/$defs/path" },
+        "llmsTxt": { "$ref": "#/$defs/path" },
+        "check": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pages": { "type": "array", "items": { "type": "string" } },
+            "phoneWidth": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "sync": { "$ref": "#/$defs/path" } }
+    },
+    "addresses": {
+      "type": "object",
+      "required": ["module"],
+      "additionalProperties": false,
+      "properties": {
+        "module": { "$ref": "#/$defs/path" },
+        "pluginModule": { "$ref": "#/$defs/path" },
+        "pages": { "$ref": "#/$defs/names" },
+        "viewOnly": { "$ref": "#/$defs/text" },
+        "maintainerDocs": { "$ref": "#/$defs/paths" }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "required": ["out", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "out": { "$ref": "#/$defs/path" },
+        "files": { "$ref": "#/$defs/names" },
+        "extensionKey": { "$ref": "#/$defs/text" },
+        "content": { "$ref": "#/$defs/path" },
+        "codeTargets": { "$ref": "#/$defs/names" }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "required": ["folder", "serverName"],
+      "additionalProperties": false,
+      "properties": {
+        "folder": { "$ref": "#/$defs/path" },
+        "serverName": { "$ref": "#/$defs/text" },
+        "releaseFile": { "$ref": "#/$defs/text" },
+        "profile": { "$ref": "#/$defs/path" },
+        "fixture": { "$ref": "#/$defs/path" },
+        "codeBlock": { "$ref": "#/$defs/text" }
+      }
+    },
+    "targets": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/target" }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on": { "$ref": "#/$defs/names" },
+        "terms": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "banned": { "$ref": "#/$defs/termSource" },
+            "restricted": { "$ref": "#/$defs/termSource" },
+            "paths": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": { "allowedIn": { "$ref": "#/$defs/paths" }, "notChecked": { "$ref": "#/$defs/paths" } }
+            }
+          }
+        }
+      }
+    },
+    "diagrams": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "themed": { "$ref": "#/$defs/path" },
+        "theme": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "stampLabel": { "$ref": "#/$defs/text" },
+        "mermaidCli": { "$ref": "#/$defs/text" },
+        "font": { "$ref": "#/$defs/text" },
+        "plain": {
+          "type": "object",
+          "required": ["config", "css"],
+          "additionalProperties": false,
+          "properties": { "config": { "$ref": "#/$defs/path" }, "css": { "$ref": "#/$defs/path" } }
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assets": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "changelog": { "$ref": "#/$defs/path" },
+        "placeholder": { "$ref": "#/$defs/text" },
+        "placeholderFiles": { "$ref": "#/$defs/paths" },
+        "demoKit": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "replay": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "path": { "type": "string", "minLength": 1, "pattern": "^(?![A-Za-z]:|[\\\\/])" },
+    "paths": { "type": "array", "items": { "$ref": "#/$defs/path" } },
+    "names": { "type": "array", "items": { "$ref": "#/$defs/text" }, "uniqueItems": true },
+    "collection": {
+      "type": "object",
+      "required": ["group", "name", "type", "shape", "modes", "defaultMode", "published"],
+      "additionalProperties": false,
+      "properties": {
+        "group": { "$ref": "#/$defs/text" },
+        "name": { "$ref": "#/$defs/text" },
+        "type": { "enum": ["color", "dimension"] },
+        "shape": { "enum": ["ramps", "flat"] },
+        "modes": { "anyOf": [{ "const": "$modes" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } }] },
+        "defaultMode": { "$ref": "#/$defs/text" },
+        "aliases": { "$ref": "#/$defs/names" },
+        "aliasesRequired": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "figmaScopes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["scopes"],
+            "additionalProperties": false,
+            "properties": { "match": { "type": "string" }, "scopes": { "type": "array", "items": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "modeSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root": { "const": true },
+        "attribute": {
+          "type": "object",
+          "required": ["name", "value"],
+          "additionalProperties": false,
+          "properties": { "name": { "$ref": "#/$defs/text" }, "value": { "$ref": "#/$defs/text" } }
+        },
+        "media": { "$ref": "#/$defs/text" },
+        "comment": { "$ref": "#/$defs/text" },
+        "class": { "type": "string", "pattern": "\\{mode\\}" }
+      }
+    },
+    "termSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "argument": { "type": "string", "pattern": "^--" },
+        "environment": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "allowedIn": { "$ref": "#/$defs/paths" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": ["kind", "folder"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "$ref": "#/$defs/text" },
+        "folder": { "$ref": "#/$defs/path" },
+        "index": { "$ref": "#/$defs/path" },
+        "coded": { "$ref": "#/$defs/path" },
+        "package": { "type": "object" },
+        "storybook": { "type": "object" },
+        "css": { "type": "object" },
+        "examples": { "type": "object" }
+      }
+    }
+  }
+}
