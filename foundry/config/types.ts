@@ -105,7 +105,17 @@ export interface FoundryConfig {
     terms?: {
       banned?: { argument?: string; environment?: string; allowedIn?: Path[] };
       restricted?: { argument?: string; environment?: string; allowedIn?: Path[] };
-      paths?: { allowedIn?: Path[]; notChecked?: Path[] };
+      /**
+       * Local paths: files allowed to hold them; folders not checked; where the list of folders a path may point
+       * into comes from (a file, one folder per line) and where the user name to look for comes from. Like the term
+       * lists, both stay outside the repository.
+       */
+      paths?: {
+        allowedIn?: Path[];
+        notChecked?: Path[];
+        allowedFolders?: { argument?: string; environment?: string };
+        userName?: { argument?: string; environment?: string };
+      };
     };
   };
   diagrams?: {

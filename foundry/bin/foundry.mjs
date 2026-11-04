@@ -34,6 +34,11 @@ const COMMANDS = {
   "mcp:typecheck": { file: "mcp/typecheck.mjs", about: "Type-check the MCP server against the design system's profile, config and export copy" },
   "mcp:test": { file: "mcp/test/run.mjs", about: "The MCP tests: framework tests on a made-up design system, then the built server and the design system's fixture" },
   "mcp:show": { file: "mcp/show.mjs", about: "Print each MCP tool's description and two sample replies, for reviewing wording" },
+  "check:release-date": { file: "checks/release-date.mjs", about: "The release placeholder is gone from every file that carries the release date" },
+  "check:urls": { file: "checks/urls.ts", tsx: true, about: "Every address is written once, in the addresses module; documents link only its pages" },
+  "check:decks": { file: "checks/decks.mjs", about: "Every .pptx and .pdf: banned terms (with a list), local paths, author and company metadata" },
+  "check:terms": { file: "checks/terms.mjs", about: "Banned and restricted terms in every text file and the built site (lists by argument or environment)" },
+  "check:paths": { file: "checks/paths.mjs", about: "Local paths and user folders in every text file and the built site" },
   "check:config": { builtIn: checkConfig, about: "Validate foundry.config.json against Foundry's schema" },
   typecheck: { builtIn: typecheck, config: false, about: "Type-check Foundry's own code, then the design system's content modules" },
 };

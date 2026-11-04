@@ -6,11 +6,11 @@
 // Checks the files the config lists (release.placeholderFiles), in its order: a name ending in "/" is a folder, and
 // every file in it is checked. A file or folder that isn't there (not built yet) is skipped.
 //
-// Usage: npm run check:release-date
+// Usage: foundry check:release-date
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { loadConfig } from "../foundry/config/load.mjs";
+import { loadConfig } from "../config/load.mjs";
 
 const { root, config } = loadConfig();
 const PLACEHOLDER = config.release.placeholder;

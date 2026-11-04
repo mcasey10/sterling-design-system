@@ -11,14 +11,14 @@
 // Its own addresses: the website (addresses.website), the repository (addresses.repository) and its raw files
 // (addresses.raw), and any Figma file or Community page on the Community page's host.
 //
-// Usage: npm run check:urls
+// Usage: foundry check:urls
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadConfig } from "../../foundry/config/load.mjs";
-import type { FoundryConfig } from "../../foundry/config/types";
+import { loadConfig } from "../config/load.mjs";
+import type { FoundryConfig } from "../config/types";
 
 const loaded = loadConfig();
 const root: string = loaded.root;

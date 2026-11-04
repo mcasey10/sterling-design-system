@@ -17,3 +17,7 @@ All notable changes to Foundry are recorded here. The format follows
   and the React mapping (`targets/react/mapping.ts`). `typecheck` also checks the design system's content modules.
 - The AI export (`ai/`: `export:ai`, `check:ai`, llms.txt rendering), the DTCG writer (`tokens/dtcg.ts`), and the MCP
   server with its build (`mcp/`: `mcp:build`).
+- The checks (`checks/`): `check:release-date`, `check:urls`, `check:decks`, and two new ones, `check:terms` (banned
+  and restricted terms) and `check:paths` (local paths and user folders), which read every text file and the built
+  site. Their lists come from an argument or an environment variable, never from the repository. `pdfjs-dist` (for
+  `check:decks`) and its optional `@napi-rs/canvas` are pinned to exact versions.

@@ -32,6 +32,11 @@ behaves the same from any folder of the design system.
 | `export:ai` | Writes the AI export (`ai.out`): `index.json`, `components.json`, `tokens.dtcg.json`, `guidelines.json`, from the definitions and words the content module (`ai.content`) hands over |
 | `check:ai` | The committed export is what the sources give; every component's entry is complete; llms.txt links every file and names every MCP tool |
 | `mcp:build [--data-only]` | Copies the export into the server package (`mcp.folder`/data) and bundles the MCP server into `mcp.folder`/dist/server.js with the profile (`mcp.profile`) inside; `--data-only` copies only |
+| `check:release-date` | The release placeholder (`release.placeholder`) is gone from every file and folder in `release.placeholderFiles` that exists |
+| `check:urls` | Every address is written once, in the addresses module (`addresses.module`): code imports it; documents link only the pages it names; the view-only Figma file appears only in the maintainer documents |
+| `check:decks [--banned <file>] [deck …]` | Every `.pptx` and `.pdf`, read in full: banned terms (when a list is given), local paths, author and company metadata, comment authors |
+| `check:terms [--banned <file>] [--restricted <file>]` | Banned terms nowhere, restricted terms only in `checks.terms.restricted.allowedIn`, in every text file and the built site. Lists by argument or environment variable (`checks.terms`); a term is never printed |
+| `check:paths [--allowed-folders <file>] [--user-name <name>] [--list]` | No local path in any text file or the built site: drive paths, shares, home and user folders (placeholders allowed), the user name when given; paths inside the allowed folders or a standard install folder are allowed (`checks.terms.paths`) |
 
 A design system calls Foundry from its own scripts, which keep their names, for example
 `"check:tokens": "node foundry/bin/foundry.mjs check:tokens"`.
@@ -63,10 +68,10 @@ finds, reads and validates the file. The main groups:
 | `tokens` | The token file, the code prefix, and one entry per collection in build order: shape, modes, default mode, what it may alias, whether it is published, Figma scopes |
 | `css` | The token CSS: header, the order of groups in `:root`, each group's names and comment, how each non-default mode is selected |
 | `figma` | Plugin identity and commands, pinned modes, pages, the screen grid, examples |
-| `site`, `docs`, `addresses` | The website, the generated parts of documents, and where every address is written |
+| `site`, `docs`, `addresses` | The website, the generated parts of documents, and where every address is written (with the names of the constants the address check reads) |
 | `ai`, `mcp` | The export for AI tools and the MCP server |
 | `targets` | Each code target (React today) |
-| `checks`, `diagrams`, `release` | Which checks run, where term lists come from, diagram theming, release assets |
+| `checks`, `diagrams`, `release` | Which checks run, where the term, folder and user-name lists come from and where a term or path is allowed, diagram theming, release assets and placeholder |
 
 No addresses and no term lists go in the config: addresses stay in the design system's own modules, which the config
 names, and term lists come from an argument or an environment variable.

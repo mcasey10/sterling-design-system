@@ -10,7 +10,7 @@
 // No network access. Text is never printed: a finding names the file, where it is, and the line of the banned-terms
 // list it matched.
 //
-// Usage: npm run check:decks -- --banned <file> [deck …]   (every .pptx and .pdf in the repository, or the decks named;
+// Usage: foundry check:decks [--banned <file>] [deck …]   (every .pptx and .pdf in the repository, or the decks named;
 //        without --banned, banned terms aren't checked, and it says so: CI has no list, so there it checks paths and
 //        metadata only)
 
@@ -18,7 +18,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { inflateRawSync } from "node:zlib";
-import { loadConfig } from "../../foundry/config/load.mjs";
+import { loadConfig } from "../config/load.mjs";
 
 const { root, config } = loadConfig();
 /** Where the banned-terms list comes from: an argument, else an environment variable (checks.terms.banned). */

@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["ai", "bin", "config", "format", "mcp", "targets", "tokens"]
+  "include": ["ai", "bin", "checks", "config", "format", "mcp", "targets", "tokens"]
 }

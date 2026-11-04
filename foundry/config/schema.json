@@ -260,7 +260,12 @@
             "paths": {
               "type": "object",
               "additionalProperties": false,
-              "properties": { "allowedIn": { "$ref": "#/$defs/paths" }, "notChecked": { "$ref": "#/$defs/paths" } }
+              "properties": {
+                "allowedIn": { "$ref": "#/$defs/paths" },
+                "notChecked": { "$ref": "#/$defs/paths" },
+                "allowedFolders": { "$ref": "#/$defs/listSource" },
+                "userName": { "$ref": "#/$defs/listSource" }
+              }
             }
           }
         }
@@ -340,6 +345,14 @@
         "media": { "$ref": "#/$defs/text" },
         "comment": { "$ref": "#/$defs/text" },
         "class": { "type": "string", "pattern": "\\{mode\\}" }
+      }
+    },
+    "listSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "argument": { "type": "string", "pattern": "^--" },
+        "environment": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
       }
     },
     "termSource": {
