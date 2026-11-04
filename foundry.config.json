@@ -193,8 +193,13 @@
     "changelog": "CHANGELOG.md",
     "placeholder": "RELEASE-DATE",
     "placeholderFiles": ["CHANGELOG.md", "ai/", "site/llms.txt", "mcp/dist/server.js"],
-    "demoKit": { "template": "demo/template", "data": "demo/data/pool-2026-07.json", "image": "docs/images/example-pool-loans.png",
-                 "out": "demo/kit", "localSettings": "demo/kit.local.json", "tarballPlaceholder": "STERLING_UI_TARBALL" },
-    "replay": { "record": "docs/demo/session.json" }
+    "demoKit": { "prepare": [{ "folder": "ui", "script": "package" }, { "folder": "mcp", "script": "build" }, { "folder": "ui", "script": "check:demo-data" }],
+                 "template": "demo/template", "package": "ui/package", "data": "demo/data/pool-2026-07.json",
+                 "image": "docs/images/example-pool-loans.png", "imageAs": "design/pool-loans.png",
+                 "out": "demo/kit", "localSettings": "demo/kit.local.json", "localExample": "demo/kit.local.example.json",
+                 "tarballPlaceholder": "STERLING_UI_TARBALL", "readme": "demo/README.md" },
+    "replay": { "record": "docs/demo/session.json", "prompt": "demo/prompt.md",
+                "label": "As the MCP server answered on 2026-10-14, a pre-release build of Sterling 1.2",
+                "about": "The Pool loans demo session, as the website's replay page (/demo/) shows it: the request, each call to Sterling's MCP server with its answer shortened, and the session's own notes. Extracted from the session's transcript by ui/scripts/demo-extract.ts; checked by npm run check:demo-session. All data in it is fictional." }
   }
 }

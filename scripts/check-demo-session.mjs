@@ -1,7 +1,8 @@
-// Demo-session check: docs/demo/session.json, the record the website's replay page shows, holds nothing that
-// identifies the machine the session ran on, and has the shape the page expects. Fails on:
+// Replay-record check: the record the website's replay page shows (release.replay.record in foundry.config.json;
+// for Sterling, docs/demo/session.json) holds nothing that identifies the machine the session ran on, and has the
+// shape the page expects. Fails on:
 //   • a local path, a user folder, a local server address, or an email address;
-//   • a web address that isn't one of Sterling's (the addresses in ai/index.json's links);
+//   • a web address that isn't one of the design system's (the addresses in the AI export's index.json links);
 //   • an event that isn't a note, a tool call, or an MCP call with its tool, arguments, and answer.
 // Banned terms are kept out by the extractor (ui/scripts/demo-extract.ts), which reads them from outside the
 // repository, and by the grep before every commit.
@@ -9,13 +10,14 @@
 // Usage: npm run check:demo-session
 
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { loadConfig } from "../foundry/config/load.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const text = readFileSync(resolve(root, "docs/demo/session.json"), "utf8");
+const { root, config } = loadConfig();
+const RECORD = config.release.replay.record;
+const text = readFileSync(resolve(root, RECORD), "utf8");
 const session = JSON.parse(text);
-const links = Object.values(JSON.parse(readFileSync(resolve(root, "ai/index.json"), "utf8")).links);
+const links = Object.values(JSON.parse(readFileSync(resolve(root, config.ai.out, "index.json"), "utf8")).links);
 const problems = [];
 
 const LOCAL = [
@@ -27,7 +29,7 @@ const LOCAL = [
 ];
 for (const [pattern, what] of LOCAL) if (pattern.test(text)) problems.push(`has ${what}: ${text.match(pattern)[0]}`);
 for (const [url] of text.matchAll(/https?:\/\/[^\s"'`)\\]+/g)) {
-  if (!links.some((link) => url.startsWith(String(link).replace(/\/$/, "")))) problems.push(`links ${url}, which isn't one of Sterling's addresses`);
+  if (!links.some((link) => url.startsWith(String(link).replace(/\/$/, "")))) problems.push(`links ${url}, which isn't one of ${config.designSystem.name}'s addresses`);
 }
 
 for (const key of ["about", "answersLabel", "session", "request", "report", "events"]) if (!(key in session)) problems.push(`has no "${key}"`);
@@ -45,6 +47,6 @@ for (const [index, event] of (session.events ?? []).entries()) {
   } else problems.push(`${where}: unknown kind "${event.kind}"`);
 }
 
-for (const problem of problems) console.error(`  ✗ docs/demo/session.json ${problem}`);
-console.log(`docs/demo/session.json: ${session.events?.length ?? 0} events (${mcp} MCP calls) checked — ${problems.length} problem(s).`);
+for (const problem of problems) console.error(`  ✗ ${RECORD} ${problem}`);
+console.log(`${RECORD}: ${session.events?.length ?? 0} events (${mcp} MCP calls) checked — ${problems.length} problem(s).`);
 process.exit(problems.length ? 1 : 0);

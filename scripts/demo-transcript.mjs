@@ -1,18 +1,23 @@
 #!/usr/bin/env node
 // Reads a Claude Code session transcript (the .jsonl file of the demo session) and prints the record the case
-// study needs: the prompt, every Sterling MCP tool call with its arguments and outcome, every other tool call,
-// and an isolation audit (files touched outside the session's folder, web and Figma calls, shell commands that
-// reach the network, and calls the settings denied). The transcript's path is an argument, never stored here.
+// study needs: the prompt, every call to the design system's MCP server (mcp.serverName in foundry.config.json) with
+// its arguments and outcome, every other tool call, and an isolation audit (files touched outside the session's
+// folder, web and Figma calls, shell commands that reach the network, and calls the settings denied). The
+// transcript's path is an argument, never stored here.
 //
 // Usage: node scripts/demo-transcript.mjs <transcript.jsonl> [--json]
 
 import { readFileSync } from "node:fs";
+import { loadConfig } from "../foundry/config/load.mjs";
 
 const file = process.argv[2];
 if (!file) {
   console.error("Usage: node scripts/demo-transcript.mjs <transcript.jsonl> [--json]");
   process.exit(1);
 }
+const { config } = loadConfig();
+/** The design system's MCP tools, as a Claude Code transcript names them: mcp__<server name>__<tool>. */
+const PREFIX = `mcp__${config.mcp.serverName}__`;
 const entries = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
 
 const posix = (p) => String(p ?? "").replace(/\\/g, "/").replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`).toLowerCase();
@@ -55,8 +60,8 @@ for (const entry of entries) {
   }
 }
 
-const sterling = order.filter((c) => c.name.startsWith("mcp__sterling__"));
-const otherMcp = order.filter((c) => c.name.startsWith("mcp__") && !c.name.startsWith("mcp__sterling__"));
+const serverCalls = order.filter((c) => c.name.startsWith(PREFIX));
+const otherMcp = order.filter((c) => c.name.startsWith("mcp__") && !c.name.startsWith(PREFIX));
 const count = (list) => Object.entries(list.reduce((m, c) => ({ ...m, [c.name]: (m[c.name] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
 const pathOf = (c) => c.input?.file_path ?? c.input?.path ?? c.input?.notebook_path ?? null;
 const outsidePaths = order.filter((c) => pathOf(c) && !inside(pathOf(c))).map((c) => `${c.name} ${pathOf(c)}`);
@@ -80,8 +85,8 @@ const record = {
   ended: [...entries].reverse().find((e) => e.timestamp)?.timestamp,
   prompt,
   toolCalls: count(order),
-  sterlingCalls: sterling.map((c) => ({
-    tool: c.name.replace("mcp__sterling__", ""),
+  [`${config.designSystem.id}Calls`]: serverCalls.map((c) => ({
+    tool: c.name.replace(PREFIX, ""),
     arguments: c.input,
     outcome: c.error ? `error: ${(c.result ?? "").slice(0, 160)}` : "ok",
   })),
@@ -106,8 +111,8 @@ if (process.argv.includes("--json")) {
 } else {
   console.log(`Folder: ${record.folder}\nFrom ${record.started} to ${record.ended}\n`);
   console.log("Tool calls:", record.toolCalls.map(([n, k]) => `${n} ${k}`).join(", "), "\n");
-  console.log(`Sterling MCP calls (${sterling.length}):`);
-  record.sterlingCalls.forEach((c, i) => console.log(`  ${i + 1}. ${c.tool}(${JSON.stringify(c.arguments)}) → ${c.outcome}`));
+  console.log(`${config.designSystem.name} MCP calls (${serverCalls.length}):`);
+  record[`${config.designSystem.id}Calls`].forEach((c, i) => console.log(`  ${i + 1}. ${c.tool}(${JSON.stringify(c.arguments)}) → ${c.outcome}`));
   console.log("\nIsolation audit:");
   for (const [key, list] of Object.entries(record.audit)) console.log(`  ${key}: ${list.length ? "\n    " + list.join("\n    ") : "none"}`);
   console.log(`\nFiles written: ${record.filesWritten.join(", ")}`);

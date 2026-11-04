@@ -1,11 +1,11 @@
-// Writes docs/demo/session.json, the record the website's replay page (/demo/) shows, from the Pool loans demo
-// session's transcript. Never commit the transcript itself: this keeps only what shows how the session worked,
-// and nothing that identifies the machine it ran on.
+// Writes the replay record (release.replay.record in foundry.config.json; for Sterling, docs/demo/session.json), the
+// record the website's replay page (/demo/) shows, from a demo session's transcript. Never commit the transcript
+// itself: this keeps only what shows how the session worked, and nothing that identifies the machine it ran on.
 //
-// Kept: the request (its opening, with a link to the whole), each Sterling MCP call in order (tool, arguments,
-// the answer shortened by the AI page's rules, its full size, and when), the session's short notes, what its
-// other tool calls were for (in its own words, never the command), and the start of its final report. Only the
-// session's first turn, up to that report.
+// Kept: the request (its opening, with a link to the whole, release.replay.prompt), each call to the design system's
+// MCP server (mcp.serverName) in order (tool, arguments, the answer shortened by the AI page's rules, its full size,
+// and when), the session's short notes, what its other tool calls were for (in its own words, never the command),
+// and the start of its final report. Only the session's first turn, up to that report.
 // Left out: every path, the user's messages, anything after the report, and the session's reasoning.
 // The answers are as the server gave them on the day, from a pre-release build: never regenerated.
 //
@@ -14,23 +14,30 @@
 //   A line may give a substitute, "term => substitute": where the session's own words use the term, the extract
 //   shows the substitute in square brackets, the usual mark for an edited quotation. Any other banned term in the
 //   extract stops it being written. `npm run check:demo-session` checks the extract.
-// For a repeat run (docs/demo/runs/), add --out <file> to write somewhere other than docs/demo/session.json, and
-// --answers "<label>" to say which server answered (the default label describes the October 14 session).
+// For a repeat run (docs/demo/runs/), add --out <file> to write somewhere other than the record, and
+// --answers "<label>" to say which server answered (the default, release.replay.label, describes the October 14
+// session).
 
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { loadConfig } from "../../foundry/config/load.mjs";
+import type { FoundryConfig } from "../../foundry/config/types";
 import { shortJson, type Shape } from "../../foundry/site/excerpts";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const loaded = loadConfig();
+const root: string = loaded.root;
+const config = loaded.config as FoundryConfig;
+const REPLAY = config.release!.replay!;
+/** The design system's MCP tools, as a Claude Code transcript names them: mcp__<server name>__<tool>. */
+const PREFIX = `mcp__${config.mcp!.serverName}__`;
 const args = process.argv.slice(2);
 const OPTIONS = ["--banned", "--out", "--answers"];
 const optionValues = new Set(OPTIONS.filter((o) => args.includes(o)).map((o) => args[args.indexOf(o) + 1]));
 const transcript = args.find((a) => !a.startsWith("--") && !optionValues.has(a));
 const bannedFile = args[args.indexOf("--banned") + 1];
 // A relative --out is relative to where the command was run (npm --prefix ui runs this script from ui/).
-const outFile = args.includes("--out") ? resolve(process.env.INIT_CWD ?? process.cwd(), args[args.indexOf("--out") + 1]) : resolve(root, "docs/demo/session.json");
-const answersLabel = args.includes("--answers") ? args[args.indexOf("--answers") + 1] : "As the MCP server answered on 2026-10-14, a pre-release build of Sterling 1.2";
+const outFile = args.includes("--out") ? resolve(process.env.INIT_CWD ?? process.cwd(), args[args.indexOf("--out") + 1]) : resolve(root, REPLAY.record);
+const answersLabel = args.includes("--answers") ? args[args.indexOf("--answers") + 1] : REPLAY.label;
 if (!transcript || !args.includes("--banned") || !bannedFile) {
   console.error("Usage: npm run demo:extract -- <transcript.jsonl> --banned <file>");
   process.exit(1);
@@ -114,7 +121,7 @@ for (const entry of entries) {
     if (entry.type === "assistant" && c.type === "tool_use") {
       uses.set(String(c.id), { name: String(c.name), input: (c.input ?? {}) as Record<string, unknown>, at });
       const name = String(c.name);
-      if (name.startsWith("mcp__sterling__")) continue; // recorded with its answer
+      if (name.startsWith(PREFIX)) continue; // recorded with its answer
       const input = (c.input ?? {}) as Record<string, string>;
       const file = String(input.file_path ?? "").split(/[\\/]/).pop() ?? "";
       const what =
@@ -122,7 +129,7 @@ for (const entry of entries) {
         : name === "Read" ? (/tool-results/i.test(input.file_path ?? "") ? "An earlier result, saved to a file" : `Read ${file}`)
         : name === "Write" ? `Wrote ${file}`
         : name === "Skill" ? `Loaded the ${input.skill} skill`
-        : name === "ToolSearch" ? "Loaded the Sterling tools"
+        : name === "ToolSearch" ? `Loaded the ${config.designSystem.name} tools`
         : name;
       events.push({ at, kind: "tool", tool: name, what });
     }
@@ -132,8 +139,8 @@ for (const entry of entries) {
     }
     if (c.type === "tool_result") {
       const use = uses.get(String(c.tool_use_id));
-      if (!use?.name.startsWith("mcp__sterling__")) continue;
-      const tool = use.name.slice("mcp__sterling__".length);
+      if (!use?.name.startsWith(PREFIX)) continue;
+      const tool = use.name.slice(PREFIX.length);
       const raw = textOf(c.content);
       // An answer is JSON, except an error, which is a sentence (e.g. "No token named …"): shown as it is, shortened.
       let answer: Record<string, unknown> | undefined;
@@ -164,10 +171,7 @@ const reportOpening = reportText
   .join(" ");
 
 const session = {
-  about:
-    "The Pool loans demo session, as the website's replay page (/demo/) shows it: the request, each call to Sterling's " +
-    "MCP server with its answer shortened, and the session's own notes. Extracted from the session's transcript by " +
-    "ui/scripts/demo-extract.ts; checked by npm run check:demo-session. All data in it is fictional.",
+  about: REPLAY.about,
   answersLabel,
   session: {
     date: new Date(start).toISOString().slice(0, 10),
@@ -176,7 +180,7 @@ const session = {
     mode: "auto",
     durationSeconds: Math.round((end - start) / 1000),
   },
-  request: { opening: requestOpening, full: "demo/prompt.md" },
+  request: { opening: requestOpening, full: REPLAY.prompt },
   report: edited(reportOpening),
   events,
 };

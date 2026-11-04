@@ -296,8 +296,43 @@
         "changelog": { "$ref": "#/$defs/path" },
         "placeholder": { "$ref": "#/$defs/text" },
         "placeholderFiles": { "$ref": "#/$defs/paths" },
-        "demoKit": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
-        "replay": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } }
+        "demoKit": {
+          "type": "object",
+          "required": ["template", "package", "data", "image", "imageAs", "out", "localSettings", "localExample", "tarballPlaceholder", "readme"],
+          "additionalProperties": false,
+          "properties": {
+            "prepare": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["folder", "script"],
+                "additionalProperties": false,
+                "properties": { "folder": { "$ref": "#/$defs/path" }, "script": { "$ref": "#/$defs/text" } }
+              }
+            },
+            "template": { "$ref": "#/$defs/path" },
+            "package": { "$ref": "#/$defs/path" },
+            "data": { "$ref": "#/$defs/path" },
+            "image": { "$ref": "#/$defs/path" },
+            "imageAs": { "$ref": "#/$defs/path" },
+            "out": { "$ref": "#/$defs/path" },
+            "localSettings": { "$ref": "#/$defs/path" },
+            "localExample": { "$ref": "#/$defs/path" },
+            "tarballPlaceholder": { "$ref": "#/$defs/text" },
+            "readme": { "$ref": "#/$defs/path" }
+          }
+        },
+        "replay": {
+          "type": "object",
+          "required": ["record", "prompt", "label", "about"],
+          "additionalProperties": false,
+          "properties": {
+            "record": { "$ref": "#/$defs/path" },
+            "prompt": { "$ref": "#/$defs/path" },
+            "label": { "$ref": "#/$defs/text" },
+            "about": { "$ref": "#/$defs/text" }
+          }
+        }
       }
     }
   },

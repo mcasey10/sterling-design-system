@@ -1,6 +1,7 @@
 // Fingerprints a Sterling Figma file, to show that a rebuild changed nothing it shouldn't have: take one before
 // Build library and one after, then compare them. The fingerprint itself is scripts/lib/figma-fingerprint.js
-// (read-only Figma Plugin API code: every library page, every variable, every text style).
+// (read-only Figma Plugin API code: every library page, every variable, every text style). The library pages are
+// figma.pages in foundry.config.json, in its order; this script writes them into the code's PAGES line.
 //
 //   node scripts/figma-fingerprint.mjs <file key or file address>
 //       Prints the call for an AI tool connected to Figma's MCP server: its use_figma tool runs the code in that
@@ -14,6 +15,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadConfig } from "../foundry/config/load.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [first, ...rest] = process.argv.slice(2);
@@ -54,12 +56,16 @@ if (!key || !/^[0-9a-zA-Z]{16,128}$/.test(key)) {
   console.error("       node scripts/figma-fingerprint.mjs compare <before.json> <after.json>");
   process.exit(1);
 }
-const code = readFileSync(resolve(here, "lib/figma-fingerprint.js"), "utf8");
+const { config } = loadConfig();
+const PAGES_LINE = /^const PAGES = \[\];.*$/m;
+const source = readFileSync(resolve(here, "lib/figma-fingerprint.js"), "utf8");
+if (!PAGES_LINE.test(source)) throw new Error("lib/figma-fingerprint.js has no PAGES line to fill in");
+const code = source.replace(PAGES_LINE, () => `const PAGES = [${config.figma.pages.map((page) => JSON.stringify(page)).join(", ")}];`);
 console.log(
   JSON.stringify(
     {
       fileKey: key,
-      description: "Read-only fingerprint of a Sterling file: every library page, every variable, every text style. Changes nothing.",
+      description: `Read-only fingerprint of a ${config.designSystem.name} file: every library page, every variable, every text style. Changes nothing.`,
       code,
     },
     null,

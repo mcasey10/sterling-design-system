@@ -131,8 +131,28 @@ export interface FoundryConfig {
     changelog?: Path;
     placeholder?: string;
     placeholderFiles?: Path[];
-    demoKit?: Record<string, string>;
-    replay?: Record<string, string>;
+    /**
+     * The demo kit: what a team outside the design system would have, in one folder. `prepare` runs first (npm
+     * scripts, in order); then the template is copied to `out`, with the package tarball (the one in `package` named
+     * like `assets.package`), the built MCP server as mcp/server.js, the data in data/, and the image as `imageAs`.
+     * `tarballPlaceholder` in the template's package.json and lockfile becomes the tarball's name. Local folders
+     * the session must not read come from `localSettings`, never committed (`localExample` is the committed example).
+     */
+    demoKit?: {
+      prepare?: { folder: Path; script: string }[];
+      template: Path;
+      package: Path;
+      data: Path;
+      image: Path;
+      imageAs: Path;
+      out: Path;
+      localSettings: Path;
+      localExample: Path;
+      tarballPlaceholder: string;
+      readme: Path;
+    };
+    /** The replay record: where it is written, the prompt it links, the default label for its answers, its `about`. */
+    replay?: { record: Path; prompt: Path; label: string; about: string };
   };
 }
 

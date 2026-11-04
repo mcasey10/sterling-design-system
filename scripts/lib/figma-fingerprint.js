@@ -7,7 +7,7 @@
 // This is Figma Plugin API code: the body of an async function, ending in `return`. Run it through
 // scripts/figma-fingerprint.mjs, which wraps it for the file you name.
 
-const PAGES = ["Cover", "Read me", "Foundations", "Components", "Guidelines", "Patterns", "Template", "Component architecture"];
+const PAGES = []; // figma.pages in foundry.config.json: figma-fingerprint.mjs writes the list here
 const cyrb = (str) => {
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for (let i = 0; i < str.length; i++) {
