@@ -1,5 +1,7 @@
 // Deck check: every PowerPoint file (.pptx) and PDF (.pdf) in the repository is read in full and fails if
-//   • any of its text holds a banned term (the list is kept outside the repository: pass it with --banned <file>);
+//   • any of its text holds a banned term (the list is kept outside the repository: pass it with the argument or the
+//     environment variable foundry.config.json names in checks.terms.banned; for Sterling, --banned <file> or
+//     STERLING_BANNED_TERMS);
 //   • any of its text holds a local file path (C:\…, a file:// address, /Users/…, /home/…, \\server\…);
 //   • its metadata names an author, a last editor, a company or a manager, or a comment carries an author's name.
 // "All of its text" means, for a .pptx: every part of the file (slides, hidden slides too, speaker notes, comments,
@@ -14,13 +16,15 @@
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { inflateRawSync } from "node:zlib";
+import { loadConfig } from "../../foundry/config/load.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const { root, config } = loadConfig();
+/** Where the banned-terms list comes from: an argument, else an environment variable (checks.terms.banned). */
+const LIST = config.checks.terms.banned;
 const args = process.argv.slice(2);
-const bannedFile = args.includes("--banned") ? args[args.indexOf("--banned") + 1] : process.env.STERLING_BANNED_TERMS;
+const bannedFile = args.includes(LIST.argument) ? args[args.indexOf(LIST.argument) + 1] : process.env[LIST.environment];
 const banned = bannedFile
   ? readFileSync(bannedFile, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/).map((t, i) => ({ term: t.trim().toLowerCase(), line: i + 1 })).filter((t) => t.term && !t.term.startsWith("#"))
   : null;
@@ -136,8 +140,8 @@ async function checkPdf(file) {
 
 // ------------------------------------------------------------ every deck in the repository
 
-/** Files named on the command line (anything but --banned and its value), or else every deck in the repository. */
-const named_ = args.filter((a, i) => a !== "--banned" && args[i - 1] !== "--banned");
+/** Files named on the command line (anything but the list's argument and its value), or else every deck in the repository. */
+const named_ = args.filter((a, i) => a !== LIST.argument && args[i - 1] !== LIST.argument);
 const files = named_.length ? named_ : execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "*.pptx", "*.pdf"], { cwd: root, encoding: "utf8" })
   .split("\n")
   .filter(Boolean);
@@ -152,6 +156,6 @@ for (const file of unique) {
 }
 
 for (const p of problems) console.error(`  ${p}`);
-const note = banned ? `${banned.length} banned terms` : "banned terms NOT checked (no list: pass --banned <file>)";
+const note = banned ? `${banned.length} banned terms` : `banned terms NOT checked (no list: pass ${LIST.argument} <file>)`;
 console.log(`check:decks: ${unique.length} file(s) (.pptx, .pdf); ${note}; local paths and metadata — ${problems.length} problem(s).`);
 process.exit(problems.length ? 1 : 0);

@@ -209,6 +209,10 @@
         "module": { "$ref": "#/$defs/path" },
         "pluginModule": { "$ref": "#/$defs/path" },
         "pages": { "$ref": "#/$defs/names" },
+        "website": { "$ref": "#/$defs/text" },
+        "repository": { "$ref": "#/$defs/text" },
+        "raw": { "$ref": "#/$defs/text" },
+        "community": { "$ref": "#/$defs/text" },
         "viewOnly": { "$ref": "#/$defs/text" },
         "maintainerDocs": { "$ref": "#/$defs/paths" }
       }

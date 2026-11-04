@@ -81,7 +81,22 @@ export interface FoundryConfig {
     check?: { pages?: string[]; phoneWidth?: number };
   };
   docs?: { sync?: Path };
-  addresses?: { module: Path; pluginModule?: Path; pages?: string[]; viewOnly?: string; maintainerDocs?: Path[] };
+  /**
+   * Where the design system's addresses are written, and the names of the constants each check reads: the pages a
+   * document may link, the website, the repository, its raw files, the Figma Community page, and the view-only file
+   * only the maintainer documents may link.
+   */
+  addresses?: {
+    module: Path;
+    pluginModule?: Path;
+    pages?: string[];
+    website?: string;
+    repository?: string;
+    raw?: string;
+    community?: string;
+    viewOnly?: string;
+    maintainerDocs?: Path[];
+  };
   ai?: { out: Path; files: string[]; extensionKey?: string; content?: Path; codeTargets?: string[] };
   mcp?: { folder: Path; serverName: string; releaseFile?: string; profile?: Path; fixture?: Path; codeBlock?: string };
   targets?: Record<string, Target>;

@@ -114,6 +114,10 @@
     "pluginModule": "definitions/pluginAddresses.ts",
     "pages": ["TOKENS_URL", "INSTALL_PACKAGE_URL", "AI_PAGE_URL", "DEMO_PAGE_URL", "EXAMPLE_PAGE_URL", "RUNS_PAGE_URL",
               "DECKS_URL", "STORYBOOK_URL", "AI_FILES_URL", "LLMS_TXT_URL"],
+    "website": "WEBSITE_URL",
+    "repository": "REPOSITORY_URL",
+    "raw": "RAW_URL",
+    "community": "FIGMA_COMMUNITY_URL",
     "viewOnly": "FIGMA_FILE_URL",
     "maintainerDocs": ["ARCHITECTURE.md", "CONTRIBUTING.md", "docs/reference.md"]
   },
