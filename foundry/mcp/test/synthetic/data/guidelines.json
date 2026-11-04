@@ -1,0 +1,44 @@
+{
+  "description": "Quill rules and patterns.",
+  "sections": [
+    {
+      "id": "spacing-rules",
+      "name": "Spacing rules",
+      "summary": "How much room goes between things.",
+      "rules": [
+        {
+          "term": "Gaps",
+          "text": "Use the gap tokens for every gap."
+        }
+      ],
+      "doDont": [
+        {
+          "title": "Gaps",
+          "do": "Use gap/4.",
+          "dont": "Write 4px."
+        }
+      ]
+    }
+  ],
+  "patterns": [
+    {
+      "id": "simple-form",
+      "name": "Simple form",
+      "summary": "A label, a field and a push button.",
+      "useWhen": "Collecting one value.",
+      "dontUseWhen": "Collecting many values.",
+      "steps": [
+        {
+          "number": 1,
+          "label": "Field",
+          "note": "One field."
+        },
+        {
+          "number": 2,
+          "label": "Push button",
+          "note": "Submits the form."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "$comment": "Sterling's assertions about its MCP server, as data. Foundry's fixture runner (foundry/mcp/test/fixture.test.ts) reads this file (foundry.config.json mcp.fixture) and runs every entry against Sterling's server: by direct call, through the protocol, and over stdio against the built file. Foundry's framework tests cover what is true of any design system. $from names the test each entry came from (S = mcp/test/server.test.ts, T = tools.test.ts, numbered in file order, before stage 1.5.2c).",
+  "server": {
+    "$from": "S1, S7, T1",
+    "name": "sterling",
+    "releaseFile": "sterling-mcp.js",
+    "versionLabel": "Sterling MCP server",
+    "instructions": ["Use only the components and icons listed", "sterling-ui package.*styles\\.css", "data-theme=\"dark\".*stl-density-compact"],
+    "descriptionMinLength": 80
+  },
+  "bundle": {
+    "$from": "S6",
+    "nodeModules": ["process"],
+    "packages": ["@modelcontextprotocol/sdk", "ajv", "ajv-formats", "fast-deep-equal", "fast-uri", "json-schema-traverse", "zod", "zod-to-json-schema"]
+  },
+  "counts": { "$from": "T2, T3, T6, T15", "components": 24, "icons": 20, "sections": 7, "patterns": 9 },
+  "categories": ["Controls", "Chip", "Grid", "Input", "Overlay", "Summary", "Tabs", "Icon"],
+  "collections": ["primitives", "color", "spacing", "size", "density", "typography"],
+  "package": {
+    "$from": "T2",
+    "name": "sterling-ui",
+    "install": { "function": "packageUrl" },
+    "styles": ["import \"sterling-ui/styles.css\";", "import \"sterling-ui/fonts.css\";"]
+  },
+  "protocolCalls": [
+    { "$from": "S2", "tool": "list_components", "checks": [{ "path": "count", "equals": 24 }] },
+    { "$from": "S2", "tool": "list_components", "args": { "category": "Grid" }, "checks": [{ "path": "count", "equals": 8 }] },
+    { "$from": "S2", "tool": "get_component", "args": { "name": "DataGrid" }, "checks": [{ "path": "name", "equals": "Grid/Data grid" }] },
+    { "$from": "S2", "tool": "get_component", "args": { "name": "Icon/Search" }, "checks": [{ "path": "requested.icon", "equals": "search" }] },
+    { "$from": "S2", "tool": "get_tokens", "checks": [{ "path": "collections", "length": 6 }] },
+    { "$from": "S2", "tool": "get_tokens", "args": { "collection": "color", "mode": "Dark" }, "checks": [{ "path": "mode", "equals": "Dark" }] },
+    { "$from": "S2", "tool": "get_token", "args": { "name": "--stl-space-8" }, "checks": [{ "path": "value", "equals": "8px" }] },
+    { "$from": "S2", "tool": "list_guidelines", "checks": [{ "path": "patterns", "length": 9 }] },
+    { "$from": "S2", "tool": "get_guideline", "args": { "section": "Color" }, "checks": [{ "path": "rules", "length": 4 }] },
+    { "$from": "S2", "tool": "get_pattern", "args": { "name": "Saved views" }, "checks": [{ "path": "steps", "length": 3 }] },
+    { "$from": "S2", "tool": "search", "args": { "query": "empty state" }, "checks": [{ "path": "results", "lengthAbove": 0 }] },
+    { "$from": "S3", "tool": "get_component", "args": { "name": "DataTable" }, "error": true, "checks": [{ "path": "error", "match": "No component named \"DataTable\"\\. Closest matches: .*Grid\\/Data grid \\(DataGrid\\)" }] }
+  ],
+  "calls": [
+    { "$from": "T2", "tool": "list_components", "checks": [
+      { "path": "count", "equals": 24 }, { "path": "components", "length": 24 }, { "path": "icons.names", "length": 20 },
+      { "path": "components", "everyHas": ["name", "react", "description", "category"] },
+      { "path": "package.install", "match": "^npm install https://\\S+/releases/download/v(\\d+\\.\\d+\\.\\d+)/sterling-ui-\\1\\.tgz$" }] },
+    { "$from": "T2", "tool": "list_components", "args": { "category": "Grid" }, "checks": [{ "path": "package", "absent": true }] },
+    { "$from": "T3", "tool": "list_components", "args": { "category": "Grid" }, "checks": [{ "path": "count", "equals": 8 }] },
+    { "$from": "T3", "tool": "list_components", "args": { "category": "icon" }, "checks": [{ "path": "icons.names", "length": 20 }] },
+    { "$from": "T3", "tool": "list_components", "args": { "category": "Icons" }, "checks": [{ "path": "icons.names", "length": 20 }] },
+    { "$from": "T3", "tool": "list_components", "args": { "category": "Widgets" }, "error": true, "checks": [
+      { "path": "error", "match": "No category named \"Widgets\"" }, { "path": "error", "match": "Controls, Chip, Grid" }] },
+    { "$from": "T5", "tool": "get_component", "args": { "name": "DataGrid" }, "checks": [
+      { "path": "name", "equals": "Grid/Data grid" }, { "path": "react.component", "equals": "DataGrid" },
+      { "path": "react.import", "equals": "import { DataGrid } from \"sterling-ui\";" }, { "path": "react.props", "length": 15 },
+      { "path": "description", "present": true }, { "path": "useWhen", "present": true }, { "path": "dontUseWhen", "present": true },
+      { "path": "related", "lengthAbove": 0 }, { "path": "storybook", "present": true }] },
+    { "$from": "T5", "tool": "get_component", "args": { "name": "data grid" }, "checks": [{ "path": "name", "equals": "Grid/Data grid" }] },
+    { "$from": "T5", "tool": "get_component", "args": { "name": "button" }, "checks": [
+      { "path": "figma.variantProperties.0.name", "equals": "Kind" }, { "path": "figma.variantProperties.1.name", "equals": "Size" },
+      { "path": "figma.variantProperties.2.name", "equals": "State" }, { "path": "figma.variantProperties", "length": 3 }] },
+    { "$from": "T6", "tool": "get_component", "args": { "name": "Icon/Search" }, "checks": [{ "path": "requested.figmaName", "equals": "Icon/search" }] },
+    { "$from": "T7", "tool": "get_component", "args": { "name": "chevron-down" }, "checks": [{ "path": "requested.icon", "equals": "chevron-down" }] },
+    { "$from": "T7", "tool": "get_component", "args": { "name": "search" }, "checks": [{ "path": "requested.icon", "equals": "search" }] },
+    { "$from": "T7", "tool": "get_component", "args": { "name": "filter" }, "checks": [{ "path": "name", "equals": "Chip/Filter" }] },
+    { "$from": "T7", "tool": "get_component", "args": { "name": "Icon/filter" }, "checks": [{ "path": "requested.icon", "equals": "filter" }] },
+    { "$from": "T8", "tool": "get_component", "args": { "name": "DataTable" }, "error": true, "checks": [
+      { "path": "error", "match": "No component named \"DataTable\"" }, { "path": "suggestions.0", "equals": "Grid/Data grid (DataGrid)" },
+      { "path": "error", "match": "list_components" }] },
+    { "$from": "T8", "tool": "get_component", "args": { "name": "Buton" }, "error": true, "checks": [{ "path": "suggestions.0", "startsWith": "Controls/Button" }] },
+    { "$from": "T8", "tool": "get_component", "args": { "name": "Modal" }, "error": true, "checks": [{ "path": "suggestions", "equals": ["Overlay/Dialog (Dialog)"] }] },
+    { "$from": "T8", "tool": "get_component", "args": { "name": "Dropdown" }, "error": true, "checks": [{ "path": "suggestions.0", "equals": "Input/Select (Select)" }] },
+    { "$from": "T8", "tool": "get_component", "args": { "name": "Status badge" }, "error": true, "checks": [{ "path": "suggestions.0", "startsWith": "Chip/Status" }] },
+    { "$from": "T8", "tool": "get_component", "args": { "name": "Xyzzy" }, "error": true, "checks": [
+      { "path": "suggestions", "equals": [] }, { "path": "error", "equals": "No component named \"Xyzzy\". Call list_components to see every component." }] },
+    { "$from": "T8", "tool": "get_component", "args": { "name": "Icon/serch" }, "error": true, "checks": [
+      { "path": "error", "match": "No icon named \"serch\"" }, { "path": "suggestions.0", "equals": "Icon/search" }] },
+    { "$from": "T8", "tool": "get_component", "args": { "name": "" }, "error": true, "checks": [{ "path": "suggestions", "length": 0 }] },
+    { "$from": "T9", "tool": "get_tokens", "checks": [
+      { "path": "collections.0.name", "equals": "primitives" }, { "path": "collections.1.name", "equals": "color" },
+      { "path": "collections.2.name", "equals": "spacing" }, { "path": "collections.3.name", "equals": "size" },
+      { "path": "collections.4.name", "equals": "density" }, { "path": "collections.5.name", "equals": "typography" },
+      { "path": "collections", "length": 6 },
+      { "path": "collections[name=color].modes", "equals": ["Light", "Dark"] }, { "path": "collections[name=spacing].modes", "absent": true },
+      { "path": "tokens", "absent": true }] },
+    { "$from": "T10", "tool": "get_tokens", "args": { "collection": "color" }, "checks": [
+      { "path": "tokens[name=surface/background].value", "equals": { "Light": "#F7F8FA", "Dark": "#14181D" } },
+      { "path": "tokens[name=surface/background].css", "equals": "--stl-color-surface-background" }] },
+    { "$from": "T10", "tool": "get_tokens", "args": { "collection": "Color", "mode": "dark" }, "checks": [
+      { "path": "tokens[name=surface/background].aliasOf", "equals": "neutral/900" }, { "path": "tokens[name=surface/background].value", "equals": "#14181D" }] },
+    { "$from": "T10", "tool": "get_tokens", "args": { "mode": "Compact" }, "checks": [
+      { "path": "collection", "equals": "density" }, { "path": "tokens[name=row/height].value", "equals": "24px" }] },
+    { "$from": "T10", "tool": "get_tokens", "args": { "collection": "spacing" }, "checks": [{ "path": "tokens[name=space/8].value", "equals": "8px" }] },
+    { "$from": "T10", "tool": "get_tokens", "args": { "collection": "typography" }, "checks": [{ "path": "count", "equals": 11 }] },
+    { "$from": "T11", "tool": "get_tokens", "args": { "collection": "colours" }, "error": true, "checks": [{ "path": "error", "match": "No token collection named \"colours\".*color" }] },
+    { "$from": "T11", "tool": "get_tokens", "args": { "collection": "color", "mode": "Sepia" }, "error": true, "checks": [{ "path": "error", "match": "No mode named \"Sepia\".*Light \\(color\\)" }] },
+    { "$from": "T11", "tool": "get_tokens", "args": { "collection": "spacing", "mode": "Dark" }, "error": true, "checks": [{ "path": "error", "match": "spacing collection has no Dark mode" }] },
+    { "$from": "T11", "tool": "get_tokens", "args": { "collection": "density", "mode": "Dark" }, "error": true, "checks": [{ "path": "error", "match": "Its modes: Compact, Default, Comfortable" }] },
+    { "$from": "T12", "tool": "get_token", "arg": "name", "forms": ["surface/background", "--stl-color-surface-background", "color.surface.background", "color/surface/background", "Surface/Background"], "checks": [
+      { "path": "name", "equals": "surface/background" }, { "path": "collection", "equals": "color" }, { "path": "css", "equals": "--stl-color-surface-background" },
+      { "path": "modes.Light", "equals": { "aliasOf": "neutral/50", "value": "#F7F8FA" } }, { "path": "modes.Dark", "equals": { "aliasOf": "neutral/900", "value": "#14181D" } },
+      { "path": "description", "present": true }] },
+    { "$from": "T12", "tool": "get_token", "args": { "name": "space/8" }, "checks": [{ "path": "value", "equals": "8px" }] },
+    { "$from": "T12", "tool": "get_token", "args": { "name": "--stl-space-8" }, "checks": [{ "path": "name", "equals": "space/8" }] },
+    { "$from": "T12", "tool": "get_token", "args": { "name": "neutral/50" }, "checks": [{ "path": "published", "equals": false }] },
+    { "$from": "T12", "tool": "get_token", "args": { "name": "row/height" }, "checks": [
+      { "path": "modes.Compact", "equals": { "aliasOf": "size/24", "value": "24px" } }, { "path": "defaultMode", "equals": "Default" }] },
+    { "$from": "T12", "tool": "get_token", "args": { "name": "surface/scrim" }, "checks": [{ "path": "modes.Light.value", "match": "at 50%$" }] },
+    { "$from": "T13", "tool": "get_token", "arg": "name", "forms": ["Body", "body", ".stl-text-body", "typography.Body"], "checks": [
+      { "path": "name", "equals": "Body" }, { "path": "css", "equals": ".stl-text-body" }, { "path": "value.fontSize", "equals": "13px" }] },
+    { "$from": "T13", "tool": "get_token", "args": { "name": "Body-link" }, "checks": [{ "path": "textDecoration", "equals": "underline" }] },
+    { "$from": "T13", "tool": "get_token", "args": { "name": "Numeric" }, "checks": [{ "path": "tabularFigures", "equals": true }] },
+    { "$from": "T14", "tool": "get_token", "args": { "name": "surface/backgroud" }, "error": true, "checks": [
+      { "path": "error", "match": "No token named \"surface\\/backgroud\"" }, { "path": "suggestions.0", "startsWith": "surface/background" }] },
+    { "$from": "T14", "tool": "get_token", "args": { "name": "--stl-color-brand" }, "error": true, "checks": [{ "path": "error", "includes": "get_tokens" }] },
+    { "$from": "T14", "tool": "get_token", "args": { "name": "hover" }, "error": true, "checks": [{ "path": "suggestions", "everyIncludes": "hover" }] },
+    { "$from": "T15", "tool": "list_guidelines", "checks": [
+      { "path": "sections", "length": 7 }, { "path": "patterns", "length": 9 },
+      { "path": "sections", "everyHas": ["name", "summary"] }, { "path": "patterns", "everyHas": ["name", "summary"] }] },
+    { "$from": "T16", "tool": "get_guideline", "args": { "section": "data display" }, "checks": [{ "path": "rules", "length": 11 }] },
+    { "$from": "T16", "tool": "get_guideline", "args": { "section": "Accessibility" }, "checks": [{ "path": "doDont", "length": 2 }] },
+    { "$from": "T16", "tool": "get_guideline", "args": { "section": "Principles" }, "checks": [{ "path": "table.rows", "lengthAbove": 10 }] },
+    { "$from": "T16", "tool": "get_guideline", "args": { "section": "Acessibility" }, "error": true, "checks": [{ "path": "suggestions", "equals": ["Accessibility"] }] },
+    { "$from": "T16", "tool": "get_guideline", "args": { "section": "Typography" }, "error": true, "checks": [{ "path": "error", "match": "Sections: Principles, Accessibility" }] },
+    { "$from": "T16", "tool": "get_guideline", "args": { "section": "Saved views" }, "error": true, "checks": [{ "path": "error", "match": "is a pattern.*get_pattern\\(\"Saved views\"\\)" }] },
+    { "$from": "T17", "tool": "get_pattern", "args": { "name": "form layout" }, "checks": [
+      { "path": "steps", "length": 6 }, { "path": "steps.0.number", "equals": 1 }, { "path": "steps.1.number", "equals": 2 }, { "path": "steps.2.number", "equals": 3 },
+      { "path": "steps.3.number", "equals": 4 }, { "path": "steps.4.number", "equals": 5 }, { "path": "steps.5.number", "equals": 6 }] },
+    { "$from": "T17", "tool": "get_pattern", "args": { "name": "Confirm dialog" }, "error": true, "checks": [{ "path": "suggestions", "includes": "Confirmation dialog" }] },
+    { "$from": "T17", "tool": "get_pattern", "args": { "name": "Color" }, "error": true, "checks": [{ "path": "error", "match": "is a guideline section.*get_guideline\\(\"Color\"\\)" }] },
+    { "$from": "T17", "tool": "get_pattern", "args": { "name": "Wizard" }, "error": true, "checks": [{ "path": "error", "match": "Patterns: Filters, grid, and bulk actions" }] },
+    { "$from": "T18", "tool": "search", "args": { "query": "sort" }, "checks": [
+      { "path": "results", "lengthAbove": 0 }, { "path": "results", "lengthAtMost": 10 }, { "path": "results", "some": { "type": "component", "name": "Grid/HeaderCell" } },
+      { "path": "results", "everyHas": ["excerpt", "tool", "arguments"] }] },
+    { "$from": "T18", "tool": "search", "args": { "query": "empty state" }, "checks": [{ "path": "results.0.type", "equals": "component" }, { "path": "results.0.name", "equals": "Grid/Empty state" }] },
+    { "$from": "T18", "tool": "search", "args": { "query": "DataGrid" }, "checks": [{ "path": "results.0.name", "equals": "Grid/Data grid" }] },
+    { "$from": "T18", "tool": "search", "args": { "query": "saved views" }, "checks": [{ "path": "results.0.name", "equals": "Saved views" }, { "path": "results.0.tool", "equals": "get_pattern" }] },
+    { "$from": "T18", "tool": "search", "args": { "query": "contrast" }, "checks": [{ "path": "results", "some": { "type": "guideline", "name": "Accessibility" } }] },
+    { "$from": "T18", "tool": "search", "args": { "query": "scrim" }, "checks": [{ "path": "results", "some": { "type": "token", "name": "surface/scrim" } }] },
+    { "$from": "T18", "tool": "search", "args": { "query": "chevron" }, "checks": [{ "path": "results", "some": { "type": "icon" } }] },
+    { "$from": "T20", "tool": "search", "args": { "query": "zzzqqq" }, "checks": [{ "path": "results", "length": 0 }, { "path": "next", "match": "list_components" }] },
+    { "$from": "T20", "tool": "search", "args": { "query": " " }, "error": true, "checks": [{ "path": "error", "match": "two or more letters" }] }
+  ],
+  "loops": {
+    "$from": "T3, T4, T6, T8, T10, T16, T17, T18, T19",
+    "everyComponentForm": true,
+    "everyIconForm": { "entry": "Icon/*", "forms": ["{full}", "Icon/{Capital}", "icon/{icon}", "ICON/{UPPER}"], "snippet": "<Icon name=\"{icon}\" />" },
+    "iconEntryForms": ["Icon", "icons", "Icon/*"],
+    "everySectionForm": true,
+    "everyPatternForm": true,
+    "categoriesInAnyCase": { "except": "Icon" },
+    "everyCollectionHasTokens": true,
+    "atMostFiveSuggestions": ["Dropdown", "Toggle", "Summary", "Table", "Panel"],
+    "searchCallsWork": ["sort", "disabled", "empty state", "color", "density", "icon"],
+    "searchTypes": { "queries": ["sort", "focus", "filter", "row", "label"], "types": ["component", "guideline", "pattern", "token"] }
+  },
+  "stdio": [
+    { "$from": "S7", "tool": "get_component", "args": { "name": "DataGrid" }, "checks": [{ "path": "react.component", "equals": "DataGrid" }] },
+    { "$from": "S7", "tool": "get_token", "args": { "name": "surface/background" }, "checks": [{ "path": "modes.Dark.value", "equals": "#14181D" }] }
+  ]
+}

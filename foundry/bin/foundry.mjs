@@ -31,6 +31,9 @@ const COMMANDS = {
   "export:ai": { file: "ai/write.ts", tsx: true, about: "Write the AI export (ai.out): index, components, tokens (DTCG), guidelines" },
   "check:ai": { file: "ai/check.ts", tsx: true, about: "The committed export matches the sources; entries complete; llms.txt links" },
   "mcp:build": { file: "mcp/build.mjs", about: "Copy the export into the server package and bundle the MCP server (--data-only: copy only)" },
+  "mcp:typecheck": { file: "mcp/typecheck.mjs", about: "Type-check the MCP server against the design system's profile, config and export copy" },
+  "mcp:test": { file: "mcp/test/run.mjs", about: "The MCP tests: framework tests on a made-up design system, then the built server and the design system's fixture" },
+  "mcp:show": { file: "mcp/show.mjs", about: "Print each MCP tool's description and two sample replies, for reviewing wording" },
   "check:config": { builtIn: checkConfig, about: "Validate foundry.config.json against Foundry's schema" },
   typecheck: { builtIn: typecheck, config: false, about: "Type-check Foundry's own code, then the design system's content modules" },
 };

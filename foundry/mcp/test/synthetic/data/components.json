@@ -1,0 +1,121 @@
+{
+  "description": "Every Quill component.",
+  "components": [
+    {
+      "id": "actions-push-button",
+      "name": "Actions/Push button",
+      "description": "Starts an action when pressed, with a label and an optional star icon.",
+      "details": "Details of Actions/Push button: a test entry with enough words to search through.",
+      "useWhen": "Testing the PushButton entry.",
+      "dontUseWhen": "Shipping anything real.",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Spacing rules",
+          "file": "guidelines.json",
+          "id": "spacing-rules"
+        }
+      ],
+      "figma": {
+        "name": "Actions/Push button",
+        "file": "https://example.test/figma",
+        "variants": 1,
+        "variantProperties": [],
+        "componentProperties": []
+      },
+      "react": {
+        "component": "PushButton",
+        "package": "quill-ui",
+        "import": "import { PushButton } from \"quill-ui\";",
+        "source": "src/PushButton.tsx",
+        "props": [
+          {
+            "name": "label"
+          },
+          {
+            "name": "onPress",
+            "note": "Called when the button is pressed."
+          }
+        ],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://example.test/storybook"
+    },
+    {
+      "id": "lists-item-row",
+      "name": "Lists/Item row",
+      "description": "One row of a list: a title and a sortable value.",
+      "details": "Details of Lists/Item row: a test entry with enough words to search through.",
+      "useWhen": "Testing the ItemRow entry.",
+      "dontUseWhen": "Shipping anything real.",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Spacing rules",
+          "file": "guidelines.json",
+          "id": "spacing-rules"
+        }
+      ],
+      "figma": {
+        "name": "Lists/Item row",
+        "file": "https://example.test/figma",
+        "variants": 1,
+        "variantProperties": [],
+        "componentProperties": []
+      },
+      "react": {
+        "component": "ItemRow",
+        "package": "quill-ui",
+        "import": "import { ItemRow } from \"quill-ui\";",
+        "source": "src/ItemRow.tsx",
+        "props": [
+          {
+            "name": "title"
+          },
+          {
+            "name": "sorted",
+            "note": "Shows the sort marker."
+          }
+        ],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://example.test/storybook"
+    }
+  ],
+  "icons": {
+    "id": "icon",
+    "name": "Icon/*",
+    "names": [
+      "Icon/star"
+    ],
+    "description": "The <name> icon.",
+    "details": "16px outline glyphs that share one entry.",
+    "useWhen": "Supporting a label.",
+    "dontUseWhen": "Alone, without a label.",
+    "related": [],
+    "figma": {
+      "name": "Icon/<name>",
+      "file": "https://example.test/figma",
+      "variants": 1,
+      "variantProperties": [],
+      "componentProperties": []
+    },
+    "react": {
+      "component": "Icon",
+      "package": "quill-ui",
+      "import": "import { Icon } from \"quill-ui\";",
+      "source": "src/Icon.tsx",
+      "props": [
+        {
+          "name": "name",
+          "note": "Which icon."
+        }
+      ],
+      "states": [],
+      "figmaOnly": []
+    },
+    "storybook": "https://example.test/storybook"
+  }
+}

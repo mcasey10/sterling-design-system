@@ -1,0 +1,17 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@foundry-mcp/data/*": [
+        "./data/*"
+      ],
+      "@foundry-mcp/profile": [
+        "./profile"
+      ],
+      "@foundry-mcp/config": [
+        "./config.json"
+      ]
+    }
+  },
+  "include": []
+}

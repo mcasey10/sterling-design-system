@@ -11,8 +11,8 @@
   "scripts": {
     "data": "node ../foundry/bin/foundry.mjs mcp:build --data-only",
     "build": "node ../foundry/bin/foundry.mjs mcp:build",
-    "typecheck": "npm run data && tsc --noEmit -p .",
-    "test": "npm run build && tsx --test test/*.test.ts"
+    "typecheck": "npm run data && node ../foundry/bin/foundry.mjs mcp:typecheck",
+    "test": "npm run build && node ../foundry/bin/foundry.mjs mcp:test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

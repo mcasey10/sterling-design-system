@@ -1,0 +1,28 @@
+{
+  "name": "Quill",
+  "summary": "Quill is a made-up design system used to test Foundry: two components, one icon, two token collections, one guideline section and one pattern.",
+  "version": "0.0.1",
+  "released": "2026-01-01",
+  "howToUse": [
+    "Use only what is listed."
+  ],
+  "package": {
+    "name": "quill-ui",
+    "install": "npm install quill-ui",
+    "note": "A test package.",
+    "styles": [
+      "import \"quill-ui/styles.css\";"
+    ],
+    "stylesNote": "Import styles.css once.",
+    "components": "import { PushButton } from \"quill-ui\";",
+    "types": "Every component has a props type.",
+    "colorMode": "Follows the operating system.",
+    "density": "One density."
+  },
+  "llmsTxt": {
+    "guidance": [
+      "Use only the components listed.",
+      "Style only with tokens."
+    ]
+  }
+}
