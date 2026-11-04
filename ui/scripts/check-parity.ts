@@ -1,7 +1,7 @@
 // Compares the coded components (src/parity/coded.ts) with definitions/components.ts and exits 1 if a coded
 // component doesn't follow its definition, or if a defined component (every published Figma component
-// except icons) has no coded counterpart. Also checks definitions/contract.ts against the format's rules, and
-// that the props its React mapping derives are the props coded.ts lists.
+// except icons) has no coded counterpart. A coded component is its coded.ts entry plus what its definition and
+// its entry in definitions/contract.ts give it; the contract is also checked against the format's rules.
 //
 // Usage: npm run check:parity
 
@@ -11,22 +11,19 @@ import { fileURLToPath } from "node:url";
 import { COMPONENTS } from "../../definitions/components";
 import { CONTRACT } from "../../definitions/contract";
 import { CODED } from "../src/parity/coded";
-import { contractProblems, parityProblems, reactProps } from "../src/parity/parity";
+import { codedComponent, contractProblems, parityProblems } from "../src/parity/parity";
 
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const problems: string[] = [];
-for (const [name, coded] of Object.entries(CODED)) {
+for (const [name, entry] of Object.entries(CODED)) {
   const def = COMPONENTS[name];
-  const source = resolve(ui, coded.source);
+  const source = resolve(ui, entry.source);
   if (!def) problems.push(`${name}: coded, but definitions/components.ts has no such component`);
-  else if (!existsSync(source)) problems.push(`${name}: ${coded.source} doesn't exist`);
+  else if (!existsSync(source)) problems.push(`${name}: ${entry.source} doesn't exist`);
   else {
+    const coded = codedComponent(def, entry, CONTRACT[name]);
     problems.push(...parityProblems(name, def, coded, readFileSync(source, "utf8")));
     problems.push(...contractProblems(name, def, CONTRACT[name]));
-    const derived = reactProps(def, CONTRACT[name]);
-    if (derived.join(",") !== coded.props.join(",")) {
-      problems.push(`${name}: the props derived from definitions/contract.ts (${derived.join(", ")}) differ from coded.ts (${coded.props.join(", ")})`);
-    }
   }
 }
 for (const name of Object.keys(COMPONENTS)) {

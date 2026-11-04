@@ -8,13 +8,14 @@
 //   • State is the one deliberate difference. Code has no `state` prop:
 //       hover, pressed, focus   → CSS (:hover, :active, :focus-visible), never a prop
 //       disabled                → the boolean prop `disabled`
-//       anything else           → a prop the component names in `stateProps` (selected → `selected`,
+//       anything else           → a prop its contract names in `stateInputs` (selected → `selected`,
 //                                 error → `validation`, …)
 //     A combined value such as "error-focus" is the combination of its parts.
 //   • Text, boolean and instance-swap properties are props too. A slot is `children`.
-// Anything else a component leaves out or adds must be listed with its reason (`figmaOnly`, `codeOnly`),
-// which is what the "Where Figma and code differ" documentation is written from. Native HTML attributes
-// that a component passes through (onClick, href, …) are not design props and aren't listed.
+// Anything else a component leaves out or adds must be listed with its reason in definitions/contract.ts
+// (`notInCode`, `members`), which is what the "Where Figma and code differ" documentation is written from.
+// Native HTML attributes that a component passes through (onClick, href, …) are not design props and aren't
+// listed.
 
 import type { ComponentDef } from "../../../definitions/components";
 // Types only: the contract's data is passed in by the scripts that read it, so nothing under src/ imports it.
@@ -27,11 +28,16 @@ export const DISABLED = "disabled";
 /** The Figma State value that means "no state": nothing in code. */
 export const REST = "default";
 
-export interface CodedComponent {
+/** A coded component's entry in coded.ts. */
+export interface ReactComponent {
   /** The React component's name, as its source file exports it. */
   component: string;
   /** The component's source file, relative to ui/. */
   source: string;
+}
+
+/** A coded component with everything its definition and contract give it in React (built by codedComponent). */
+export interface CodedComponent extends ReactComponent {
   /** The component's design props, by code name. */
   props: readonly string[];
   /** State parts expressed by a prop: Figma part → the prop, e.g. { selected: "selected", error: "validation" }. */
@@ -84,6 +90,18 @@ export function reactProps(def: ComponentDef, contract: ComponentContract = {}):
   props.push(...inputs);
   for (const member of contract.members ?? []) props.push(reactMemberName(member));
   return props;
+}
+
+/** A coded component from its coded.ts entry, its definition, and its contract, under React's names. */
+export function codedComponent(def: ComponentDef, react: ReactComponent, contract: ComponentContract = {}): CodedComponent {
+  return {
+    component: react.component,
+    source: react.source,
+    props: reactProps(def, contract),
+    stateProps: contract.stateInputs,
+    figmaOnly: contract.notInCode,
+    codeOnly: Object.fromEntries((contract.members ?? []).map((member) => [reactMemberName(member), member.note])),
+  };
 }
 
 /** Where a contract entry breaks the format's rules (definitions/contract.ts); empty when it doesn't. */

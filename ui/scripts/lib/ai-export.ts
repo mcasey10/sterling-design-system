@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COMPONENTS, variantCount, type PropertyDef } from "../../../definitions/components";
+import { CONTRACT } from "../../../definitions/contract";
 import { ICON_DOC, docFor, storybookDocsUrl, type DocTarget } from "../../../definitions/docRegistry";
 import { GUIDELINES, PATTERNS, sentence } from "../../../definitions/guidelines";
 import { ICONS } from "../../../definitions/icons";
@@ -23,7 +24,7 @@ import {
 import { TOOL_NAMES } from "../../../mcp/src/tool-names";
 import { cssClass, cssVar } from "../../../scripts/lib/token-names.mjs";
 import { CODED } from "../../src/parity/coded";
-import { CSS_STATES, DISABLED, REST, propName, stateParts, type CodedComponent } from "../../src/parity/parity";
+import { CSS_STATES, DISABLED, REST, codedComponent, propName, stateParts, type CodedComponent } from "../../src/parity/parity";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const read = (file: string) => readFileSync(resolve(root, file), "utf8");
@@ -136,9 +137,10 @@ function buildComponents() {
   const components = Object.keys(COMPONENTS).map((name) => {
     const def = COMPONENTS[name];
     const doc = docFor(name);
-    const coded = CODED[name];
+    const entry = CODED[name];
     if (!doc) throw new Error(`${name} has no entry in definitions/docRegistry.ts`);
-    if (!coded) throw new Error(`${name} has no entry in ui/src/parity/coded.ts`);
+    if (!entry) throw new Error(`${name} has no entry in ui/src/parity/coded.ts`);
+    const coded = codedComponent(def, entry, CONTRACT[name]);
     return {
       id: idOf(name),
       name,
