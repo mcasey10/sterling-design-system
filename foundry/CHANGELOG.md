@@ -21,3 +21,8 @@ All notable changes to Foundry are recorded here. The format follows
   and restricted terms) and `check:paths` (local paths and user folders), which read every text file and the built
   site. Their lists come from an argument or an environment variable, never from the repository. `pdfjs-dist` (for
   `check:decks`) and its optional `@napi-rs/canvas` are pinned to exact versions.
+- The website (`site/`, `docs/`, `lib/chrome.mjs`): the page shell, the page-module format and runner (`site:pages`),
+  the shared renderers, the excerpt engine and `check:excerpts`, the site build (`site`), `site:serve`, `check:site`,
+  the token reference (`tokens:site`, words from `site.tokenSite`), `docs:sync` and `check:docs-sync` over the design
+  system's table, and the MCP exchange (`mcp/exchange.mjs`) a page can show. The setup-block and audience formats
+  (`format/setup.ts`, `format/audiences.ts`). The MCP server package's dependencies are now Foundry's alone.

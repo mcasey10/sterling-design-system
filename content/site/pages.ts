@@ -1,8 +1,8 @@
 // Sterling's website pages from TypeScript, in build order, and the line printed when they're written. Named in
-// foundry.config.json `site.pages`; ui/scripts/build-pages.ts writes them (the format: ui/scripts/site/types.ts). The
-// token reference is built by scripts/build-token-site.mjs.
+// foundry.config.json `site.pages`; Foundry's site:pages writes them (the format: foundry/site/types.ts). The token
+// reference's words are in tokens.ts (site.tokenSite).
 
-import type { PageList } from "../../ui/scripts/site/types";
+import type { PageList } from "../../foundry/site/types";
 import aiTools from "./ai-tools";
 import demo from "./demo";
 import example from "./example";

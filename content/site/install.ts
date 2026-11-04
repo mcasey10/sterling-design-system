@@ -1,11 +1,11 @@
 // Install sterling-ui (install/index.html): the setup block in definitions/setup.ts, as the whole page. A page module
-// (ui/scripts/site/types.ts), listed in pages.ts.
+// (foundry/site/types.ts), listed in pages.ts.
 
 import { installPackage } from "../../definitions/setup";
 import { RELEASES_URL, REPOSITORY_URL } from "../../definitions/site";
-import { esc, renderPage } from "../../scripts/lib/page-shell.mjs";
-import { SETUP_CSS, setupHtml } from "../../ui/scripts/site/render/setup";
-import type { PageModule, SiteContext } from "../../ui/scripts/site/types";
+import { esc, renderPage } from "../../foundry/site/shell.mjs";
+import { SETUP_CSS, setupHtml } from "../../foundry/site/render/setup";
+import type { PageModule, SiteContext } from "../../foundry/site/types";
 
 function installPage(ctx: SiteContext): string {
   const base = "../";

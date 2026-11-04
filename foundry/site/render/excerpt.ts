@@ -1,6 +1,6 @@
 // An excerpt read from a file (excerpts.ts), captioned with where it comes from; and a block of code.
 
-import { esc } from "../../../../scripts/lib/page-shell.mjs";
+import { esc } from "../shell.mjs";
 import type { Excerpt } from "../excerpts";
 
 export const code = (text: string) => `<pre><code>${esc(text)}</code></pre>`;

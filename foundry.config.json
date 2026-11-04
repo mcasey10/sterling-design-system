@@ -174,7 +174,7 @@
                       "allowedIn": ["plugin/src/example/loan-pooling/loanData.ts"] },
       "paths": { "allowedIn": ["definitions/setup.ts", "demo/kit.local.example.json", "mcp/README.md",
                                "scripts/build-demo-kit.mjs", "scripts/check-demo-session.mjs",
-                               "demo/scoring/audit-transcript.mjs", "ui/scripts/demo-extract.ts", "ui/scripts/lib/chrome.mjs"],
+                               "demo/scoring/audit-transcript.mjs", "ui/scripts/demo-extract.ts", "foundry/lib/chrome.mjs"],
                  "allowedFolders": { "argument": "--allowed-folders", "environment": "STERLING_ALLOWED_FOLDERS" },
                  "userName": { "argument": "--user-name", "environment": "STERLING_USER_NAME" } }
     }

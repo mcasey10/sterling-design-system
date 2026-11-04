@@ -14,7 +14,7 @@ import { createRequire } from "node:module";
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
-import { startChrome } from "./lib/chrome.mjs";
+import { startChrome } from "../../foundry/lib/chrome.mjs";
 
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(ui, "storybook-static");

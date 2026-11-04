@@ -20,7 +20,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { shortJson, type Shape } from "./site/excerpts";
+import { shortJson, type Shape } from "../../foundry/site/excerpts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);

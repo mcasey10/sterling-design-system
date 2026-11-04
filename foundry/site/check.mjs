@@ -13,13 +13,13 @@
 //     (storybook/index.json): renaming Examples › Pool loans would otherwise leave /example/ blank;
 //   • a page's link-preview picture (og:image) on this website isn't in site/;
 //   • a page's menu doesn't mark its own group and itself, and only those, or doesn't list its group's pages in
-//     order (NAV in scripts/lib/page-shell.mjs). A framed page (/example/) has a slim bar instead of the menu.
+//     order (site.nav: NAV in shell.mjs). A framed page (/example/) has a slim bar instead of the menu.
 // Storybook (site/storybook/) is checked story by story by check:a11y; here only links into it are followed (and
 // axe doesn't reach into the frame on /example/, which shows a story).
 //
 // The pages it opens, the phone width, the site folder and the color modes come from foundry.config.json (`site`).
 //
-// Usage: npm run check:site   (needs site/: run `npm run site` at the repo root first)
+// Usage: foundry check:site   (needs site/: run `npm run site` at the repo root first)
 // Chrome: CHROME_PATH, or the usual install location.
 
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -27,9 +27,9 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { extname, join, normalize, resolve } from "node:path";
 import WebSocket from "ws";
-import { startChrome } from "./lib/chrome.mjs";
-import { NAV } from "../../scripts/lib/page-shell.mjs";
-import { DESIGN_SYSTEM, collectionOf, loadTokens, modesOf } from "../../foundry/tokens/load.mjs";
+import { startChrome } from "../lib/chrome.mjs";
+import { NAV } from "./shell.mjs";
+import { DESIGN_SYSTEM, collectionOf, loadTokens, modesOf } from "../tokens/load.mjs";
 
 const { root, config } = DESIGN_SYSTEM;
 const site = resolve(root, config.site.out);

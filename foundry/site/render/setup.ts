@@ -1,8 +1,8 @@
-// A setup block (definitions' SetupBlock: Where, You need, Do, Scope, It worked if, Next, If it didn't), as HTML for the
+// A setup block (format/setup.ts: Where, You need, Do, Scope, It worked if, Next, If it didn't), as HTML for the
 // website and as Markdown for the docs, with the same headings in the same order in both.
 
-import { esc } from "../../../../scripts/lib/page-shell.mjs";
-import type { Part, SetupBlock } from "../../../../definitions/setup";
+import { esc } from "../shell.mjs";
+import type { Part, SetupBlock } from "../../format/setup";
 import { inlineText } from "./text";
 
 /**

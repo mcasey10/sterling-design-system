@@ -1,6 +1,6 @@
 // Sterling's excerpts for the website's AI page: one component, Chip/Status, followed from Sterling's sources to code
 // an AI tool wrote. Every excerpt is read from the real file when the site builds, with the selectors in
-// ui/scripts/site/excerpts.ts (the engine): this file holds only Sterling's choices: the component, token and pattern
+// foundry/site/excerpts.ts (the engine): this file holds only Sterling's choices: the component, token and pattern
 // followed, what each step shows, the commit the screen was delivered in, and how the MCP exchange is shortened.
 // The code excerpts (step 7) are read from the commit the screen was delivered in, and must be identical in the
 // current files: the page says the lines are as delivered. That needs the repository's history (a CI checkout
@@ -11,7 +11,8 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderLlmsTxt } from "../../../foundry/ai/llms.mjs";
-import { asDelivered, codeSymbol, fail, findOne, readText, runExcerpts, shortJson, someLines, stringify, tsEntry, type Excerpt, type Shape } from "../site/excerpts";
+import type { Exchange } from "../../../foundry/site/exchange";
+import { asDelivered, codeSymbol, fail, findOne, readText, runExcerpts, shortJson, someLines, stringify, tsEntry, type Excerpt, type Shape } from "../../../foundry/site/excerpts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const read = (path: string) => readText(root, path);
@@ -120,14 +121,7 @@ export function llmsExcerpt(): Excerpt {
   };
 }
 
-export interface Exchange {
-  server: { name: string; version: string };
-  tools: string[];
-  getComponent: { name: string; description: string };
-  calls: { request: { name: string; arguments: Record<string, string> }; result: unknown }[];
-}
-
-/** The MCP exchange (from mcp/scripts/exchange.mjs), shortened for the page. */
+/** The MCP exchange (made by Foundry's mcp/exchange.mjs with the calls in content/site/ai-tools.ts), shortened for the page. */
 export function exchangeExcerpts(exchange: Exchange): { description: string; calls: { request: string; result: string }[] } {
   const call = (tool: string) => findOne(exchange.calls, (c) => c.request.name === tool, `the MCP exchange (${tool})`);
   const shapes: Record<string, Shape> = {
@@ -135,7 +129,7 @@ export function exchangeExcerpts(exchange: Exchange): { description: string; cal
     get_pattern: { name: true, summary: true, steps: { $first: 1 } },
   };
   return {
-    description: exchange.getComponent.description ?? fail("the MCP exchange: get_component has no description"),
+    description: exchange.descriptions.get_component ?? fail("the MCP exchange: get_component has no description"),
     calls: Object.entries(shapes).map(([tool, shape]) => {
       const { request, result } = call(tool);
       return { request: stringify({ name: request.name, arguments: request.arguments }, ""), result: shortJson(result, shape, `the MCP exchange (${tool})`) };

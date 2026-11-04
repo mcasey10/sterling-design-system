@@ -1,17 +1,17 @@
 // Start here (the website's front page, index.html): what Sterling is, the two ways to see it work, who it's for and
 // where each should go (the audience matrix in definitions/audiences.ts), setup, and the "Two builds" section
-// (ui/scripts/lib/repeat-runs.ts). A page module (ui/scripts/site/types.ts), listed in pages.ts.
+// (ui/scripts/lib/repeat-runs.ts). A page module (foundry/site/types.ts), listed in pages.ts.
 
 import { AUDIENCES, HOW, NO_SETUP } from "../../definitions/audiences";
 import { COMPONENTS } from "../../definitions/components";
 import { ICONS } from "../../definitions/icons";
 import { DEMO_PAGE_URL, EXAMPLE_PAGE_URL, INSTALL_PACKAGE_URL, MCP_SETUP_URL, RELEASES_URL, REPOSITORY_URL } from "../../definitions/site";
 import { RUNS_IMAGES, VISUALS, VISUAL_CSS, twoBuildsSection } from "../../ui/scripts/lib/repeat-runs";
-import { esc, renderPage } from "../../scripts/lib/page-shell.mjs";
-import { AUDIENCE_CSS, audienceKey, audienceTable, type Matrix } from "../../ui/scripts/site/render/audiences";
-import { cssRules } from "../../ui/scripts/site/render/css";
-import { local } from "../../ui/scripts/site/render/text";
-import type { PageModule, SiteContext } from "../../ui/scripts/site/types";
+import { esc, renderPage } from "../../foundry/site/shell.mjs";
+import { AUDIENCE_CSS, audienceKey, audienceTable, type Matrix } from "../../foundry/site/render/audiences";
+import { cssRules } from "../../foundry/site/render/css";
+import { local } from "../../foundry/site/render/text";
+import type { PageModule, SiteContext } from "../../foundry/site/types";
 
 /** Who Sterling is for: the matrix Start here draws, as the README's table does (content/docs-sync.ts). */
 export const MATRIX: Matrix = { audiences: AUDIENCES, how: HOW, noSetup: NO_SETUP };

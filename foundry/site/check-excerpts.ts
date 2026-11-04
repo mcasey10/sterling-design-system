@@ -4,11 +4,11 @@
 // exchange) can't be made. The same selectors run when the page builds; this runs them without building the site.
 // One line per page, saying what it covers.
 //
-// Usage: npm run check:excerpts   (Sterling's needs the MCP server built, npm run build in mcp/, and the repository's
+// Usage: foundry check:excerpts   (Sterling's needs the MCP server built, foundry mcp:build, and the repository's
 //                                  history: a CI checkout with fetch-depth: 0)
 
-import { SITE, loadPages } from "./site/context";
-import type { PageList } from "./site/types";
+import { SITE, loadPages } from "./context";
+import type { PageList } from "./types";
 
 const list: PageList = await loadPages();
 let problemCount = 0;

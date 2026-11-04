@@ -1,8 +1,9 @@
-// The website's page format: what a page module gets, what it is, and what a page list exports. A design system's
-// pages (foundry.config.json `site.pages`) are modules of this shape; the runner (build-pages.ts) writes them, and
-// check-excerpts.ts runs the excerpt checks of the pages that have them.
+// The website's formats: what a page module gets, what it is, and what a page list exports; and the words of the token
+// reference. A design system's pages (foundry.config.json `site.pages`) are modules of this shape; the runner
+// (pages.ts, `foundry site:pages`) writes them, and check-excerpts.ts runs the excerpt checks of the pages that have
+// them. The token reference (tokens/site.mjs) takes its words from `site.tokenSite`.
 
-import type { FoundryConfig } from "../../../foundry/config/types";
+import type { FoundryConfig } from "../config/types";
 
 /** What every page module gets. */
 export interface SiteContext {
@@ -31,6 +32,19 @@ export interface PageModule {
    * its problems. check:excerpts runs it without building the site.
    */
   excerpts?: { what: string; problems(ctx: SiteContext): string[] | Promise<string[]> };
+}
+
+/** What site.tokenSite exports (as its default): the token reference's words. */
+export interface TokenSiteCopy {
+  title: string;
+  description: string;
+  heading: string;
+  /** The lead paragraph (HTML), given the color modes' names and the version, escaped. */
+  lead(values: { light: string; dark: string; version: string }): string;
+  /** The sections, in order (three to a line in the page's own menu). */
+  sections: ("color" | "primitives" | "scales" | "density" | "type" | "contrast")[];
+  /** The type specimens: text, tabular figures, and a monospace style. */
+  samples: { text: string; numeric: string; mono: string };
 }
 
 /** What site.pages exports (as its default). */

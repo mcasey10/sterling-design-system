@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Builds the website's token reference from tokens/tokens.json:
-//   site/tokens/index.html  The token reference, in the website's page shell (scripts/lib/page-shell.mjs):
+// Builds the website's token reference from the token file, with the words of the design system's content module
+// (foundry.config.json `site.tokenSite`: title, description, heading, lead, section order, type samples):
+//   site/tokens/index.html  The token reference, in the website's page shell (site/shell.mjs):
 //                     color tokens in both modes with their alias, primitive ramps, scales, density, type
 //                     specimens, and every contrast pair with its ratio. CSS inlined; nothing is loaded from
 //                     another site
@@ -9,19 +10,20 @@
 //   site/fonts/       Inter 3.19, the same files Storybook bundles (ui/node_modules/inter-ui), with its
 //                     license, for every page of the website. Skipped, with a note, when ui/ has no
 //                     node_modules: the pages then use Inter only if it's installed
-// The site's addresses come from ai/index.json (generated from definitions/site.ts), so this script needs no
-// TypeScript. The rest of the website is built by ui/scripts/build-pages.ts.
+// The site's addresses come from the export's index.json (written from the addresses module). The rest of the
+// website is built by site/pages.ts. Runs through tsx, since the content module is TypeScript.
 // The contrast results come from foundry/tokens/load.mjs, the same code as `npm run contrast`.
 //
-// Usage: npm run tokens:site   (output in site/, which is gitignored)
+// Usage: foundry tokens:site   (output in site/, which is gitignored)
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   COLOR, DESIGN_SYSTEM, collectionOf, defaultModeOf, modesOf, loadTokens, entries, flattenPrimitives, resolveColor, aliasOf, evaluateContrast,
-} from "../foundry/tokens/load.mjs";
-import { PREFIX, cssVar, cssClass, buildTokenCss } from "../foundry/tokens/css.mjs";
-import { FONT_FILES, esc, renderPage } from "./lib/page-shell.mjs";
+} from "./load.mjs";
+import { PREFIX, cssVar, cssClass, buildTokenCss } from "./css.mjs";
+import { FONT_FILES, esc, renderPage } from "../site/shell.mjs";
 
 // Paths from the design system's root (the folder of foundry.config.json): the site folder, the fonts, the export.
 const { root, config } = DESIGN_SYSTEM;
@@ -33,12 +35,14 @@ const DENSITY = collectionOf("density");
 const DENSITY_MODES = modesOf(tokens, DENSITY);
 const DEFAULT_DENSITY = defaultModeOf(tokens, DENSITY);
 
-// Inter, from the package ui/src/styles/fonts.css loads (FONT_FILES in page-shell.mjs). Change both together.
+// The font, from the package the code target loads (site.fonts; FONT_FILES in site/shell.mjs). Change both together.
 const INTER = resolve(root, config.site.fonts.from);
 const HAS_FONTS = Object.values(FONT_FILES).every((file) => existsSync(resolve(INTER, "Inter (web)", file)));
-/** The website's addresses, as the export wrote them from definitions/site.ts. */
+/** The website's addresses, as the export wrote them from the addresses module. */
 const LINKS = JSON.parse(readFileSync(resolve(root, config.ai.out, "index.json"), "utf8")).links;
 const VERSION = tokens.$meta?.version ?? "?";
+/** The page's words: title, description, heading, lead, section order, type samples (site.tokenSite). */
+const COPY = (await import(pathToFileURL(resolve(root, config.site.tokenSite)).href)).default;
 // ------------------------------------------------------------ index.html
 
 const colorNotes = tokens.color.$notes ?? {};
@@ -121,7 +125,7 @@ function densitySection() {
 function typeSection() {
   const rows = entries(tokens.typography.styles)
     .map(([name, s]) => {
-      const sample = s.tabularFigures ? "1,234,567.89  −0.80%  +12.50" : s.fontFamily ? "numericColumnWidth(value)" : "Review the pending orders";
+      const sample = s.tabularFigures ? COPY.samples.numeric : s.fontFamily ? COPY.samples.mono : COPY.samples.text;
       const spec = `${s.fontFamily ?? tokens.typography.fontFamily} ${s.fontStyle} · ${s.fontSize}/${s.lineHeight} · ${s.letterSpacing}px`;
       return `<tr><th scope="row">${esc(name)}<div class="note">${esc(spec)}${s.tabularFigures ? " · tabular figures" : ""}${s.textDecoration ? " · underlined" : ""}</div></th><td class="${cssClass(`text-${name}`)}">${esc(sample)}</td><td><code>.${cssClass(`text-${name}`)}</code></td></tr>`;
     })
@@ -188,26 +192,30 @@ td code, th code { font-size: 12px; line-height: 16px; background: none; padding
 @media (max-width: 640px) { main section { padding: 16px; } }
 `;
 
+/** The page's sections, by id (the content module's `sections` gives their order): the label in the page's own menu. */
+const SECTIONS = {
+  color: { label: "Color", build: colorSection },
+  primitives: { label: "Primitives", build: primitivesSection },
+  scales: { label: "Spacing, radius, size", build: scaleSection },
+  density: { label: "Density", build: densitySection },
+  type: { label: "Typography", build: typeSection },
+  contrast: { label: "Contrast", build: contrastSection },
+};
 
 function buildHtml(results) {
+  const links = COPY.sections.map((id) => `<li><a href="#${id}">${SECTIONS[id].label}</a></li>`);
+  const menu = [];
+  for (let i = 0; i < links.length; i += 3) menu.push(`  ${links.slice(i, i + 3).join("")}`);
   const main = `
-<h1>Token reference</h1>
-<p class="lead intro">Every Sterling token, with its value in ${esc(LIGHT)} and ${esc(DARK)}, and the contrast of every text and
-background pair. Generated from tokens/tokens.json, version ${esc(VERSION)}. The same tokens drive the Figma library, the React
-components, and <code>tokens.css</code>.</p>
+<h1>${esc(COPY.heading)}</h1>
+<p class="lead intro">${COPY.lead({ light: esc(LIGHT), dark: esc(DARK), version: esc(VERSION) })}</p>
 <nav aria-label="Token sections"><ul class="sections">
-  <li><a href="#color">Color</a></li><li><a href="#primitives">Primitives</a></li><li><a href="#scales">Spacing, radius, size</a></li>
-  <li><a href="#density">Density</a></li><li><a href="#type">Typography</a></li><li><a href="#contrast">Contrast</a></li>
+${menu.join("\n")}
 </ul></nav>
-${colorSection()}
-${primitivesSection()}
-${scaleSection()}
-${densitySection()}
-${typeSection()}
-${contrastSection(results)}`;
+${COPY.sections.map((id) => SECTIONS[id].build(results)).join("\n")}`;
   return renderPage({
-    title: "Sterling tokens",
-    description: "Every Sterling design token, with its value in each color mode, and the contrast of every text and background pair.",
+    title: COPY.title,
+    description: COPY.description,
     base: "../",
     current: "tokens",
     main,

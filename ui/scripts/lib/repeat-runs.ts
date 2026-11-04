@@ -1,9 +1,9 @@
 // The website's text about the repeat runs: Start here's "Two builds" section and the Follow-up runs page (/runs/).
 // The pictures are in docs/demo/runs/images/ (made outside the repository from the runs' captures; each is 1600 px
-// wide at 2x), copied into site/ by build-pages.ts. The alt texts were written with the pictures.
+// wide at 2x), copied into site/ by the page modules (content/site/). The alt texts were written with the pictures.
 
 import { AI_PAGE_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, RUNS_PAGE_URL, TWO_BUILDS_URL, repositoryFileUrl, repositoryFolderUrl } from "../../../definitions/site";
-import { esc } from "../../../scripts/lib/page-shell.mjs";
+import { esc } from "../../../foundry/site/shell.mjs";
 
 /** Where the pictures are kept in the repository. */
 export const RUNS_IMAGES = "docs/demo/runs/images";

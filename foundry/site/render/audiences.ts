@@ -1,8 +1,8 @@
-// The audience matrix (definitions' Audience format): who it's for and why, where each should go, and how each gets
+// The audience matrix (format/audiences.ts): who it's for and why, where each should go, and how each gets
 // it, as an HTML table with its key for the website, and as a Markdown table with its key for the docs.
 
-import { esc } from "../../../../scripts/lib/page-shell.mjs";
-import type { Audience, Place } from "../../../../definitions/audiences";
+import { esc } from "../shell.mjs";
+import type { Audience, Place } from "../../format/audiences";
 import { local } from "./text";
 
 /** The matrix: who it's for, what each way of getting something means (`how`), and which of those need no setup. */

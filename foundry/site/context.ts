@@ -4,8 +4,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { DESIGN_SYSTEM, collectionOf, loadTokens, modesOf } from "../../../foundry/tokens/load.mjs";
-import type { FoundryConfig } from "../../../foundry/config/types";
+import { DESIGN_SYSTEM, collectionOf, loadTokens, modesOf } from "../tokens/load.mjs";
+import type { FoundryConfig } from "../config/types";
 import type { SiteContext } from "./types";
 
 const root: string = DESIGN_SYSTEM.root;

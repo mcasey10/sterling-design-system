@@ -1,7 +1,8 @@
 // The audience matrix: who Sterling is for, why each would use it, and where each should go. The website's
-// Start here draws it (ui/scripts/build-pages.ts), and the README's table is generated from it. Plain data on
+// Start here draws it (content/site/start-here.ts), and the README's table is generated from it. Plain data on
 // top of the addresses in site.ts.
 
+import type { Audience as AudienceOf, Link, Place as PlaceOf } from "../foundry/format/audiences";
 import { AI_FILES_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, FIGMA_COMMUNITY_URL, INSTALL_PACKAGE_URL, LLMS_TXT_URL, MCP_SETUP_URL, REPOSITORY_URL, STORYBOOK_URL, TOKENS_URL } from "./site";
 
 /** How a reader gets something: the pill beside each place on Start here. */
@@ -10,29 +11,10 @@ export type How = "Browser" | "Duplicate" | "Read by URL" | "Install" | "Downloa
 /** The hows that need nothing set up first; the rest need some setup, once. */
 export const NO_SETUP: readonly How[] = ["Browser", "Duplicate", "Read by URL"];
 
-export interface Link {
-  label: string;
-  url: string;
-}
-
-/** Somewhere to go: one link, or a few that give the same thing ("Token reference and Storybook"). */
-export interface Place {
-  links: Link[];
-  /** What it gives you, in a line. */
-  note: string;
-  how: How;
-  /** Another way to what the place before gives: shown after "Or". */
-  or?: boolean;
-}
-
-export interface Audience {
-  id: string;
-  /** Who: "Developer". */
-  role: string;
-  /** Why this role would use Sterling, in a sentence, addressed to them. */
-  why: string;
-  places: Place[];
-}
+export type { Link };
+/** Somewhere to go, with how Sterling's readers get it (Foundry's format, with How). */
+export type Place = PlaceOf<How>;
+export type Audience = AudienceOf<How>;
 
 const sterlingUi: Place = {
   links: [{ label: "sterling-ui from the GitHub Release", url: INSTALL_PACKAGE_URL }],

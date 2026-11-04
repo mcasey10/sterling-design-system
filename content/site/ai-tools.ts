@@ -1,31 +1,40 @@
 // Sterling and AI tools (ai-tools/index.html): one component, Chip/Status, followed from Sterling's sources to code an
 // AI tool wrote, in seven steps, with excerpts read from the real files (ui/scripts/lib/excerpts.ts) and a real
-// exchange with the built MCP server (mcp/scripts/exchange.mjs); the overview diagram (docs/diagrams/ai-layer.svg,
-// and .dark.svg); and the MCP setup block. Its excerpts are what check:excerpts checks. A page module
-// (ui/scripts/site/types.ts), listed in pages.ts.
+// exchange with the built MCP server (EXCHANGE, made by Foundry's mcp/exchange.mjs); the overview diagram
+// (docs/diagrams/ai-layer.svg, and .dark.svg); and the MCP setup block. Its excerpts are what check:excerpts checks. A
+// page module (foundry/site/types.ts), listed in pages.ts.
 
-import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
 import { mcpServer } from "../../definitions/setup";
 import { AI_FILES_URL, DEMO_PAGE_URL, LLMS_TXT_URL, RELEASES_URL, REPOSITORY_URL, RUNS_PAGE_URL, commitUrl, historyUrl } from "../../definitions/site";
 import {
   DELIVERED, DELIVERED_FOLDER, codeExcerpts, componentsJsonExcerpt, excerptProblems, exchangeExcerpts, llmsExcerpt, patternExcerpt,
-  sourceExcerpts, tokenExcerpt, type Exchange,
+  sourceExcerpts, tokenExcerpt,
 } from "../../ui/scripts/lib/excerpts";
-import type { Excerpt } from "../../ui/scripts/site/excerpts";
-import { esc, renderPage } from "../../scripts/lib/page-shell.mjs";
-import { cssRules } from "../../ui/scripts/site/render/css";
-import { DIAGRAM_CSS, diagramFiles } from "../../ui/scripts/site/render/diagram";
-import { EXCERPT_CSS, code, excerpt as renderExcerpt } from "../../ui/scripts/site/render/excerpt";
-import { PROMPT_CSS, SETUP_CSS, setupHtml } from "../../ui/scripts/site/render/setup";
-import { STEPPER_CSS, STEPS_CSS, STEPS_JS, stepItem, type Step } from "../../ui/scripts/site/render/stepper";
-import { local } from "../../ui/scripts/site/render/text";
-import type { PageModule, SiteContext } from "../../ui/scripts/site/types";
+import { mcpExchange, type Exchange, type ExchangeRequest } from "../../foundry/site/exchange";
+import type { Excerpt } from "../../foundry/site/excerpts";
+import { esc, renderPage } from "../../foundry/site/shell.mjs";
+import { cssRules } from "../../foundry/site/render/css";
+import { DIAGRAM_CSS, diagramFiles } from "../../foundry/site/render/diagram";
+import { EXCERPT_CSS, code, excerpt as renderExcerpt } from "../../foundry/site/render/excerpt";
+import { PROMPT_CSS, SETUP_CSS, setupHtml } from "../../foundry/site/render/setup";
+import { STEPPER_CSS, STEPS_CSS, STEPS_JS, stepItem, type Step } from "../../foundry/site/render/stepper";
+import { local } from "../../foundry/site/render/text";
+import type { PageModule, SiteContext } from "../../foundry/site/types";
+
+/** What step 6 shows: the description of get_component as a client reads it, then two calls, in order. */
+const EXCHANGE: ExchangeRequest = {
+  client: { name: "sterling-website", version: "0.0.0" },
+  describe: ["get_component"],
+  calls: [
+    { name: "get_component", arguments: { name: "Chip/Status" } },
+    { name: "get_pattern", arguments: { name: "Status chips" } },
+  ],
+};
 
 /** The exchange with the built MCP server, made now: nothing on the page is written by hand. */
-function exchange(root: string, failed: string): Exchange {
+function exchange(failed: string): Exchange {
   try {
-    return JSON.parse(execFileSync(process.execPath, ["scripts/exchange.mjs"], { cwd: resolve(root, "mcp"), encoding: "utf8" }));
+    return mcpExchange(EXCHANGE);
   } catch {
     console.error(failed);
     process.exit(1);
@@ -46,7 +55,7 @@ function aiToolsPage(ctx: SiteContext): string {
   const link = (url: string, label: string) => `<a href="${esc(local(url, base))}">${esc(label)}</a>`;
   const VERSION = ctx.version;
   const DIAGRAM_MODES = diagramModes(ctx);
-  const mcp = exchangeExcerpts(exchange(ctx.root, "The AI page needs the MCP server built: run `npm run build` in mcp/ (or `npm run site` at the root)."));
+  const mcp = exchangeExcerpts(exchange("The AI page needs the MCP server built: run `npm run build` in mcp/ (or `npm run site` at the root)."));
   const steps: Step[] = [
     {
       id: "step-1",
@@ -183,7 +192,7 @@ const page: PageModule = {
   copies: (ctx) => diagramModes(ctx).map(({ file }): [string, string] => [`docs/diagrams/${file}`, `ai-tools/${file}`]),
   excerpts: {
     what: `The AI page's excerpts (each selector matches once, the code is as delivered in ${DELIVERED}, the MCP exchange runs)`,
-    problems: (ctx) => excerptProblems(exchange(ctx.root, "The MCP exchange failed: build the server first (npm run build in mcp/).")),
+    problems: () => excerptProblems(exchange("The MCP exchange failed: build the server first (npm run build in mcp/).")),
   },
 };
 export default page;

@@ -1,17 +1,17 @@
 // The demo replay (demo/index.html): the Pool loans session, from docs/demo/session.json (the request, each MCP call
 // and its answer, the session's notes), stepped through in Sterling's phases, and the screen as delivered. A page
-// module (ui/scripts/site/types.ts), listed in pages.ts.
+// module (foundry/site/types.ts), listed in pages.ts.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { EXAMPLE_PAGE_URL, RELEASES_URL, REPOSITORY_URL, RUNS_PAGE_URL, STORYBOOK_URL, TWO_BUILDS_URL, commitUrl, historyUrl, repositoryFileUrl } from "../../definitions/site";
 import { DELIVERED, DELIVERED_FOLDER } from "../../ui/scripts/lib/excerpts";
-import { esc, renderPage } from "../../scripts/lib/page-shell.mjs";
-import { cssRules } from "../../ui/scripts/site/render/css";
-import { REPLAY_CSS, demoEvent, phases, requestParagraph, withCode, type DemoEvent, type DemoSession } from "../../ui/scripts/site/render/replay";
-import { STEPS_JS, stepItem } from "../../ui/scripts/site/render/stepper";
-import { local } from "../../ui/scripts/site/render/text";
-import type { PageModule, SiteContext } from "../../ui/scripts/site/types";
+import { esc, renderPage } from "../../foundry/site/shell.mjs";
+import { cssRules } from "../../foundry/site/render/css";
+import { REPLAY_CSS, demoEvent, phases, requestParagraph, withCode, type DemoEvent, type DemoSession } from "../../foundry/site/render/replay";
+import { STEPS_JS, stepItem } from "../../foundry/site/render/stepper";
+import { local } from "../../foundry/site/render/text";
+import type { PageModule, SiteContext } from "../../foundry/site/types";
 import { AI_CSS } from "./ai-tools";
 import { SEE_IT_CSS } from "./start-here";
 

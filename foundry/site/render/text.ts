@@ -1,6 +1,6 @@
 // Text on the website: addresses on the website itself made relative, and inline text with `code` and links.
 
-import { esc } from "../../../../scripts/lib/page-shell.mjs";
+import { esc } from "../shell.mjs";
 import { WEBSITE_URL } from "../context";
 
 /** An address on this website, made relative to a page `base` levels below the root, so the site works wherever it's served. */

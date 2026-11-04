@@ -1,16 +1,18 @@
 #!/usr/bin/env node
-// Serves the built site (site/) at http://localhost:6008, to look at it before it is published.
+// Serves the built site (foundry.config.json `site.out`) at http://localhost:6008, or the port given, to look at it
+// before it is published.
 //
-// Usage: npm run site && npm run site:serve
+// Usage: foundry site && foundry site:serve [port]
 
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, extname, join, normalize, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { extname, join, normalize, resolve } from "node:path";
+import { loadConfig } from "../config/load.mjs";
 
-const site = resolve(dirname(fileURLToPath(import.meta.url)), "../site");
+const { root, config } = loadConfig();
+const site = resolve(root, config.site.out);
 if (!existsSync(join(site, "index.html"))) {
-  console.error("site/ is missing. Run `npm run site` first.");
+  console.error(`${config.site.out}/ is missing. Run \`npm run site\` first.`);
   process.exit(1);
 }
 const port = Number(process.argv[2] ?? 6008);
@@ -35,4 +37,4 @@ createServer((request, response) => {
     response.writeHead(404);
     response.end("Not found");
   }
-}).listen(port, () => console.log(`Serving site/ at http://localhost:${port}`));
+}).listen(port, () => console.log(`Serving ${config.site.out}/ at http://localhost:${port}`));

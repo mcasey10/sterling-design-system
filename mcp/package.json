@@ -13,15 +13,5 @@
     "build": "node ../foundry/bin/foundry.mjs mcp:build",
     "typecheck": "npm run data && node ../foundry/bin/foundry.mjs mcp:typecheck",
     "test": "npm run build && node ../foundry/bin/foundry.mjs mcp:test"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.1",
-    "zod": "4.6.7"
-  },
-  "devDependencies": {
-    "@types/node": "20.19.43",
-    "esbuild": "0.28.2",
-    "tsx": "4.23.15",
-    "typescript": "7.0.2"
   }
 }

@@ -36,6 +36,14 @@ behaves the same from any folder of the design system.
 | `check:urls` | Every address is written once, in the addresses module (`addresses.module`): code imports it; documents link only the pages it names; the view-only Figma file appears only in the maintainer documents |
 | `check:decks [--banned <file>] [deck …]` | Every `.pptx` and `.pdf`, read in full: banned terms (when a list is given), local paths, author and company metadata, comment authors |
 | `check:terms [--banned <file>] [--restricted <file>]` | Banned terms nowhere, restricted terms only in `checks.terms.restricted.allowedIn`, in every text file and the built site. Lists by argument or environment variable (`checks.terms`); a term is never printed |
+| `tokens:site` | Writes the token reference (`site.out`/tokens/), the token CSS beside it and the font files, with the words of `site.tokenSite` |
+| `site:pages` | Writes the design system's pages (`site.pages`) in the page shell, in order, and the files each page copies |
+| `site` | Builds the whole website: `tokens:site`, `mcp:build`, `site:pages`, the code target's Storybook (`site.storybook`), the copied folders, deck PDFs and llms.txt |
+| `site:serve [port]` | Serves the built site at http://localhost:6008 (or the port given) |
+| `check:site` | Opens every page in `site.check.pages` in headless Chrome: axe in every color mode, as loaded and as without JavaScript; step-throughs by keyboard; no sideways scroll at `site.check.phoneWidth`; every internal link and anchor; links into Storybook; og:image files; each page's menu |
+| `check:excerpts` | Runs the excerpt check of every page that has one (a page module's `excerpts`), without building the site |
+| `docs:sync` | Writes the parts of documents that come from data: the design system's table (`docs.sync`) of blocks between markers, counts and addresses in sentences, and whole lines |
+| `check:docs-sync` | The same, failing if any part is out of date |
 | `check:paths [--allowed-folders <file>] [--user-name <name>] [--list]` | No local path in any text file or the built site: drive paths, shares, home and user folders (placeholders allowed), the user name when given; paths inside the allowed folders or a standard install folder are allowed (`checks.terms.paths`) |
 
 A design system calls Foundry from its own scripts, which keep their names, for example
@@ -46,11 +54,30 @@ A design system calls Foundry from its own scripts, which keep their names, for 
 The token CSS takes every name from the config. Two things are code: font weights by Figma style name (Thin …
 Extra Bold), and the folder diagram sources are found under (`docs/`).
 
+## The website
+
+`site/shell.mjs` is the page shell (head with the fonts and token CSS, the navigation from `site.nav`, the color switch
+with the modes of `site.colorCollection`, the footer with `site.brand`). A design system's pages are page modules
+(`site/types.ts`: `id`, `out`, `build(ctx)`, optional `copies` and `excerpts`), listed by the module `site.pages`
+names; `site:pages` writes them. `site/render/` holds what pages share: text with relative links, the setup block
+(HTML and Markdown), the audience matrix (HTML and Markdown), steps shown one at a time, excerpts, a diagram per color
+mode, a replay of an AI session, and the script that keeps a framed story in the page's color mode; each comes with the
+CSS its markup needs (`render/css.ts` joins blocks in order). `site/excerpts.ts` is the excerpt engine (selectors that
+fail unless they match exactly once; code as delivered in a commit); `site/exchange.ts` runs a real exchange with the
+built MCP server (`mcp/exchange.mjs`) for a page that shows one.
+
+The shell's and renderers' CSS uses short token names (`var(--color-surface-panel)`, `var(--radius-sm)`) that the
+shell prefixes with `tokens.prefix`, so a design system needs those token names: `color/` surface (background,
+panel, raised, hover, disabled), text (primary, secondary, inverse, disabled), border (default, strong), accent
+(default), focus (ring), status (positive-strong, critical-strong); `radius/` xs, sm, md, pill; `stroke/1`; and the
+`font-family` variable. Its color modes are selected by the `data-theme` attribute values in `css`.
+
 ## Content formats
 
 `format/` holds the shapes Foundry reads from a design system, as types only: component definitions (`components.ts`),
 the contract of events, inputs and slots (`contract.ts`), documentation entries (`docs.ts`), guidelines and patterns
-(`guidelines.ts`), the AI export's content module (`ai.ts`) and the MCP server's profile (`mcp.ts`). A design system's
+(`guidelines.ts`), the AI export's content module (`ai.ts`), the MCP server's profile (`mcp.ts`), setup blocks
+(`setup.ts`) and the audience matrix (`audiences.ts`). The docs-sentence table's format is `docs/types.ts`. A design system's
 own tables may keep their own copies of these types (its package declarations then never import Foundry); Foundry reads
 them structurally.
 

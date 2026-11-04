@@ -14,10 +14,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { COLOR, DESIGN_SYSTEM, evaluateContrast, loadTokens, modesOf } from "../../foundry/tokens/load.mjs";
-import type { FoundryConfig } from "../../foundry/config/types";
-import type { AiContent } from "../../foundry/format/ai";
-import type { DocsContext, DocsFile, DocsRule } from "./docs/types";
+import { COLOR, DESIGN_SYSTEM, evaluateContrast, loadTokens, modesOf } from "../tokens/load.mjs";
+import type { FoundryConfig } from "../config/types";
+import type { AiContent } from "../format/ai";
+import type { DocsContext, DocsFile, DocsRule } from "./types";
 
 const root: string = DESIGN_SYSTEM.root;
 const config = DESIGN_SYSTEM.config as FoundryConfig;

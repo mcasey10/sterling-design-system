@@ -1,7 +1,7 @@
 // A replay of an AI session (a replay record, release.replay.record): its events grouped into the design system's
 // phases, each event as an item (a note, a tool call, or an MCP call with its answer), and the request's paragraphs.
 
-import { esc } from "../../../../scripts/lib/page-shell.mjs";
+import { esc } from "../shell.mjs";
 
 export interface DemoEvent {
   at: number;

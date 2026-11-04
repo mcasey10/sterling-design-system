@@ -34,6 +34,14 @@ const COMMANDS = {
   "mcp:typecheck": { file: "mcp/typecheck.mjs", about: "Type-check the MCP server against the design system's profile, config and export copy" },
   "mcp:test": { file: "mcp/test/run.mjs", about: "The MCP tests: framework tests on a made-up design system, then the built server and the design system's fixture" },
   "mcp:show": { file: "mcp/show.mjs", about: "Print each MCP tool's description and two sample replies, for reviewing wording" },
+  "tokens:site": { file: "tokens/site.mjs", tsx: true, about: "Write the token reference (site.out/tokens/), the token CSS beside it, and the fonts" },
+  "site:pages": { file: "site/pages.ts", tsx: true, about: "Write the design system's pages (site.pages) in the page shell, and the files they copy" },
+  site: { file: "site/build.mjs", about: "Build the whole website: token reference, MCP server, pages, Storybook, copied folders, decks, llms.txt" },
+  "site:serve": { file: "site/serve.mjs", about: "Serve the built site at http://localhost:6008 (or the port given)" },
+  "check:site": { file: "site/check.mjs", about: "Every page in headless Chrome: axe in every color mode, step-throughs by keyboard, phone width, links, menus" },
+  "check:excerpts": { file: "site/check-excerpts.ts", tsx: true, about: "Every page's excerpts can still be read from their sources (without building the site)" },
+  "docs:sync": { file: "docs/sync.ts", tsx: true, about: "Write the parts of the docs that come from data (docs.sync)" },
+  "check:docs-sync": { file: "docs/sync.ts", tsx: true, args: ["--check"], about: "Fail if any generated part of the docs is out of date" },
   "check:release-date": { file: "checks/release-date.mjs", about: "The release placeholder is gone from every file that carries the release date" },
   "check:urls": { file: "checks/urls.ts", tsx: true, about: "Every address is written once, in the addresses module; documents link only its pages" },
   "check:decks": { file: "checks/decks.mjs", about: "Every .pptx and .pdf: banned terms (with a list), local paths, author and company metadata" },
@@ -63,7 +71,7 @@ function checkConfig({ file, config }) {
 
 /**
  * Foundry's own code; then, when run inside a design system, the content modules its config names (the AI export's
- * words, the MCP profile, the site's page list, the docs-sentence table), with Foundry's compiler settings, so they match the formats Foundry reads.
+ * words, the MCP profile, the site's page list and token reference words, the docs-sentence table), with Foundry's compiler settings, so they match the formats Foundry reads.
  */
 function typecheck() {
   const tsc = join(dirname(require.resolve("typescript/package.json")), "bin", "tsc");
@@ -77,7 +85,7 @@ function typecheck() {
   } catch (error) {
     if (!(error instanceof ConfigError)) throw error;
   }
-  const modules = loaded ? [loaded.config.ai?.content, loaded.config.mcp?.profile, loaded.config.site?.pages, loaded.config.docs?.sync].filter(Boolean).map((path) => resolve(loaded.root, path)) : [];
+  const modules = loaded ? [loaded.config.ai?.content, loaded.config.mcp?.profile, loaded.config.site?.pages, loaded.config.site?.tokenSite, loaded.config.docs?.sync].filter(Boolean).map((path) => resolve(loaded.root, path)) : [];
   if (!modules.length) return 0;
   const dir = mkdtempSync(join(tmpdir(), "foundry-typecheck-"));
   try {

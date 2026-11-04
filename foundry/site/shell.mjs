@@ -7,8 +7,8 @@
 // and the font files. No imports beyond the config and the token helpers, so both the Node scripts and the
 // TypeScript page builder can use it.
 
-import { DESIGN_SYSTEM, collectionOf, loadTokens, modesOf } from "../../foundry/tokens/load.mjs";
-import { PREFIX, buildTokenCss } from "../../foundry/tokens/css.mjs";
+import { DESIGN_SYSTEM, collectionOf, loadTokens, modesOf } from "../tokens/load.mjs";
+import { PREFIX, buildTokenCss } from "../tokens/css.mjs";
 
 const { config } = DESIGN_SYSTEM;
 const SITE = config.site;

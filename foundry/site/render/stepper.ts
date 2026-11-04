@@ -1,7 +1,7 @@
 // Steps shown one at a time: each step's markup, the script that adds the list of steps and Previous / Next
 // (STEPS_JS), and their CSS. Without the script every step shows, in order.
 
-import { esc } from "../../../../scripts/lib/page-shell.mjs";
+import { esc } from "../shell.mjs";
 
 /** One step: its id ("step-3", the address that opens it), its heading, its text (HTML), and what it shows (HTML). */
 export interface Step {

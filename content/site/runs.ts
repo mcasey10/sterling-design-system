@@ -1,12 +1,12 @@
 // Five follow-up runs (runs/index.html): the demo's build repeated five times after the fixes, with the pictures in
-// docs/demo/runs/images/ (text in ui/scripts/lib/repeat-runs.ts). A page module (ui/scripts/site/types.ts), listed in
+// docs/demo/runs/images/ (text in ui/scripts/lib/repeat-runs.ts). A page module (foundry/site/types.ts), listed in
 // pages.ts.
 
 import { RELEASES_URL, REPOSITORY_URL } from "../../definitions/site";
 import { RUNS_IMAGES, VISUALS, VISUAL_CSS, runsMain } from "../../ui/scripts/lib/repeat-runs";
-import { esc, renderPage } from "../../scripts/lib/page-shell.mjs";
-import { local } from "../../ui/scripts/site/render/text";
-import type { PageModule, SiteContext } from "../../ui/scripts/site/types";
+import { esc, renderPage } from "../../foundry/site/shell.mjs";
+import { local } from "../../foundry/site/render/text";
+import type { PageModule, SiteContext } from "../../foundry/site/types";
 
 function runsPage(ctx: SiteContext): string {
   const base = "../";
