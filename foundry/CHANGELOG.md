@@ -10,3 +10,6 @@ All notable changes to Foundry are recorded here. The format follows
 - The package: `bin/foundry.mjs` (finds, validates and loads `foundry.config.json`, then runs a command), the config
   format (`config/schema.json`, `config/types.ts`, `config/load.mjs`), and the commands `check:config` and
   `typecheck`. Dependencies pinned to exact versions.
+- The token pipeline (`tokens/`): `tokens:css`, `contrast`, `contrast:failures`, `check:tokens`, `diagrams`,
+  `check:diagrams`, with the shared loader (`load.mjs`), the CSS generator (`css.mjs`) and the name rule for any
+  prefix (`names.mjs`). Everything the CSS, the checks and the diagrams name comes from the config.

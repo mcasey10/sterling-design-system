@@ -5,12 +5,15 @@
 // groups inside :root), each group's CSS name and comment (`css.groups`), how each non-default mode is selected,
 // and the text style names and font fallbacks.
 
-import { DESIGN_SYSTEM, collectionOf, defaultModeOf, entries, flattenPrimitives, aliasOf, modesOf } from "./tokens.mjs";
-import { cssVar, cssClass } from "./token-names.mjs";
+import { DESIGN_SYSTEM, collectionOf, defaultModeOf, entries, flattenPrimitives, aliasOf, modesOf } from "./load.mjs";
+import { namesFor } from "./names.mjs";
 
-export { slug, PREFIX, cssVar, cssClass } from "./token-names.mjs";
+export { slug } from "./names.mjs";
 
 const { config } = DESIGN_SYSTEM;
+/** The design system's code prefix (tokens.prefix) and its name rule: "space/8" → "--stl-space-8". */
+export const PREFIX = config.tokens.prefix;
+export const { cssVar, cssClass } = namesFor(PREFIX);
 const CSS = config.css;
 const WEIGHTS = { Thin: 100, Light: 300, Regular: 400, Medium: 500, "Semi Bold": 600, Bold: 700, "Extra Bold": 800 };
 

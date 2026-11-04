@@ -23,9 +23,20 @@ behaves the same from any folder of the design system.
 |---|---|
 | `check:config` | Validates `foundry.config.json` against the schema; exits 1 on any problem |
 | `typecheck` | Type-checks Foundry's own code |
+| `tokens:css [file]` | Writes the token CSS: `dist/tokens.css` under the design system's root, or the file given (from the working folder) |
+| `contrast [--failures-only] [tokens.json]` | WCAG contrast of every pair in the token file's contrast rules, in every mode of the tested collection; exits 1 on a failure |
+| `contrast:failures` | The same, listing only failing pairs |
+| `check:tokens [tokens.json]` | Every published token has a description; the versions agree; the design system's copy of the name rule (`tokens.namesModule`) gives Foundry's names |
+| `diagrams [file.mmd]` | Renders every Mermaid diagram under `docs/` to SVG with a stamp (themed ones once per color mode); uses the pinned Mermaid CLI through npx |
+| `check:diagrams` | Every diagram's SVGs carry the stamp their source (and colors) give now |
 
 A design system calls Foundry from its own scripts, which keep their names, for example
-`"check:config": "node foundry/bin/foundry.mjs check:config"`.
+`"check:tokens": "node foundry/bin/foundry.mjs check:tokens"`.
+
+## Token names its renderers need
+
+The token CSS takes every name from the config. Two things are code: font weights by Figma style name (Thin …
+Extra Bold), and the folder diagram sources are found under (`docs/`).
 
 ## The config
 

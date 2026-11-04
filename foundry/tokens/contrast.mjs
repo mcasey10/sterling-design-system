@@ -4,10 +4,10 @@
 // they test, and the minimum ratio per level come from foundry.config.json (tokens.contrast).
 // Exits 1 if any enforced pair falls below its threshold.
 //
-// Usage: node scripts/contrast-check.mjs [--failures-only] [path/to/tokens.json]
+// Usage: foundry contrast [--failures-only] [path/to/tokens.json]   (foundry contrast:failures = --failures-only)
 
 import { resolve } from "node:path";
-import { COLOR, loadTokens, evaluateContrast, contrastRules, modesOf, DEFAULT_TOKENS_PATH } from "./lib/tokens.mjs";
+import { COLOR, loadTokens, evaluateContrast, contrastRules, modesOf, DEFAULT_TOKENS_PATH } from "./load.mjs";
 
 const args = process.argv.slice(2);
 const failuresOnly = args.includes("--failures-only");

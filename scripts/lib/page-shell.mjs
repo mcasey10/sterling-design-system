@@ -4,8 +4,8 @@
 // Dark, and laid out to work from phone width up.
 // No imports beyond the token helpers, so both the Node scripts and the TypeScript page builder can use it.
 
-import { loadTokens } from "./tokens.mjs";
-import { PREFIX, buildTokenCss } from "./token-css.mjs";
+import { loadTokens } from "../../foundry/tokens/load.mjs";
+import { PREFIX, buildTokenCss } from "../../foundry/tokens/css.mjs";
 
 const tokens = loadTokens();
 const [LIGHT, DARK] = tokens.color.$modes;

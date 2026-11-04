@@ -9,7 +9,7 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "tokens": "node ../scripts/build-token-css.mjs src/styles/tokens.css",
+    "tokens": "node ../foundry/bin/foundry.mjs tokens:css src/styles/tokens.css",
     "prestorybook": "npm run tokens",
     "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "npm run tokens",

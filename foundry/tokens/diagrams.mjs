@@ -1,4 +1,4 @@
-// Shared by scripts/render-diagrams.mjs and scripts/check-diagrams.mjs: where diagrams are, how each is themed, and
+// Shared by render-diagrams.mjs and check-diagrams.mjs: where diagrams are, how each is themed, and
 // the stamp each rendered SVG carries on its first line (its source, and the hash of what it was rendered from).
 //
 // Two kinds of diagram:
@@ -12,7 +12,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { COLOR, DESIGN_SYSTEM, flattenPrimitives, loadTokens, modesOf, resolveColor } from "./tokens.mjs";
+import { COLOR, DESIGN_SYSTEM, flattenPrimitives, loadTokens, modesOf, resolveColor } from "./load.mjs";
 
 // Everything Sterling-specific comes from foundry.config.json (`diagrams`): the CLI version, the themed folder,
 // the font, which Color token each part of a diagram takes, the words in the stamp, and the files for plain ones.

@@ -16,10 +16,16 @@ const foundry = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 
 /**
- * Every command, by name. `file` is relative to Foundry's folder; `tsx` runs it through tsx; `builtIn` is handled
- * here. `config: false` runs without a design system (Foundry's own checks).
+ * Every command, by name. `file` is relative to Foundry's folder; `args` come before the user's; `tsx` runs it
+ * through tsx; `builtIn` is handled here. `config: false` runs without a design system (Foundry's own checks).
  */
 const COMMANDS = {
+  "tokens:css": { file: "tokens/build-css.mjs", about: "Write the token CSS (dist/tokens.css, or the file given)" },
+  contrast: { file: "tokens/contrast.mjs", about: "WCAG contrast of every pair in the token file's contrast rules" },
+  "contrast:failures": { file: "tokens/contrast.mjs", args: ["--failures-only"], about: "The same, listing only failing pairs" },
+  "check:tokens": { file: "tokens/check.mjs", about: "Token descriptions, versions, and the name rule" },
+  diagrams: { file: "tokens/render-diagrams.mjs", about: "Render every Mermaid diagram (themed ones per color mode)" },
+  "check:diagrams": { file: "tokens/check-diagrams.mjs", about: "Every diagram's SVGs are current with their source" },
   "check:config": { builtIn: checkConfig, about: "Validate foundry.config.json against Foundry's schema" },
   typecheck: { builtIn: typecheck, config: false, about: "Type-check Foundry's own code" },
 };
@@ -82,7 +88,7 @@ if (command.builtIn) process.exit(command.builtIn(loaded ?? {}, rest));
 
 const file = join(foundry, command.file);
 const runner = command.tsx ? [require.resolve("tsx/cli"), file] : [file];
-const result = spawnSync(process.execPath, [...runner, ...rest], {
+const result = spawnSync(process.execPath, [...runner, ...(command.args ?? []), ...rest], {
   stdio: "inherit",
   env: loaded ? { ...process.env, FOUNDRY_CONFIG: loaded.file } : process.env,
 });

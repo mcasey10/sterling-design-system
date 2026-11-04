@@ -7,8 +7,8 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
-import { diagramSources, renders } from "./lib/diagrams.mjs";
-import { DESIGN_SYSTEM } from "./lib/tokens.mjs";
+import { diagramSources, renders } from "./diagrams.mjs";
+import { DESIGN_SYSTEM } from "./load.mjs";
 
 // The design system's root: the folder of foundry.config.json.
 const { root } = DESIGN_SYSTEM;

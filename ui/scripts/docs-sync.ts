@@ -23,7 +23,7 @@ import { ICONS } from "../../definitions/icons";
 import { mcpServer, type SetupBlock } from "../../definitions/setup";
 import { GUIDELINES, PATTERNS } from "../../definitions/guidelines";
 import { DEMO_PAGE_URL, INSTALL_PACKAGE_URL, MCP_SETUP_URL, REPOSITORY_URL, WEBSITE_URL } from "../../definitions/site";
-import { evaluateContrast, loadTokens } from "../../scripts/lib/tokens.mjs";
+import { evaluateContrast, loadTokens } from "../../foundry/tokens/load.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const VERSION = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).version as string;

@@ -1,10 +1,11 @@
-// Shared token helpers for the repo scripts (contrast check, token site). No dependencies.
-// Reads the token file named in foundry.config.json, resolves Color aliases to hex per mode, and evaluates the
-// WCAG contrast rules in its contrast group. Every path comes from the config's folder, the design system's root.
+// Shared token helpers for Foundry's token tools (token CSS, contrast check, token check, diagrams) and the design
+// system's token site. No dependencies. Reads the token file named in foundry.config.json, resolves color aliases
+// to hex per mode, and evaluates the WCAG contrast rules in its contrast group. Every path comes from the config's
+// folder, the design system's root.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadConfig } from "../../foundry/config/load.mjs";
+import { loadConfig } from "../config/load.mjs";
 
 /** The design system: { file, root, config }, from the nearest foundry.config.json (or FOUNDRY_CONFIG). */
 export const DESIGN_SYSTEM = loadConfig();

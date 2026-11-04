@@ -4,14 +4,14 @@
 //                     color tokens in both modes with their alias, primitive ramps, scales, density, type
 //                     specimens, and every contrast pair with its ratio. CSS inlined; nothing is loaded from
 //                     another site
-//   site/tokens.css   The token CSS from scripts/lib/token-css.mjs (the same text `npm run tokens:css`
+//   site/tokens.css   The token CSS from foundry/tokens/css.mjs (the same text `npm run tokens:css`
 //                     writes to dist/tokens.css)
 //   site/fonts/       Inter 3.19, the same files Storybook bundles (ui/node_modules/inter-ui), with its
 //                     license, for every page of the website. Skipped, with a note, when ui/ has no
 //                     node_modules: the pages then use Inter only if it's installed
 // The site's addresses come from ai/index.json (generated from definitions/site.ts), so this script needs no
 // TypeScript. The rest of the website is built by ui/scripts/build-pages.ts.
-// The contrast results come from scripts/lib/tokens.mjs, the same code as `npm run contrast`.
+// The contrast results come from foundry/tokens/load.mjs, the same code as `npm run contrast`.
 //
 // Usage: npm run tokens:site   (output in site/, which is gitignored)
 
@@ -19,8 +19,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { resolve } from "node:path";
 import {
   COLOR, DESIGN_SYSTEM, collectionOf, defaultModeOf, modesOf, loadTokens, entries, flattenPrimitives, resolveColor, aliasOf, evaluateContrast,
-} from "./lib/tokens.mjs";
-import { PREFIX, cssVar, cssClass, buildTokenCss } from "./lib/token-css.mjs";
+} from "../foundry/tokens/load.mjs";
+import { PREFIX, cssVar, cssClass, buildTokenCss } from "../foundry/tokens/css.mjs";
 import { FONT_FILES, esc, renderPage } from "./lib/page-shell.mjs";
 
 // Paths from the design system's root (the folder of foundry.config.json): the site folder, the fonts, the export.
