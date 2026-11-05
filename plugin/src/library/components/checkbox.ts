@@ -2,12 +2,12 @@
 // A 16px Box with a 12px glyph, plus an optional Label (Show label, off by default so grid use is
 // unchanged — with the label hidden the checkbox is still 16 × 16).
 
-import { Kit, size, color, space, configureFrame, setSize } from "../../core/helpers";
+import { Kit, size, color, space, configureFrame, setSize } from "../../../../foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, tintIcon, reference, ensureFocusRing,
   defineProp, variantAxes,
-} from "../../core/ensure";
-import type { IconIndex } from "../icons";
+} from "../../../../foundry/plugin/core/ensure";
+import type { IconIndex } from "../../../../foundry/plugin/library/icons";
 import { describe } from "../../../../definitions/docRegistry";
 
 export function checkboxSpec(kit: Kit, icons: IconIndex): ComponentSetSpec {

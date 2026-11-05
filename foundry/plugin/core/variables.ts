@@ -6,7 +6,7 @@
 // value must be an alias: such values are never raw numbers, so sizing can't drift off-scale), `published` (described
 // from "$descriptions"; unpublished variables are hidden from publishing), and `figmaScopes` (first match wins).
 
-import type { Collection } from "../../../foundry/config/types";
+import type { Collection } from "../../config/types";
 import { entries, aliasTarget, hexToRgb, describeToken, tokenGroup, ModeValues } from "./tokens";
 import { created, updated, warn } from "./log";
 import { setup, logPrefix } from "./setup";

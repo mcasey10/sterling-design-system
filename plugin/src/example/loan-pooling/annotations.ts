@@ -6,7 +6,7 @@
 // "Build example" applies the table on every run, and the example checks fail if a target is missing.
 
 import { POOL_DATA, POOL_VIEW, SIGN_OFF_HINT, PAGE_SIZE } from "./loanData";
-import { warn } from "../../core/log";
+import { warn } from "../../../../foundry/plugin/core/log";
 
 /** "Accessibility" is a Figma preset category; "Behavior" is created in the file if it isn't there yet. */
 type Category = "Accessibility" | "Behavior";

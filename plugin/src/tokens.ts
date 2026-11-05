@@ -1,11 +1,11 @@
 // Sterling's token file, typed: ../../tokens/tokens.json (bundled by esbuild at build time), with the groups Sterling's
-// pages read. The generic helpers are the plugin's (core/tokens.ts), re-exported here.
+// pages read. The generic helpers are Foundry's (foundry/plugin/core/tokens.ts), re-exported here.
 
 import raw from "../../tokens/tokens.json";
 import { tokens as tokenModel } from "../../foundry.config.json";
-import { aliasTarget, type Hex, type ModeValues, type TextStyleToken } from "./core/tokens";
+import { aliasTarget, type Hex, type ModeValues, type TextStyleToken } from "../../foundry/plugin/core/tokens";
 
-export { entries, aliasTarget, hexToRgb, type Hex, type ModeValues, type TextStyleToken } from "./core/tokens";
+export { entries, aliasTarget, hexToRgb, type Hex, type ModeValues, type TextStyleToken } from "../../foundry/plugin/core/tokens";
 
 export interface Tokens {
   primitives: Record<string, Record<string, Hex>>;

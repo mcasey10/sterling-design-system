@@ -2,12 +2,12 @@
 // content, and exposed Cancel / Primary buttons. Raised surface with a border (no shadow tokens yet).
 // If slots aren't available to the plugin, Body is a plain frame and the run logs a warning.
 
-import { Kit, color, space, configureFrame, frame, text } from "../../core/helpers";
+import { Kit, color, space, configureFrame, frame, text } from "../../../../foundry/plugin/core/helpers";
 import {
   ensureComponent, ensureFrame, ensureInstance, ensureText, prune, reference, setProps, variantOf, defineProp,
-} from "../../core/ensure";
-import type { IconIndex } from "../icons";
-import { warn } from "../../core/log";
+} from "../../../../foundry/plugin/core/ensure";
+import type { IconIndex } from "../../../../foundry/plugin/library/icons";
+import { warn } from "../../../../foundry/plugin/core/log";
 import { describe } from "../../../../definitions/docRegistry";
 
 export const DIALOG_WIDTH = 480;

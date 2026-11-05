@@ -2,12 +2,12 @@
 // (default / hover / pressed / focus / disabled). Focus adds a focus/ring outline. Properties: Label (text), Show icon (boolean), Icon (swap).
 // Danger uses status/critical — never finance/sell, so Sell never reads as destructive.
 
-import { Kit, color, density, space, configureFrame, setSize } from "../../core/helpers";
+import { Kit, color, density, space, configureFrame, setSize } from "../../../../foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureInstance, ensureText, prune, tintIcon, reference, ensureFocusRing, defineProp,
   variantAxes,
-} from "../../core/ensure";
-import type { IconIndex } from "../icons";
+} from "../../../../foundry/plugin/core/ensure";
+import type { IconIndex } from "../../../../foundry/plugin/library/icons";
 import { describe } from "../../../../definitions/docRegistry";
 import { propertyDef } from "../../../../definitions/components";
 

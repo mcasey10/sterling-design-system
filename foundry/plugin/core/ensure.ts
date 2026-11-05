@@ -120,11 +120,11 @@ export function ensureProp(
   return owner.addComponentProperty(name, type, defaultValue, preferredValues ? { preferredValues } : undefined);
 }
 
-/** A component's variant properties and their values, from definitions/components.ts, ready for combos(). */
+/** A component's variant properties and their values, from the definitions table (runPlugin), ready for combos(). */
 export const variantAxes = (component: string) => setup().definitions.componentDef(component).variants;
 
 /**
- * Adds (or updates) a property that definitions/components.ts declares for `owner` (looked up by the owner's
+ * Adds (or updates) a property that the definitions table declares for `owner` (looked up by the owner's
  * name), with the declared type and default. Throws if the definition doesn't list it, so the definitions stay
  * the one place properties are named. For an instance-swap property, pass the default component's ID and the
  * components it may swap to; the definition names the default icon, and the caller resolves it to a node.

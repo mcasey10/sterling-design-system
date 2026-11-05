@@ -7,15 +7,15 @@
 
 import {
   Kit, color, space, frame, text, pinModes, takeOver, setSize, density, bindFill,
-} from "../../core/helpers";
+} from "../../../../foundry/plugin/core/helpers";
 import { PATTERNS_PAGE } from "./names";
 import type { GuidelineSection } from "../../../../definitions/docRegistry";
-import { para, definitions, docTable, doDont } from "../../core/docBlocks";
-import { variantOf, setProps } from "../../core/ensure";
+import { para, definitions, docTable, doDont } from "../../../../foundry/plugin/core/docBlocks";
+import { variantOf, setProps } from "../../../../foundry/plugin/core/ensure";
 import type { Library } from "./componentsPage";
 import { COMPONENT_DOCS, DOCS_TARGET, ICON_DOC, DocTarget, targetLabel } from "../../../../definitions/docRegistry";
 import { guideline, sentence, type Guideline } from "../../../../definitions/guidelines";
-import { created, updated } from "../../core/log";
+import { created, updated } from "../../../../foundry/plugin/core/log";
 
 const ROOT = "Guidelines";
 

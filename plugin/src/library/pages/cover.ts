@@ -7,12 +7,12 @@
 // sizes are set here rather than through a style. Colors and spacing are still bound to variables.
 
 import { tokens, COLLECTIONS } from "../../tokens";
-import { Kit, color, space, frame, bindFill, pinMode, takeOver, pluginKey } from "../../core/helpers";
-import { variantOf, setProps, nested } from "../../core/ensure";
-import { NAME, TAGLINE, VERSION, CREDIT } from "../../core/meta";
+import { Kit, color, space, frame, bindFill, pinMode, takeOver, pluginKey } from "../../../../foundry/plugin/core/helpers";
+import { variantOf, setProps, nested } from "../../../../foundry/plugin/core/ensure";
+import { NAME, TAGLINE, VERSION, CREDIT } from "../../meta";
 import { WEBSITE_URL } from "../../../../definitions/pluginAddresses";
 import type { Library } from "./componentsPage";
-import { created, updated, warn } from "../../core/log";
+import { created, updated, warn } from "../../../../foundry/plugin/core/log";
 
 const ROOT = "Cover";
 export const COVER_WIDTH = 1920;

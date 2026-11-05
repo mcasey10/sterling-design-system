@@ -4,12 +4,12 @@
 // Input/Menu — the open list: a raised panel of exposed Option instances. The open Select variant
 // places one below its field.
 
-import { Kit, color, density, space, configureFrame, setSize, truncate } from "../../core/helpers";
+import { Kit, color, density, space, configureFrame, setSize, truncate } from "../../../../foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureInstance, ensureText, prune, tintIcon, reference, variantOf, setProps,
   ensureComponent, ensureFrame, ensureFocusRing, defineProp, variantAxes,
-} from "../../core/ensure";
-import type { IconIndex } from "../icons";
+} from "../../../../foundry/plugin/core/ensure";
+import type { IconIndex } from "../../../../foundry/plugin/library/icons";
 import { describe } from "../../../../definitions/docRegistry";
 
 export const MENU_WIDTH = 240;

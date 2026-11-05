@@ -34,5 +34,11 @@ All notable changes to Foundry are recorded here. The format follows
   definitions, contract and coded table; the package's fields; the Storybook's folder, color collection, viewport,
   a11y rules, interactions tag and documentation registry; what the CSS and examples checks scan and allow). The
   target's own Vite, tsc and Storybook still run in its folder.
-- `check:plugin` (`plugin/check.mjs`): the Figma plugin's committed manifest against `figma.plugin`, and the parts of
-  the config the plugin reads at run time (pages, examples, pinned modes, aliases).
+- The Figma plugin's machinery (`plugin/`): `runPlugin` (`main.ts`), `core/` (the variable builder over
+  `tokens.collections`, text styles, in-place builders, node and documentation helpers, the screen grid, the link
+  check, the run report) and `library/` ("Build library", documentation links, the library checks, icons, the
+  read-only loader), reading `figma` and `tokens` from the config and everything else from the design system's entry.
+  `check:plugin` (`plugin/check.mjs`): the plugin's committed manifest against `figma.plugin`, and the parts of the
+  config the plugin reads at run time (pages, examples, pinned modes, aliases). The documentation and guidelines
+  formats gain their helpers (`format/docs.ts`, `format/guidelines.ts`) and type parameters for a design system's
+  section and pattern names.

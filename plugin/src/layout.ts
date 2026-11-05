@@ -3,7 +3,7 @@
 
 import { figma as figmaConfig } from "../../foundry.config.json";
 import { tokens } from "./tokens";
-import { screenLayout } from "./core/layout";
+import { screenLayout } from "../../foundry/plugin/core/layout";
 
 const screen = screenLayout(figmaConfig.screen, tokens.spacing[figmaConfig.screen.gutter]);
 

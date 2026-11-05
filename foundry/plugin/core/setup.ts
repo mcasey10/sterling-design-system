@@ -2,9 +2,9 @@
 // pages and examples. Set once per run, before anything is built. Read it only inside functions, never while modules
 // load: modules are evaluated before the entry calls runPlugin.
 
-import type { FoundryConfig } from "../../../foundry/config/types";
-import type { ComponentDef, PropertyDef } from "../../../foundry/format/components";
-import type { ComponentDoc, IconDoc, ResolvedDoc } from "../../../foundry/format/docs";
+import type { FoundryConfig } from "../../config/types";
+import type { ComponentDef, PropertyDef } from "../../format/components";
+import type { ComponentDoc, IconDoc, ResolvedDoc } from "../../format/docs";
 import type { Kit } from "./helpers";
 
 export type FigmaConfig = NonNullable<FoundryConfig["figma"]>;

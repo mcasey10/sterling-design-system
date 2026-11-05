@@ -2,11 +2,11 @@
 // Properties: Label (text), Show icon (boolean). Each tone has its own glyph so
 // status is never conveyed by color alone.
 
-import { Kit, size, color, space, configureFrame, setSize, truncate } from "../../core/helpers";
+import { Kit, size, color, space, configureFrame, setSize, truncate } from "../../../../foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureInstance, ensureText, prune, tintIcon, reference, defineProp, variantAxes,
-} from "../../core/ensure";
-import type { IconIndex } from "../icons";
+} from "../../../../foundry/plugin/core/ensure";
+import type { IconIndex } from "../../../../foundry/plugin/library/icons";
 import { describe } from "../../../../definitions/docRegistry";
 import { TONE_ICONS as TONE_ICON_NAMES } from "../../../../definitions/icons";
 

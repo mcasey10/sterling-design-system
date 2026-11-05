@@ -87,9 +87,10 @@ panel, raised, hover, disabled), text (primary, secondary, inverse, disabled), b
 
 ## Content formats
 
-`format/` holds the shapes Foundry reads from a design system, as types only: component definitions (`components.ts`),
-the contract of events, inputs and slots (`contract.ts`), documentation entries (`docs.ts`), guidelines and patterns
-(`guidelines.ts`), the AI export's content module (`ai.ts`), the MCP server's profile (`mcp.ts`), setup blocks
+`format/` holds the shapes Foundry reads from a design system, as types: component definitions (`components.ts`),
+the contract of events, inputs and slots (`contract.ts`), documentation entries (`docs.ts`, with the helpers that read
+them: Storybook Docs ids, target labels and frame names, the one-sentence rule), guidelines and patterns
+(`guidelines.ts`, with `sentence`), the AI export's content module (`ai.ts`), the MCP server's profile (`mcp.ts`), setup blocks
 (`setup.ts`) and the audience matrix (`audiences.ts`). The docs-sentence table's format is `docs/types.ts`. A design system's
 own tables may keep their own copies of these types (its package declarations then never import Foundry); Foundry reads
 them structurally.
@@ -122,6 +123,18 @@ names, and term lists come from an argument or an environment variable.
 time. It imports three things from the design system by alias, which `mcp:build` resolves with esbuild and the design
 system's type-check and tests resolve with tsconfig paths: `@foundry-mcp/profile` (the profile, `mcp.profile`),
 `@foundry-mcp/data/*` (the export copy) and `@foundry-mcp/config` (its `foundry.config.json`).
+
+## The Figma plugin
+
+`plugin/` is the plugin's machinery, bundled into the design system's own plugin: the design system's entry (its
+`main.ts`, built with its own esbuild) calls `runPlugin` (`plugin/main.ts`) with its config's `designSystem`, `tokens`
+and `figma` parts (only those keys are bundled), its token file and version, its component definitions, documentation
+registry and icon glyphs, and the builders of its library pages (in build order) and examples. `core/` builds the
+variables (one builder over `tokens.collections`), the text styles, and nodes in place by name (`ensure.ts`), and holds
+the node and documentation helpers, the screen grid (`figma.screen`), the link check and the run report; `library/`
+runs "Build library" (pages from `figma.pages`, then documentation links and the library checks, with the design
+system's check rows), the icons, and the read-only loader an example uses. `check:plugin` compares the committed
+manifest with `figma.plugin`.
 
 ## Rules
 

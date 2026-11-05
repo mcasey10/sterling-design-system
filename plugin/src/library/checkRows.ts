@@ -1,10 +1,10 @@
-// Sterling's rows of the library checks ("Build library"; library/checks.ts runs them): its link text, the generic
+// Sterling's rows of the library checks ("Build library"; foundry/plugin/library/checks.ts runs them): its link text, the generic
 // grid's layout, and the library pages whose instances can contain links. Plus the tabular-figures reminder, run
 // after the Components page is drawn.
 
-import type { LibraryChecks } from "../core/setup";
-import type { Kit } from "../core/helpers";
-import { warn } from "../core/log";
+import type { LibraryChecks } from "../../../foundry/plugin/core/setup";
+import type { Kit } from "../../../foundry/plugin/core/helpers";
+import { warn } from "../../../foundry/plugin/core/log";
 import { GENERIC_DATA, gridLayoutProblems } from "./components/grid";
 import { ARCHITECTURE_PAGE, GUIDELINES_PAGE, PATTERNS_PAGE } from "./pages/names";
 

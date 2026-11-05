@@ -5,11 +5,11 @@
 // Updated in place and never pruned, so layers you add inside it survive a rerun. The original
 // frame is tracked by node ID, so duplicates are never touched.
 
-import { Kit, size, color, space, configureFrame, pinModes, pluginKey } from "../../core/helpers";
-import { ensureFrame, ensureInstance, ensureText, setProps, variantOf } from "../../core/ensure";
+import { Kit, size, color, space, configureFrame, pinModes, pluginKey } from "../../../../foundry/plugin/core/helpers";
+import { ensureFrame, ensureInstance, ensureText, setProps, variantOf } from "../../../../foundry/plugin/core/ensure";
 import type { Library } from "./componentsPage";
 import { kitLayoutGrid, hasKitGrid, columnSpan, SCREEN_WIDTH, SCREEN_HEIGHT } from "../../layout";
-import { created, updated } from "../../core/log";
+import { created, updated } from "../../../../foundry/plugin/core/log";
 
 const ROOT_ID_KEY = "skeletonRootId";
 const NAME = "Template/Desktop 1440";

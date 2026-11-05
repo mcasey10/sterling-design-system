@@ -3,11 +3,11 @@
 // example page instead. Documentation only, so it is rebuilt on each run (at the same position).
 
 import { tokens } from "../../tokens";
-import { Kit, color, space, frame, text, pinModes, takeOver } from "../../core/helpers";
+import { Kit, color, space, frame, text, pinModes, takeOver } from "../../../../foundry/plugin/core/helpers";
 import { ARCHITECTURE_PAGE, GUIDELINES_PAGE, PATTERNS_PAGE } from "./names";
-import { para, docSection, definitions, steps, link, linkPart } from "../../core/docBlocks";
-import { created, updated } from "../../core/log";
-import { NAME, TAGLINE, VERSION } from "../../core/meta";
+import { para, docSection, definitions, steps, link, linkPart } from "../../../../foundry/plugin/core/docBlocks";
+import { created, updated } from "../../../../foundry/plugin/core/log";
+import { NAME, TAGLINE, VERSION } from "../../meta";
 import { DOCS_TARGET } from "../../../../definitions/docRegistry";
 import { CONTRIBUTING_URL, REPOSITORY_URL, STORYBOOK_URL, WEBSITE_URL } from "../../../../definitions/pluginAddresses";
 

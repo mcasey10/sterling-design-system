@@ -10,7 +10,7 @@
 import { consistencyProblems } from "./loanData";
 import { gridLayoutProblems, Dataset } from "../../library/components/grid";
 import { annotationProblems } from "./annotations";
-import { warn } from "../../core/log";
+import { warn } from "../../../../foundry/plugin/core/log";
 
 /** Prefix for example check failures; main.ts counts them in the run notification. */
 export const CHECK_FAILED = "Loan example check failed";

@@ -3,8 +3,7 @@
 // Runs after the Guidelines and Patterns pages are drawn: those pages are redrawn on every build, so their
 // frames get new IDs and the links are refreshed each time.
 
-import { isPublished, targetFrameName, targetLabel, type DocTarget as RegistryTarget } from "../../../definitions/docRegistry";
-import type { DocTarget } from "../../../foundry/format/docs";
+import { isPublished, targetFrameName, targetLabel, type DocTarget } from "../../format/docs";
 import { warn } from "../core/log";
 import { setup } from "../core/setup";
 
@@ -18,7 +17,7 @@ export function publishedComponents(page: PageNode): (ComponentNode | ComponentS
 function targetFrame(target: DocTarget, pages: Map<string, PageNode>): FrameNode | null {
   if ("url" in target) return null;
   const page = pages.get(target.page);
-  const name = targetFrameName(target as Exclude<RegistryTarget, { url: string }>);
+  const name = targetFrameName(target);
   return (page?.findOne((n) => n.type === "FRAME" && n.name === name) as FrameNode | null) ?? null;
 }
 
@@ -60,7 +59,7 @@ export async function applyDocLinks(componentsPage: PageNode, pages: Map<string,
   // "Related" links in each component's entry under Guidelines › Component usage: text layers named
   // "Related/<target label>". Pattern frames don't exist yet when the Guidelines page is drawn, so they're linked here.
   const related = new Map<string, DocTarget>();
-  for (const doc of [...Object.values(components), icon]) for (const t of doc.related) related.set(targetLabel(t as RegistryTarget), t);
+  for (const doc of [...Object.values(components), icon]) for (const t of doc.related) related.set(targetLabel(t), t);
   const guidelinesPage = pages.get("Guidelines");
   for (const text of (guidelinesPage?.findAll((n) => n.type === "TEXT" && n.name.startsWith("Related/")) ?? []) as TextNode[]) {
     const target = related.get(text.name.slice("Related/".length));

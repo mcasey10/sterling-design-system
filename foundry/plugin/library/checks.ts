@@ -2,14 +2,14 @@
 // LIBRARY_CHECK_FAILED, and the run notification shows "library checks: N FAILED".
 //   • Every published component has a registry entry, a one-sentence description, and a documentation link.
 //   • Every registry entry matches a published component (no stale entries).
-//   • Every published component matches its definition in definitions/components.ts: the same variant
+//   • Every published component matches its definition in the definitions table: the same variant
 //     properties and values, and the same properties with the same types and defaults.
 //   • Every published variable (a collection with `published` in the config) has a description.
 //   • Every variable of an unpublished collection is hidden from publishing.
 //   • Link text in the library uses its text style and is underlined, and the design system's own component checks
 //     pass (its rows, from runPlugin).
 
-import { isOneSentence, targetLabel, type DocTarget as RegistryTarget } from "../../../definitions/docRegistry";
+import { isOneSentence, targetLabel } from "../../format/docs";
 import { publishedComponents } from "./docLinks";
 import type { Kit } from "../core/helpers";
 import { warn } from "../core/log";
@@ -20,7 +20,7 @@ export const LIBRARY_CHECK_FAILED = "Library check failed";
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 /**
- * Differences between a built component and its definition in definitions/components.ts: variant properties
+ * Differences between a built component and its definition in the definitions table: variant properties
  * and their values, the variant count, and each property's name, type, and default (instance-swap defaults are
  * node IDs in Figma and icon names in the definition, so only their presence is compared).
  */
@@ -101,7 +101,7 @@ export function checkLibrary(kit: Kit, componentsPage: PageNode) {
     if (!comp.description.trim()) failures.push(`${comp.name} has no description`);
     else if (!isOneSentence(comp.description)) failures.push(`${comp.name}: the description isn't exactly one sentence`);
     if (!comp.documentationLinks.length) {
-      failures.push(`${comp.name} has no documentation link (target ${targetLabel(entry.docs as RegistryTarget)} not found)`);
+      failures.push(`${comp.name} has no documentation link (target ${targetLabel(entry.docs)} not found)`);
     }
   }
   const names = new Set(components.map((c) => c.name));

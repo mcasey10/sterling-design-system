@@ -2,10 +2,10 @@
 // Always underlined, so a link is never marked by color alone: the underline is part of its text styles
 // (Label-link, Body-link), never written on the layer (see ensureComponentSet). Property: Label (text).
 
-import { Kit, space, configureFrame } from "../../core/helpers";
+import { Kit, space, configureFrame } from "../../../../foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureText, prune, reference, ensureFocusRing, defineProp, variantAxes,
-} from "../../core/ensure";
+} from "../../../../foundry/plugin/core/ensure";
 import { describe } from "../../../../definitions/docRegistry";
 
 export function linkSpec(kit: Kit): ComponentSetSpec {
