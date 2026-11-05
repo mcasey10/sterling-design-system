@@ -199,7 +199,8 @@ function buildComponents() {
         states: [],
         figmaOnly: [],
       },
-      storybook: storybookDocsUrl(TARGET.storybook!.iconDocs!),
+      // The icons' shared Docs page (the target's storybook.iconDocs), when the design system has one.
+      ...(TARGET.storybook?.iconDocs ? { storybook: storybookDocsUrl(TARGET.storybook.iconDocs) } : {}),
     },
   };
 }

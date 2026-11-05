@@ -47,3 +47,7 @@ All notable changes to Foundry are recorded here. The format follows
 
 - Text styles are optional: without `tokens.typography`, the token CSS has no font family and no text style classes,
   `check:tokens` checks no text style names, and the DTCG file has no typography group.
+- Icons and the code target's Storybook are optional in the AI export and its checks: the shared Icon entry links a
+  Storybook Docs page only when the target names one (`storybook.iconDocs`); `check:ai` checks that entry only when
+  there are icons, with the target's `iconDocs` in place of a fixed page, and reads the built Storybook only when the
+  target has one; `check:docs` adds the icons' page only when there is one.

@@ -1,14 +1,13 @@
 // Checks the machine-readable export in ai/. Exits 1 if:
 //   • a committed file differs from what the sources give now (run `npm run export:ai` and commit the result);
 //   • a published component has no entry, or its entry is incomplete (description, use / don't use, at least
-//     one related link, a React component its source file and the sterling-ui package export, a Storybook
-//     Docs page). The single Icon
-//     entry covers the 20 icons, and must list every one;
+//     one related link, a React component its source file and the target's package export, a Storybook
+//     Docs page). When the design system has icons, the single Icon entry covers them and must list every one;
 //   • a related link points to a section, pattern, or component the export doesn't contain.
 //   • llms.txt, as the site build would write it from ai/index.json, doesn't link every file in ai/, links a
 //     repository document that doesn't exist, has a relative link, lacks its title and summary, or doesn't
 //     name every tool of the MCP server (../mcp/src/tool-names.ts).
-// The Storybook Docs pages are checked against storybook-static/index.json when that build exists.
+// The Storybook Docs pages are checked against the target's built Storybook (storybook.static) when it exists.
 //
 // Usage: foundry check:ai   (build the target's Storybook first to include the Docs page check)
 
@@ -48,8 +47,9 @@ const targets = {
   pattern: new Set<string>(guidelines.patterns.map((p: { id: string }) => p.id)),
   component: new Set<string>(data.components.map((c: { id: string }) => c.id)),
 };
-const indexPath = join(resolve(root, target.storybook!.static!), "index.json");
-const docsPages = existsSync(indexPath)
+// The target's built Storybook, if it has one (storybook.static).
+const indexPath = target.storybook?.static ? join(resolve(root, target.storybook.static), "index.json") : null;
+const docsPages = indexPath && existsSync(indexPath)
   ? new Set(Object.values(JSON.parse(readFileSync(indexPath, "utf8")).entries as Record<string, { id: string; type: string }>).filter((e) => e.type === "docs").map((e) => e.id))
   : null;
 
@@ -81,7 +81,8 @@ for (const name of Object.keys(COMPONENTS)) {
   if (!entry) problems.push(`${name}: no entry in ai/components.json`);
   else entryProblems(name, entry, name);
 }
-entryProblems("Icon/*", data.icons, "Icon/plus");
+// The shared Icon entry, when the design system has icons; its Docs page is the target's storybook.iconDocs.
+if (Object.keys(ICONS).length) entryProblems("Icon/*", data.icons, target.storybook!.iconDocs!);
 const listed = new Set<string>(data.icons.names);
 for (const icon of Object.keys(ICONS)) if (!listed.has(`Icon/${icon}`)) problems.push(`Icon/${icon}: not listed in the Icon entry`);
 

@@ -55,7 +55,7 @@ behaves the same from any folder of the design system.
 | `check:examples` | Every file in `targets.react.examples.folder` imports only what `allowImports` lists (a name, or `name/*`) and its own files, and uses no code-prefixed class name outside `allowClassPrefixes` |
 | `check:a11y [part of a story id]` | axe on every story of the built Storybook (`targets.react.storybook`), in every mode of its color collection, at its viewport, with its disabled rules; writes the report |
 | `check:interactions` | Every story tagged `storybook.interactionsTag`, in headless Chrome: fails if its play function throws, the story errors, or it doesn't finish in 60 seconds |
-| `check:docs` | Every defined component, and the icons' page (`storybook.iconDocs`), has the Storybook Docs page the documentation registry (`storybook.docs`) links to |
+| `check:docs` | Every defined component, and the icons' page (`storybook.iconDocs`, when there is one), has the Storybook Docs page the documentation registry (`storybook.docs`) links to |
 | `check:plugin` | The Figma plugin's committed manifest (`checks.plugin.manifest`) has `figma.plugin`'s name, id and menu commands, in order; `figma.pages`, `redrawnPages`, `componentsPage`, `examples` and `pinModes` agree with each other and the token file; no name is in two collections that one collection aliases, and every alias resolves |
 | `package` | Builds the React target's package in `targets.react.package.out`: runs its `prepare` scripts, then its Vite and declaration configs with npx in the target's folder; joins the stylesheets; copies the fonts; writes `package.json` (name, words, types, peer and target dependencies from the config) and packs the tarball |
 

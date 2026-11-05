@@ -26,8 +26,8 @@ if (!existsSync(index)) {
   process.exit(1);
 }
 const pages = new Set(Object.values(JSON.parse(readFileSync(index, "utf8")).entries as Record<string, { id: string; type: string }>).filter((entry) => entry.type === "docs").map((entry) => entry.id));
-// Every defined component, plus the icons, which share one page.
-const names = [...Object.keys(COMPONENTS), target.storybook.iconDocs];
+// Every defined component, plus the icons, which share one page (when the design system has icons).
+const names = [...Object.keys(COMPONENTS), ...(target.storybook.iconDocs ? [target.storybook.iconDocs] : [])];
 const missing = names.filter((name) => !pages.has(storybookDocsId(name)));
 for (const name of missing) console.error(`  ✗ ${name}: no Storybook Docs page "${storybookDocsId(name)}"`);
 console.log(
