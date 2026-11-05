@@ -62,7 +62,10 @@ export function buildTokenCss(tokens) {
     lines.push(`  /* ${CSS.groups[group].comment}${moded ? `: ${mode} (default)` : ""} */`);
     for (const line of declarations(tokens, collection, mode)) lines.push(`  ${line}`);
   });
-  lines.push(`  ${cssVar(CSS.fontFamilyVar)}: "${tokens[config.tokens.typography.group].fontFamily}", ${CSS.fontFallback};`, "}", "");
+  // The text styles (tokens.typography) are optional: without them, no font family and no text style classes.
+  const typography = config.tokens.typography ? tokens[config.tokens.typography.group] : null;
+  if (typography) lines.push(`  ${cssVar(CSS.fontFamilyVar)}: "${typography.fontFamily}", ${CSS.fontFallback};`);
+  lines.push("}", "");
 
   for (const group of CSS.rootOrder) {
     const collection = collectionOf(group);
@@ -88,7 +91,7 @@ export function buildTokenCss(tokens) {
     }
   }
 
-  const typography = tokens[config.tokens.typography.group];
+  if (!typography) return lines.join("\n") + "\n";
   lines.push("/* Text styles */");
   for (const [name, s] of entries(typography.styles)) {
     const family = s.fontFamily ? `"${s.fontFamily}", ${CSS.monoFallback}` : `var(${cssVar(CSS.fontFamilyVar)})`;

@@ -23,7 +23,7 @@ behaves the same from any folder of the design system.
 |---|---|
 | `check:config` | Validates `foundry.config.json` against the schema; exits 1 on any problem |
 | `typecheck` | Type-checks Foundry's own code, then (inside a design system) the content modules its config names, against Foundry's formats |
-| `tokens:css [file]` | Writes the token CSS: `dist/tokens.css` under the design system's root, or the file given (from the working folder) |
+| `tokens:css [file]` | Writes the token CSS: `dist/tokens.css` under the design system's root, or the file given (from the working folder). Text styles (`tokens.typography`) are optional |
 | `contrast [--failures-only] [tokens.json]` | WCAG contrast of every pair in the token file's contrast rules, in every mode of the tested collection; exits 1 on a failure |
 | `contrast:failures` | The same, listing only failing pairs |
 | `check:tokens [tokens.json]` | Every published token has a description; the versions agree; the design system's copy of the name rule (`tokens.namesModule`) gives Foundry's names |

@@ -105,13 +105,15 @@ export function buildDtcg(tokens: Json, config: FoundryConfig, words: AiContent[
     out[c.group] = group;
   }
 
-  const typographyGroup = config.tokens.typography!.group;
-  const typography: Json = { $description: words.groups[typographyGroup]({}) };
-  for (const [name, style] of entries(tokens[typographyGroup].styles)) {
+  // The text styles (tokens.typography) are optional.
+  const typographyGroup = config.tokens.typography?.group;
+  const typography: Json = {};
+  if (typographyGroup) typography.$description = words.groups[typographyGroup]({});
+  for (const [name, style] of typographyGroup ? entries(tokens[typographyGroup].styles) : []) {
     typography[name] = {
       $type: "typography",
       $value: {
-        fontFamily: style.fontFamily ?? tokens[typographyGroup].fontFamily,
+        fontFamily: style.fontFamily ?? tokens[typographyGroup!].fontFamily,
         fontSize: px(style.fontSize),
         fontWeight: WEIGHTS[style.fontStyle] ?? 400,
         letterSpacing: px(style.letterSpacing),
@@ -137,6 +139,6 @@ export function buildDtcg(tokens: Json, config: FoundryConfig, words: AiContent[
       css: words.css,
     }),
     ...out,
-    [typographyGroup]: typography,
+    ...(typographyGroup ? { [typographyGroup]: typography } : {}),
   };
 }

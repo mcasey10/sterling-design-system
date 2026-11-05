@@ -66,7 +66,7 @@ if (config.tokens.namesModule) {
     }
   }
   if (css.fontFamilyVar) vars.push(css.fontFamilyVar);
-  for (const [name] of entries(tokens[config.tokens.typography.group].styles)) classes.push(css.textClass.replace("{name}", name));
+  if (config.tokens.typography) for (const [name] of entries(tokens[config.tokens.typography.group].styles)) classes.push(css.textClass.replace("{name}", name));
   for (const name of vars) {
     if (own.cssVar(name) !== foundry.cssVar(name)) failures.push(`${config.tokens.namesModule}: cssVar("${name}") is ${own.cssVar(name)}, Foundry's rule gives ${foundry.cssVar(name)}`);
   }

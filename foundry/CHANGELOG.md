@@ -42,3 +42,8 @@ All notable changes to Foundry are recorded here. The format follows
   config the plugin reads at run time (pages, examples, pinned modes, aliases). The documentation and guidelines
   formats gain their helpers (`format/docs.ts`, `format/guidelines.ts`) and type parameters for a design system's
   section and pattern names.
+
+### Changed
+
+- Text styles are optional: without `tokens.typography`, the token CSS has no font family and no text style classes,
+  `check:tokens` checks no text style names, and the DTCG file has no typography group.
