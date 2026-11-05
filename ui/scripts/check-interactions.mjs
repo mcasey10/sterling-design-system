@@ -1,29 +1,32 @@
-// Interaction tests: opens every story with a play function (tagged "play-fn" in the built Storybook's index) in
-// headless Chrome and fails if its play function throws, a story errors, or it doesn't finish in time. The same
-// play functions run in Storybook's Interactions panel, step by step.
+// Interaction tests: opens every story with a play function (tagged with targets.react.storybook.interactionsTag in
+// foundry.config.json, "play-fn" for Sterling, in the built Storybook's index) in headless Chrome and fails if its
+// play function throws, a story errors, or it doesn't finish in time. The same play functions run in Storybook's
+// Interactions panel, step by step.
 //
 // It listens on Storybook's own channel from before the page loads, so it sees how each play function ended:
 // storyFinished (with its status), playFunctionThrewException, or storyThrewException.
 //
-// Usage: npm run check:interactions   (needs storybook-static/: run `npm run build-storybook` first)
+// Usage: npm run check:interactions   (needs the built Storybook: run `npm run build-storybook` first)
 // Chrome: CHROME_PATH, or the usual install location.
 
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { dirname, extname, join, normalize, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { extname, join, normalize } from "node:path";
 import WebSocket from "ws";
 import { startChrome } from "../../foundry/lib/chrome.mjs";
+import { reactTarget } from "../../foundry/targets/react/target.mjs";
 
-const ui = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const site = join(ui, "storybook-static");
+const { target, path, fromFolder } = reactTarget();
+const STORYBOOK = target.storybook;
+const site = path(STORYBOOK.static);
 if (!existsSync(join(site, "index.json"))) {
-  console.error("storybook-static/ is missing. Run `npm run build-storybook` first.");
+  console.error(`${fromFolder(STORYBOOK.static)}/ is missing. Run \`npm run build-storybook\` first.`);
   process.exit(1);
 }
 const TIMEOUT = 60000;
+const [WIDTH, HEIGHT] = STORYBOOK.viewport;
 const stories = Object.values(JSON.parse(readFileSync(join(site, "index.json"), "utf8")).entries).filter(
-  (entry) => entry.type === "story" && entry.tags?.includes("play-fn")
+  (entry) => entry.type === "story" && entry.tags?.includes(STORYBOOK.interactionsTag)
 );
 
 // ------------------------------------------------------------ a static server for the built Storybook
@@ -45,7 +48,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 
 // ------------------------------------------------------------ Chrome, driven over the DevTools protocol
 
-const chrome = startChrome({ name: "play", width: 1440, height: 900 });
+const chrome = startChrome({ name: "play", width: WIDTH, height: HEIGHT });
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function openTab() {
@@ -80,11 +83,11 @@ async function openTab() {
 
 // Runs in the page before Storybook loads: waits for its channel, then records how the story's play function ends.
 const LISTEN = `
-  window.__stlPlay = { done: false };
+  window.__foundryPlay = { done: false };
   const listen = () => {
     const channel = window.__STORYBOOK_ADDONS_CHANNEL__;
     if (!channel) return setTimeout(listen, 5);
-    const end = (outcome) => { if (!window.__stlPlay.done) window.__stlPlay = { done: true, ...outcome }; };
+    const end = (outcome) => { if (!window.__foundryPlay.done) window.__foundryPlay = { done: true, ...outcome }; };
     channel.on("storyFinished", (e) => end({ ok: e?.status === "success", error: e?.status !== "success" ? "the story finished with status " + e?.status : null }));
     channel.on("playFunctionThrewException", (e) => end({ ok: false, error: String(e?.message ?? e).split("\\n")[0] }));
     channel.on("storyThrewException", (e) => end({ ok: false, error: String(e?.message ?? e).split("\\n")[0] }));
@@ -104,7 +107,7 @@ try {
     let outcome = null;
     while (!outcome && Date.now() - started < TIMEOUT) {
       await sleep(200);
-      const state = await tab.evaluate("JSON.stringify(window.__stlPlay ?? null)").catch(() => null);
+      const state = await tab.evaluate("JSON.stringify(window.__foundryPlay ?? null)").catch(() => null);
       const parsed = state ? JSON.parse(state) : null;
       if (parsed?.done) outcome = parsed;
     }

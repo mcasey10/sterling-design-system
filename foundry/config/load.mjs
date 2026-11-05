@@ -59,6 +59,7 @@ export function validate(value, schema, root = schema, path = "") {
   if (typeof value === "number" && schema.minimum !== undefined && value < schema.minimum) problems.push(`${at(path)}: must be at least ${schema.minimum}`);
   if (Array.isArray(value)) {
     if (schema.minItems !== undefined && value.length < schema.minItems) problems.push(`${at(path)}: needs at least ${schema.minItems} item(s)`);
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) problems.push(`${at(path)}: takes at most ${schema.maxItems} item(s)`);
     if (schema.uniqueItems && new Set(value.map((v) => JSON.stringify(v))).size !== value.length) problems.push(`${at(path)}: has a repeated item`);
     if (schema.items) value.forEach((item, i) => problems.push(...validate(item, schema.items, root, `${path}[${i}]`)));
   }

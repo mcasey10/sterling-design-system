@@ -1,75 +1,76 @@
 #!/usr/bin/env node
-// Builds the sterling-ui package into ui/package/ and packs it into a tarball an application can install
-// (npm install ./sterling-ui-<version>.tgz). Nothing is published: the package is marked private.
-//   dist/index.js        Every component, as one ES module (src/index.ts)
-//   dist/types/          Type declarations for every component and prop, and the grid's data types
-//   dist/styles.css      The token CSS, the page defaults, and every component's CSS
-//   dist/fonts.css       Inter 3.19 (the version Figma renders), with the font files and license in dist/fonts/
+// Builds the React target's package (targets.react.package in foundry.config.json: sterling-ui for Sterling) in its
+// folder (package.out) and packs it into a tarball an application can install (npm install ./<name>-<version>.tgz).
+// Nothing is published: the package is marked private.
+//   dist/index.js        Every component, as one ES module (built by the target's Vite config, package.vite)
+//   dist/types/          Type declarations for every component and prop (the target's tsconfig, package.declarations)
+//   dist/styles.css      The stylesheets in package.styles, in order, then every component's CSS (package.builtCss)
+//   dist/fonts.css       The web fonts (package.fonts), with the font files and their license in dist/fonts/
+// The target's own scripts (package.prepare), Vite and tsc run in the target's folder, with npm and npx.
 //
 // Usage: npm run package   (from ui/, or the repo root)
 
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename, resolve } from "node:path";
+import { reactTarget } from "../../foundry/targets/react/target.mjs";
 
-const ui = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const out = resolve(ui, "package");
+const { target, folder: ui, path, fromFolder } = reactTarget();
+const PACKAGE = target.package;
+const out = path(PACKAGE.out);
 const dist = resolve(out, "dist");
 function run(command, args) {
   const result = spawnSync(command, args, { cwd: ui, stdio: "inherit", shell: process.platform === "win32" });
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
-const read = (file) => readFileSync(resolve(ui, file), "utf8");
+const read = (file) => readFileSync(path(file), "utf8");
 
 rmSync(out, { recursive: true, force: true });
-run("npm", ["run", "tokens"]);
-run("npx", ["vite", "build", "--config", "vite.lib.config.ts", "--logLevel", "warn"]);
-run("npx", ["tsc", "-p", "tsconfig.package.json"]);
+for (const script of PACKAGE.prepare ?? []) run("npm", ["run", script]);
+run("npx", ["vite", "build", "--config", fromFolder(PACKAGE.vite), "--logLevel", "warn"]);
+run("npx", ["tsc", "-p", fromFolder(PACKAGE.declarations)]);
 
-// One stylesheet: tokens first, so everything after it can use them.
-writeFileSync(
-  resolve(dist, "styles.css"),
-  [read("src/styles/tokens.css"), read("src/styles/base.css"), readFileSync(resolve(dist, "components.css"), "utf8")].join("\n")
-);
-rmSync(resolve(dist, "components.css"));
+// One stylesheet: the listed ones first (the tokens, so everything after them can use them), then the components'.
+writeFileSync(resolve(dist, "styles.css"), [...PACKAGE.styles.map(read), readFileSync(resolve(dist, PACKAGE.builtCss), "utf8")].join("\n"));
+rmSync(resolve(dist, PACKAGE.builtCss));
 
 // The fonts, beside a stylesheet that points at them.
-const inter = resolve(ui, "node_modules/inter-ui");
+const fonts = PACKAGE.fonts;
 mkdirSync(resolve(dist, "fonts"), { recursive: true });
-const fontsCss = read("src/styles/fonts.css").replace(/url\("[^"]*\/(Inter-[A-Za-z]+\.woff2)"\)/g, (_, file) => {
-  copyFileSync(resolve(inter, "Inter (web)", file), resolve(dist, "fonts", file));
+const fontsCss = read(fonts.css).replace(/url\("[^"]*\/([^"/]+\.woff2)"\)/g, (_, file) => {
+  copyFileSync(resolve(path(fonts.from), file), resolve(dist, "fonts", file));
   return `url("./fonts/${file}")`;
 });
-if (/node_modules/.test(fontsCss)) throw new Error("fonts.css still points into node_modules");
+if (/node_modules/.test(fontsCss)) throw new Error(`${basename(fonts.css)} still points into node_modules`);
 writeFileSync(resolve(dist, "fonts.css"), fontsCss);
-copyFileSync(resolve(inter, "LICENSE.txt"), resolve(dist, "fonts", "LICENSE.txt"));
+copyFileSync(path(fonts.license), resolve(dist, "fonts", basename(fonts.license)));
 
-const source = JSON.parse(read("package.json"));
+// package.json, its fields in this order. The version, license and dependency ranges are the target's own.
+const source = JSON.parse(readFileSync(resolve(ui, "package.json"), "utf8"));
 const pkg = {
-  name: "sterling-ui",
+  name: PACKAGE.name,
   version: source.version,
   // Not on a package registry: installed from the tarball.
   private: true,
   license: source.license,
-  description: "Sterling's React components, with their types and the token CSS. Install from the tarball; it isn't published to a registry.",
+  description: PACKAGE.description,
   type: "module",
   main: "./dist/index.js",
   module: "./dist/index.js",
-  types: "./dist/types/ui/src/index.d.ts",
+  types: PACKAGE.types,
   exports: {
-    ".": { types: "./dist/types/ui/src/index.d.ts", import: "./dist/index.js" },
+    ".": { types: PACKAGE.types, import: "./dist/index.js" },
     "./styles.css": "./dist/styles.css",
     "./fonts.css": "./dist/fonts.css",
   },
   sideEffects: ["*.css"],
   files: ["dist", "README.md", "LICENSE"],
-  peerDependencies: { react: ">=19", "react-dom": ">=19" },
-  dependencies: { "react-aria": source.dependencies["react-aria"], "react-stately": source.dependencies["react-stately"] },
+  peerDependencies: PACKAGE.peerDependencies,
+  dependencies: Object.fromEntries((PACKAGE.dependenciesFromTarget ?? []).map((name) => [name, source.dependencies[name]])),
 };
 writeFileSync(resolve(out, "package.json"), JSON.stringify(pkg, null, 2) + "\n");
-copyFileSync(resolve(ui, "../LICENSE"), resolve(out, "LICENSE"));
-copyFileSync(resolve(ui, "package-readme.md"), resolve(out, "README.md"));
+copyFileSync(path(PACKAGE.license), resolve(out, "LICENSE"));
+copyFileSync(path(PACKAGE.readme), resolve(out, "README.md"));
 
 const pack = spawnSync("npm", ["pack", "--silent"], { cwd: out, encoding: "utf8", shell: process.platform === "win32" });
 if (pack.status !== 0) {
@@ -77,4 +78,4 @@ if (pack.status !== 0) {
   process.exit(pack.status ?? 1);
 }
 const tarball = pack.stdout.trim().split("\n").pop();
-console.log(`Built ui/package/${tarball}: ${readdirSync(dist).join(", ")}.`);
+console.log(`Built ${PACKAGE.out}/${tarball}: ${readdirSync(dist).join(", ")}.`);

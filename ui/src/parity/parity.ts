@@ -17,9 +17,9 @@
 // Native HTML attributes that a component passes through (onClick, href, …) are not design props and aren't
 // listed.
 
-import type { ComponentDef } from "../../../definitions/components";
-// Types only: the contract's data is passed in by the scripts that read it, so nothing under src/ imports it.
-import type { ComponentContract } from "../../../definitions/contract";
+// Types only, the format's: the definitions and the contract are passed in by the scripts that read them.
+import type { ComponentDef } from "../../../foundry/format/components";
+import type { ComponentContract } from "../../../foundry/format/contract";
 import { CSS_STATES, DISABLED, REST, propName, stateParts, type CodedComponent } from "../../../foundry/targets/react/mapping";
 
 // The mapping itself is Foundry's React target (foundry/targets/react/mapping.ts). Re-exported here, where the

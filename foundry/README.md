@@ -102,7 +102,7 @@ finds, reads and validates the file. The main groups:
 | `figma` | Plugin identity and commands, pinned modes, pages, the screen grid, examples |
 | `site`, `docs`, `addresses` | The website, the generated parts of documents, and where every address is written (with the names of the constants the address check reads) |
 | `ai`, `mcp` | The export for AI tools and the MCP server |
-| `targets` | Each code target (React today) |
+| `targets` | Each code target (React today): its folder, the index whose exports are its API, the coded table, the definitions and contract it follows; the package it builds (name, words, files, the target's Vite and declaration configs, stylesheets, fonts); its Storybook (the built folder, the color collection and browser size the checks use, the a11y rules and report, the interactions tag, the documentation registry); what `check:css` scans and skips; what `check:examples` allows |
 | `checks`, `diagrams`, `release` | Which checks run, where the term, folder and user-name lists come from and where a term or path is allowed, diagram theming, release assets and placeholder, the demo kit and the replay record |
 
 No addresses and no term lists go in the config: addresses stay in the design system's own modules, which the config

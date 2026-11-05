@@ -142,6 +142,8 @@
       "folder": "ui",
       "index": "ui/src/index.ts",
       "coded": "ui/src/parity/coded.ts",
+      "definitions": "definitions/components.ts",
+      "contract": "definitions/contract.ts",
       "package": {
         "name": "sterling-ui",
         "description": "Sterling's React components, with their types and the token CSS. Install from the tarball; it isn't published to a registry.",
@@ -149,19 +151,29 @@
         "license": "LICENSE",
         "types": "./dist/types/ui/src/index.d.ts",
         "peerDependencies": { "react": ">=19", "react-dom": ">=19" },
-        "dependenciesFromTarget": ["react-aria", "react-stately"]
+        "dependenciesFromTarget": ["react-aria", "react-stately"],
+        "out": "ui/package",
+        "prepare": ["tokens"],
+        "vite": "ui/vite.lib.config.ts",
+        "declarations": "ui/tsconfig.package.json",
+        "styles": ["ui/src/styles/tokens.css", "ui/src/styles/base.css"],
+        "builtCss": "components.css",
+        "fonts": { "css": "ui/src/styles/fonts.css", "from": "ui/node_modules/inter-ui/Inter (web)", "license": "ui/node_modules/inter-ui/LICENSE.txt" }
       },
       "storybook": {
         "static": "ui/storybook-static",
-        "a11y": { "disabledRules": ["region", "landmark-one-main", "page-has-heading-one"], "viewport": [1440, 900], "report": "ui/a11y-report.json" },
+        "colorCollection": "color",
+        "viewport": [1440, 900],
+        "a11y": { "disabledRules": ["region", "landmark-one-main", "page-has-heading-one"], "report": "ui/a11y-report.json" },
         "interactionsTag": "play-fn",
+        "docs": "definitions/docRegistry.ts",
         "iconDocs": "Icon/plus"
       },
-      "css": { "scan": "ui/src", "skip": ["tokens.css", "fonts.css"] },
+      "css": { "scan": "ui/src", "tokens": "ui/src/styles/tokens.css", "skip": ["ui/src/styles/fonts.css"] },
       "examples": {
         "folder": "ui/src/examples",
-        "allowImports": ["sterling-ui", "react", "react-dom"],
-        "allowClassPrefixes": ["text-", "density-", "size-", "stroke-", "radius-", "row-", "cell-", "control-", "icon-", "card-", "font-"]
+        "allowImports": ["sterling-ui", "sterling-ui/styles.css", "sterling-ui/fonts.css", "react", "react/*", "react-dom", "react-dom/*"],
+        "allowClassPrefixes": ["text-", "density-", "size-", "stroke-", "radius-", "row-", "cell-", "control-", "icon-", "card-", "font-", "color", "space"]
       }
     }
   },

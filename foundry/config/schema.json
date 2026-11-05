@@ -408,10 +408,80 @@
         "folder": { "$ref": "#/$defs/path" },
         "index": { "$ref": "#/$defs/path" },
         "coded": { "$ref": "#/$defs/path" },
-        "package": { "type": "object" },
-        "storybook": { "type": "object" },
-        "css": { "type": "object" },
-        "examples": { "type": "object" }
+        "definitions": { "$ref": "#/$defs/path" },
+        "contract": { "$ref": "#/$defs/path" },
+        "package": {
+          "type": "object",
+          "required": ["name", "description", "readme", "license", "types", "out", "vite", "declarations", "styles", "builtCss", "fonts"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/text" },
+            "description": { "$ref": "#/$defs/text" },
+            "readme": { "$ref": "#/$defs/path" },
+            "license": { "$ref": "#/$defs/path" },
+            "types": { "type": "string", "pattern": "^\\./" },
+            "peerDependencies": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+            "dependenciesFromTarget": { "$ref": "#/$defs/names" },
+            "out": { "$ref": "#/$defs/path" },
+            "prepare": { "$ref": "#/$defs/names" },
+            "vite": { "$ref": "#/$defs/path" },
+            "declarations": { "$ref": "#/$defs/path" },
+            "styles": { "$ref": "#/$defs/paths" },
+            "builtCss": { "$ref": "#/$defs/text" },
+            "fonts": {
+              "type": "object",
+              "required": ["css", "from", "license"],
+              "additionalProperties": false,
+              "properties": {
+                "css": { "$ref": "#/$defs/path" },
+                "from": { "$ref": "#/$defs/path" },
+                "license": { "$ref": "#/$defs/path" }
+              }
+            }
+          }
+        },
+        "storybook": {
+          "type": "object",
+          "required": ["static"],
+          "additionalProperties": false,
+          "properties": {
+            "static": { "$ref": "#/$defs/path" },
+            "colorCollection": { "$ref": "#/$defs/text" },
+            "viewport": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } },
+            "a11y": {
+              "type": "object",
+              "required": ["disabledRules", "report"],
+              "additionalProperties": false,
+              "properties": {
+                "disabledRules": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+                "report": { "$ref": "#/$defs/path" }
+              }
+            },
+            "interactionsTag": { "$ref": "#/$defs/text" },
+            "docs": { "$ref": "#/$defs/path" },
+            "iconDocs": { "$ref": "#/$defs/text" }
+          }
+        },
+        "css": {
+          "type": "object",
+          "required": ["scan", "tokens"],
+          "additionalProperties": false,
+          "properties": {
+            "scan": { "$ref": "#/$defs/path" },
+            "tokens": { "$ref": "#/$defs/path" },
+            "skip": { "$ref": "#/$defs/paths" }
+          }
+        },
+        "examples": {
+          "type": "object",
+          "required": ["folder", "allowImports", "allowClassPrefixes"],
+          "additionalProperties": false,
+          "properties": {
+            "folder": { "$ref": "#/$defs/path" },
+            "allowImports": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+            "allowClassPrefixes": { "type": "array", "items": { "$ref": "#/$defs/text" } }
+          }
+        }
       }
     }
   }

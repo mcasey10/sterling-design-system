@@ -1,34 +1,38 @@
 // Raw-value check: every design value in the coded layer's CSS comes from a token.
 //
-// Fails on, in any .css file under src/ (the generated tokens.css excepted):
+// Fails on, in any .css file under the React target's scan folder (targets.react.css in foundry.config.json; the
+// generated token CSS, css.tokens, and the files in css.skip excepted):
 //   • a color that isn't a token: hex, rgb(), hsl(), and other color functions
 //   • a length or time with a fixed unit: px, rem, em, pt, ms, s (0 needs no unit)
 //   • a number where a design value belongs: font-weight, font-size, line-height, z-index, opacity other than 0 / 1
-//   • var(--stl-…) that names no token and isn't a custom property defined in the same file or set from a
-//     component or story (style={{ "--stl-…": … }})
+//   • var(--<prefix>-…) that names no token and isn't a custom property defined in the same file or set from a
+//     component or story (style={{ "--<prefix>-…": … }}); the prefix is tokens.prefix (stl for Sterling)
 // and on a raw color or px value in an inline style in a .tsx file.
-// src/styles/fonts.css is skipped too: its @font-face rules describe font files, not design values.
+// Sterling skips src/styles/fonts.css: its @font-face rules describe font files, not design values.
 //
 // Allowed: tokens, 0, percentages, viewport and fr units, unitless multipliers inside calc(), and keywords
 // (transparent, currentColor, inherit, none, …). Those size things relative to their container; they aren't
 // design values.
 //
-// Usage: npm run check:css   (needs src/styles/tokens.css: run `npm run tokens` first)
+// Usage: npm run check:css   (needs the token CSS: run `npm run tokens` first)
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative } from "node:path";
+import { reactTarget } from "../../foundry/targets/react/target.mjs";
 
-const ui = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const src = join(ui, "src");
-const tokensFile = join(src, "styles", "tokens.css");
+const { config, target, folder: ui, path, fromFolder } = reactTarget();
+const src = path(target.css.scan);
+const tokensFile = path(target.css.tokens);
 if (!existsSync(tokensFile)) {
-  console.error("src/styles/tokens.css is missing. Run `npm run tokens` first.");
+  console.error(`${fromFolder(target.css.tokens)} is missing. Run \`npm run tokens\` first.`);
   process.exit(1);
 }
-const defined = (css) => new Set([...css.matchAll(/(--stl-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The start of every token's custom property ("--stl-"), as a pattern. */
+const VAR = `--${escape(config.tokens.prefix)}-`;
+const defined = (css) => new Set([...css.matchAll(new RegExp(`(${VAR}[a-z0-9-]+)\\s*:`, "g"))].map((m) => m[1]));
 const tokens = defined(readFileSync(tokensFile, "utf8"));
-const fontsFile = join(src, "styles", "fonts.css");
+const skipped = new Set([tokensFile, ...(target.css.skip ?? []).map(path)]);
 
 function files(dir, ext) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
@@ -45,12 +49,12 @@ const RULES = [
 const NUMERIC = /^(font-weight|font-size|line-height|z-index|letter-spacing)$/;
 
 // Custom properties that components and stories set themselves, e.g. style={{ "--stl-variant-columns": 6 }}.
-const setInCode = new Set(files(src, ".tsx").flatMap((file) => [...readFileSync(file, "utf8").matchAll(/["'`](--stl-[a-z0-9-]+)["'`]\s*:/g)].map((m) => m[1])));
+const setInCode = new Set(files(src, ".tsx").flatMap((file) => [...readFileSync(file, "utf8").matchAll(new RegExp(`["'\`](${VAR}[a-z0-9-]+)["'\`]\\s*:`, "g"))].map((m) => m[1])));
 
 const problems = [];
 let declarations = 0;
 for (const file of files(src, ".css")) {
-  if (file === tokensFile || file === fontsFile) continue;
+  if (skipped.has(file)) continue;
   const name = relative(ui, file).replace(/\\/g, "/");
   const css = readFileSync(file, "utf8");
   const local = defined(css);

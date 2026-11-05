@@ -1,29 +1,34 @@
-// Accessibility run: opens every story of the built Storybook in headless Chrome, in every color mode, and
-// runs axe-core on it. Exits 1 if any story has a violation, or doesn't render.
+// Accessibility run: opens every story of the React target's built Storybook in headless Chrome, in every color
+// mode, and runs axe-core on it. Exits 1 if any story has a violation, or doesn't render.
 //
 // It checks what the Accessibility panel checks, on every story at once: the story itself (#storybook-root),
-// against axe's default rules. Three rules about whole pages are off, because a story is a fragment: region,
-// landmark-one-main, and page-has-heading-one. Docs pages aren't run; they show the same stories.
+// against axe's default rules. Rules about whole pages are off, because a story is a fragment (Sterling: region,
+// landmark-one-main, and page-has-heading-one). Docs pages aren't run; they show the same stories.
+// From foundry.config.json (targets.react.storybook): the built Storybook (static), the collection whose modes are
+// the color modes (colorCollection), the browser size (viewport), the rules turned off and the report (a11y).
 //
-// Usage: npm run check:a11y   (needs storybook-static/: run `npm run build-storybook` first)
-// Chrome: CHROME_PATH, or the usual install location. The run writes a11y-report.json (not committed).
+// Usage: npm run check:a11y   (needs the built Storybook: run `npm run build-storybook` first)
+// Chrome: CHROME_PATH, or the usual install location. The run writes the report (not committed).
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { dirname, extname, join, normalize, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { extname, join, normalize } from "node:path";
 import WebSocket from "ws";
 import { startChrome } from "../../foundry/lib/chrome.mjs";
+import { reactTarget } from "../../foundry/targets/react/target.mjs";
+import { collectionOf, loadTokens, modesOf } from "../../foundry/tokens/load.mjs";
 
-const ui = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const site = join(ui, "storybook-static");
+const { target, path, fromFolder } = reactTarget();
+const STORYBOOK = target.storybook;
+const site = path(STORYBOOK.static);
 if (!existsSync(join(site, "index.json"))) {
-  console.error("storybook-static/ is missing. Run `npm run build-storybook` first.");
+  console.error(`${fromFolder(STORYBOOK.static)}/ is missing. Run \`npm run build-storybook\` first.`);
   process.exit(1);
 }
-const THEMES = JSON.parse(readFileSync(resolve(ui, "../tokens/tokens.json"), "utf8")).color.$modes;
-const PAGE_RULES_OFF = ["region", "landmark-one-main", "page-has-heading-one"];
+const THEMES = modesOf(loadTokens(), collectionOf(STORYBOOK.colorCollection));
+const PAGE_RULES_OFF = STORYBOOK.a11y.disabledRules;
+const [WIDTH, HEIGHT] = STORYBOOK.viewport;
 const TABS = 4;
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const stories = Object.values(JSON.parse(readFileSync(join(site, "index.json"), "utf8")).entries).filter((entry) => entry.type === "story");
@@ -49,7 +54,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 
 // ------------------------------------------------------------ Chrome, driven over the DevTools protocol
 
-const chrome = startChrome({ name: "a11y", width: 1440, height: 900 });
+const chrome = startChrome({ name: "a11y", width: WIDTH, height: HEIGHT });
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function openTab() {
@@ -151,7 +156,7 @@ for (const result of results) {
     for (const node of violation.nodes.slice(0, 3)) console.error(`      ${node.target}${node.summary ? ` — ${node.summary}` : ""}`);
   }
 }
-writeFileSync(join(ui, "a11y-report.json"), JSON.stringify(results, null, 2));
+writeFileSync(path(STORYBOOK.a11y.report), JSON.stringify(results, null, 2));
 const clean = results.filter((result) => !result.error && !result.violations?.length).length;
 console.log(`${stories.length} stories × ${THEMES.length} color modes (${THEMES.join(", ")}): ${clean} of ${results.length} clean — ${failed} problem(s).`);
 process.exit(failed ? 1 : 0);

@@ -162,12 +162,59 @@ export interface Target {
   folder: Path;
   /** The file whose exports are the package's API. */
   index?: Path;
-  /** The coded table: design-system component name → the target's component and its source file. */
+  /** The coded table: design-system component name → the target's component and its source file (exports CODED). */
   coded?: Path;
-  package?: { name: string; [key: string]: unknown };
-  storybook?: { static?: Path; iconDocs?: string; [key: string]: unknown };
-  css?: Record<string, unknown>;
-  examples?: Record<string, unknown>;
+  /** The component definitions (exports COMPONENTS), which the coded components follow. */
+  definitions?: Path;
+  /** The components' contract: events, code-only inputs, slots (exports CONTRACT). */
+  contract?: Path;
+  /** The package the target builds (`foundry package`). */
+  package?: {
+    name: string;
+    description: string;
+    /** Copied into the package as README.md. */
+    readme: Path;
+    /** Copied into the package as LICENSE. */
+    license: Path;
+    /** The declaration file of the package's entry, as package.json names it ("./dist/types/…"). */
+    types: string;
+    peerDependencies?: Record<string, string>;
+    /** Dependencies whose version range is the target's own package.json's. */
+    dependenciesFromTarget?: string[];
+    /** The folder the package is built in, and packed from. */
+    out: Path;
+    /** The target's npm scripts run first, in order, in its folder. */
+    prepare?: string[];
+    /** The Vite config that builds dist/index.js and the components' CSS. */
+    vite: Path;
+    /** The tsconfig that writes the declarations into dist/types/. */
+    declarations: Path;
+    /** Stylesheets joined, in order, before the components' CSS into dist/styles.css. */
+    styles: Path[];
+    /** The CSS file Vite writes into dist/ (joined last into styles.css, then removed). */
+    builtCss: string;
+    /** The font stylesheet (its woff2 files are copied from `from` into dist/fonts/) and the fonts' license. */
+    fonts: { css: Path; from: Path; license: Path };
+  };
+  storybook?: {
+    /** The built Storybook. */
+    static: Path;
+    /** The token collection whose modes the a11y run checks every story in. */
+    colorCollection?: string;
+    /** The browser's width and height for the Storybook checks. */
+    viewport?: [number, number];
+    a11y?: { disabledRules: string[]; report: Path };
+    /** The tag of stories whose play functions check:interactions runs. */
+    interactionsTag?: string;
+    /** The documentation registry (exports DOCS_TARGET, STORYBOOK_URL, storybookDocsId). */
+    docs?: Path;
+    /** The name whose Docs page documents the icons. */
+    iconDocs?: string;
+  };
+  /** check:css: the folder it scans, the token CSS it reads (and skips), other files it skips. */
+  css?: { scan: Path; tokens: Path; skip?: Path[] };
+  /** check:examples: the examples' folder; the imports allowed (exact, or "name/*"); the code-prefixed class names allowed. */
+  examples?: { folder: Path; allowImports: string[]; allowClassPrefixes: string[] };
 }
 
 /** What loadConfig (load.mjs) returns. */
