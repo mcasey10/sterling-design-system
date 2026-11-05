@@ -6,15 +6,15 @@
 // It listens on Storybook's own channel from before the page loads, so it sees how each play function ended:
 // storyFinished (with its status), playFunctionThrewException, or storyThrewException.
 //
-// Usage: npm run check:interactions   (needs the built Storybook: run `npm run build-storybook` first)
+// Usage: foundry check:interactions   (needs the built Storybook: run `npm run build-storybook` first)
 // Chrome: CHROME_PATH, or the usual install location.
 
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import WebSocket from "ws";
-import { startChrome } from "../../foundry/lib/chrome.mjs";
-import { reactTarget } from "../../foundry/targets/react/target.mjs";
+import { startChrome } from "../../lib/chrome.mjs";
+import { reactTarget } from "./target.mjs";
 
 const { target, path, fromFolder } = reactTarget();
 const STORYBOOK = target.storybook;

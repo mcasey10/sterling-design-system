@@ -14,11 +14,11 @@
 // (transparent, currentColor, inherit, none, …). Those size things relative to their container; they aren't
 // design values.
 //
-// Usage: npm run check:css   (needs the token CSS: run `npm run tokens` first)
+// Usage: foundry check:css   (needs the token CSS: run `npm run tokens` first)
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
-import { reactTarget } from "../../foundry/targets/react/target.mjs";
+import { reactTarget } from "./target.mjs";
 
 const { config, target, folder: ui, path, fromFolder } = reactTarget();
 const src = path(target.css.scan);

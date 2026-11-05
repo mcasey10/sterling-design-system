@@ -8,12 +8,12 @@
 //   dist/fonts.css       The web fonts (package.fonts), with the font files and their license in dist/fonts/
 // The target's own scripts (package.prepare), Vite and tsc run in the target's folder, with npm and npx.
 //
-// Usage: npm run package   (from ui/, or the repo root)
+// Usage: foundry package
 
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
-import { reactTarget } from "../../foundry/targets/react/target.mjs";
+import { reactTarget } from "./target.mjs";
 
 const { target, folder: ui, path, fromFolder } = reactTarget();
 const PACKAGE = target.package;

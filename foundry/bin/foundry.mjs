@@ -52,6 +52,13 @@ const COMMANDS = {
   "demo:extract": { file: "release/demo-extract.ts", tsx: true, about: "Write the replay record from a demo session's transcript (--banned <file>; --out, --answers)" },
   "demo:transcript": { file: "release/demo-transcript.mjs", about: "Print a demo session's MCP calls and an isolation audit from its transcript (--json)" },
   "figma:fingerprint": { file: "release/figma-fingerprint.mjs", about: "Print the use_figma call that fingerprints a Figma file, or compare two fingerprints" },
+  "check:parity": { file: "targets/react/check-parity.ts", tsx: true, about: "The React target's coded components follow their definitions and contract; every defined component is coded" },
+  "check:css": { file: "targets/react/check-css.mjs", about: "Every design value in the React target's CSS and inline styles is a token" },
+  "check:examples": { file: "targets/react/check-examples.mjs", about: "The React target's examples import only what targets.react.examples allows and use no internal class names" },
+  "check:a11y": { file: "targets/react/check-a11y.mjs", about: "axe on every story of the built Storybook, in every color mode (a part of a story id: only those)" },
+  "check:interactions": { file: "targets/react/check-interactions.mjs", about: "Every story with a play function, in headless Chrome: fails if one throws or doesn't finish" },
+  "check:docs": { file: "targets/react/check-docs.ts", tsx: true, about: "Every defined component (and the icons) has the Storybook Docs page its documentation link opens" },
+  package: { file: "targets/react/package.mjs", about: "Build and pack the React target's package (its Vite and tsc run in the target's folder)" },
   "check:config": { builtIn: checkConfig, about: "Validate foundry.config.json against Foundry's schema" },
   typecheck: { builtIn: typecheck, config: false, about: "Type-check Foundry's own code, then the design system's content modules" },
 };

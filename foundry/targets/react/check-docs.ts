@@ -3,13 +3,13 @@
 // targets.react.storybook.docs in foundry.config.json). The components are the target's definitions; the icons
 // share one page (storybook.iconDocs). Exits 1 if a page is missing.
 //
-// Usage: npm run check:docs   (needs the built Storybook: run `npm run build-storybook` first)
+// Usage: foundry check:docs   (needs the built Storybook: run `npm run build-storybook` first)
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { ComponentDef } from "../../foundry/format/components";
-import { reactTarget } from "../../foundry/targets/react/target.mjs";
+import type { ComponentDef } from "../../format/components";
+import { reactTarget } from "./target.mjs";
 
 const { target, path, fromFolder } = reactTarget();
 const importFrom = async (file: string) => import(pathToFileURL(path(file)).href);

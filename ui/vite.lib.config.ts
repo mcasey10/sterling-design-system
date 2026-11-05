@@ -1,4 +1,4 @@
-// Builds the sterling-ui package's JavaScript and component CSS (ui/scripts/build-package.mjs runs it).
+// Builds the sterling-ui package's JavaScript and component CSS (foundry package runs it: npm run package).
 // One ES module and one CSS file. React and the React Aria packages stay outside the bundle: the application
 // installs them.
 

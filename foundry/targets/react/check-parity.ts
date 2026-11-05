@@ -4,16 +4,16 @@
 // A coded component is its coded-table entry plus what its definition and its entry in the contract
 // (targets.react.contract) give it; the contract is also checked against the format's rules.
 //
-// Usage: npm run check:parity
+// Usage: foundry check:parity
 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { ComponentDef } from "../../foundry/format/components";
-import type { ComponentContract } from "../../foundry/format/contract";
-import type { ReactComponent } from "../../foundry/targets/react/mapping";
-import { reactTarget } from "../../foundry/targets/react/target.mjs";
-import { codedComponent, contractProblems, parityProblems } from "../src/parity/parity";
+import type { ComponentDef } from "../../format/components";
+import type { ComponentContract } from "../../format/contract";
+import type { ReactComponent } from "./mapping";
+import { reactTarget } from "./target.mjs";
+import { codedComponent, contractProblems, parityProblems } from "./parity";
 
 const { target, folder, path, fromFolder } = reactTarget();
 const importFrom = async (file: string) => import(pathToFileURL(path(file)).href);

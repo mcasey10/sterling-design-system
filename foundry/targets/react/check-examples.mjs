@@ -5,11 +5,11 @@
 // other than those `allowClassPrefixes` allows (for Sterling: the text styles and densities, which the package
 // documents for applications to use, and the token-named classes).
 //
-// Usage: npm run check:examples
+// Usage: foundry check:examples
 
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { reactTarget } from "../../foundry/targets/react/target.mjs";
+import { reactTarget } from "./target.mjs";
 
 const { config, target, folder: ui, path } = reactTarget();
 const { folder, allowImports, allowClassPrefixes } = target.examples;

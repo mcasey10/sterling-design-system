@@ -7,7 +7,7 @@
 // From foundry.config.json (targets.react.storybook): the built Storybook (static), the collection whose modes are
 // the color modes (colorCollection), the browser size (viewport), the rules turned off and the report (a11y).
 //
-// Usage: npm run check:a11y   (needs the built Storybook: run `npm run build-storybook` first)
+// Usage: foundry check:a11y [part of a story id]   (needs the built Storybook: run `npm run build-storybook` first)
 // Chrome: CHROME_PATH, or the usual install location. The run writes the report (not committed).
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -15,9 +15,9 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
 import WebSocket from "ws";
-import { startChrome } from "../../foundry/lib/chrome.mjs";
-import { reactTarget } from "../../foundry/targets/react/target.mjs";
-import { collectionOf, loadTokens, modesOf } from "../../foundry/tokens/load.mjs";
+import { startChrome } from "../../lib/chrome.mjs";
+import { reactTarget } from "./target.mjs";
+import { collectionOf, loadTokens, modesOf } from "../../tokens/load.mjs";
 
 const { target, path, fromFolder } = reactTarget();
 const STORYBOOK = target.storybook;

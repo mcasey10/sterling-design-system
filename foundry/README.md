@@ -50,6 +50,13 @@ behaves the same from any folder of the design system.
 | `demo:extract <transcript.jsonl> --banned <file> [--out <file>] [--answers <label>]` | Writes the replay record from a demo session's transcript: the request's opening, each call to the MCP server (`mcp.serverName`) with its answer shortened, the session's notes; no paths, no user messages. A banned term without a substitute stops it |
 | `demo:transcript <transcript.jsonl> [--json]` | Prints a demo session's MCP calls and an isolation audit (files outside its folder, web and other MCP calls, shell commands that can reach the network, denied calls) |
 | `figma:fingerprint <file key> \| compare <before.json> <after.json>` | Prints the `use_figma` call whose read-only code fingerprints the library pages (`figma.pages`), variables and text styles; `compare` compares two fingerprints row by row |
+| `check:parity` | The React target's coded table (`targets.react.coded`) against the definitions and contract it names: each source file exists and types every variant axis with `VariantValue<"Name", "Axis">`; every State part maps (CSS, `disabled`, or a state input); every defined component is coded; no `state` prop; the contract's format rules |
+| `check:css` | Every design value in the CSS under `targets.react.css.scan` (the token CSS and `skip` excepted) and in inline styles is a token: no raw color, fixed length or time, design number, opacity other than 0 or 1, or unknown custom property |
+| `check:examples` | Every file in `targets.react.examples.folder` imports only what `allowImports` lists (a name, or `name/*`) and its own files, and uses no code-prefixed class name outside `allowClassPrefixes` |
+| `check:a11y [part of a story id]` | axe on every story of the built Storybook (`targets.react.storybook`), in every mode of its color collection, at its viewport, with its disabled rules; writes the report |
+| `check:interactions` | Every story tagged `storybook.interactionsTag`, in headless Chrome: fails if its play function throws, the story errors, or it doesn't finish in 60 seconds |
+| `check:docs` | Every defined component, and the icons' page (`storybook.iconDocs`), has the Storybook Docs page the documentation registry (`storybook.docs`) links to |
+| `package` | Builds the React target's package in `targets.react.package.out`: runs its `prepare` scripts, then its Vite and declaration configs with npx in the target's folder; joins the stylesheets; copies the fonts; writes `package.json` (name, words, types, peer and target dependencies from the config) and packs the tarball |
 
 A design system calls Foundry from its own scripts, which keep their names, for example
 `"check:tokens": "node foundry/bin/foundry.mjs check:tokens"`.

@@ -29,3 +29,8 @@ All notable changes to Foundry are recorded here. The format follows
 - The release tools (`release/`, `checks/replay-record.mjs`): `demo:kit`, `demo:extract`, `demo:transcript`,
   `figma:fingerprint` and `check:demo-session`, reading `release.demoKit`, `release.replay`, `mcp.serverName` and
   `figma.pages`.
+- The React target (`targets/react/`): `check:parity` (with the parity rules, `parity.ts`), `check:css`,
+  `check:examples`, `check:a11y`, `check:interactions`, `check:docs` and `package`, reading `targets.react` (the
+  definitions, contract and coded table; the package's fields; the Storybook's folder, color collection, viewport,
+  a11y rules, interactions tag and documentation registry; what the CSS and examples checks scan and allow). The
+  target's own Vite, tsc and Storybook still run in its folder.

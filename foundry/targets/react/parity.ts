@@ -1,6 +1,7 @@
-// Parity between the Figma library and the coded components. Both are built from definitions/components.ts;
-// this module reports where a coded component doesn't follow its definition, and where a contract entry breaks
-// the format. How a definition maps to code is Foundry's React mapping (foundry/targets/react/mapping.ts):
+// Parity between the Figma library and the coded components. Both are built from the design system's component
+// definitions (targets.react.definitions in foundry.config.json); this module reports where a coded component
+// doesn't follow its definition, and where a contract entry breaks the format. How a definition maps to code is
+// the React mapping (mapping.ts):
 //
 //   • A property name becomes camelCase: "Show icon" → showIcon. Values keep the same strings.
 //   • Every variant property except State is a prop, typed from the definition with
@@ -12,22 +13,21 @@
 //                                 error → `validation`, …)
 //     A combined value such as "error-focus" is the combination of its parts.
 //   • Text, boolean and instance-swap properties are props too. A slot is `children`.
-// Anything else a component leaves out or adds must be listed with its reason in definitions/contract.ts
-// (`notInCode`, `members`), which is what the "Where Figma and code differ" documentation is written from.
+// Anything else a component leaves out or adds must be listed with its reason in the contract (targets.react.contract;
+// `notInCode`, `members`), which is what the "Where Figma and code differ" documentation is written from.
 // Native HTML attributes that a component passes through (onClick, href, …) are not design props and aren't
 // listed.
 
 // Types only, the format's: the definitions and the contract are passed in by the scripts that read them.
-import type { ComponentDef } from "../../../foundry/format/components";
-import type { ComponentContract } from "../../../foundry/format/contract";
-import { CSS_STATES, DISABLED, REST, propName, stateParts, type CodedComponent } from "../../../foundry/targets/react/mapping";
+import type { ComponentDef } from "../../format/components";
+import type { ComponentContract } from "../../format/contract";
+import { CSS_STATES, DISABLED, REST, propName, stateParts, type CodedComponent } from "./mapping";
 
-// The mapping itself is Foundry's React target (foundry/targets/react/mapping.ts). Re-exported here, where the
-// stories, coded.ts and check:parity have always found it.
-export { CSS_STATES, DISABLED, REST, codedComponent, propName, reactMemberName, reactProps, stateParts } from "../../../foundry/targets/react/mapping";
-export type { CodedComponent, ReactComponent } from "../../../foundry/targets/react/mapping";
+// The mapping's constants and helpers, re-exported for check:parity and for a design system's stories.
+export { CSS_STATES, DISABLED, REST, codedComponent, propName, reactMemberName, reactProps, stateParts } from "./mapping";
+export type { CodedComponent, ReactComponent } from "./mapping";
 
-/** Where a contract entry breaks the format's rules (definitions/contract.ts); empty when it doesn't. */
+/** Where a contract entry breaks the format's rules (format/contract.ts); empty when it doesn't. */
 export function contractProblems(name: string, def: ComponentDef, contract: ComponentContract = {}): string[] {
   const problems: string[] = [];
   const parts = new Set((def.variants.State ?? []).flatMap(stateParts));
