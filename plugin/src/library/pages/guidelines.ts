@@ -5,11 +5,11 @@
 // named "Guideline/<section>"; each component's documentation link opens its "Component/<name>" entry
 // under Component usage (library/docLinks.ts).
 
-import { tokens } from "../../core/tokens";
-import { COLLECTIONS } from "../../core/variables";
 import {
-  Kit, color, space, frame, text, pinMode, takeOver, setSize, density, bindFill, GuidelineSection, PATTERNS_PAGE,
+  Kit, color, space, frame, text, pinModes, takeOver, setSize, density, bindFill,
 } from "../../core/helpers";
+import { PATTERNS_PAGE } from "./names";
+import type { GuidelineSection } from "../../../../definitions/docRegistry";
 import { para, definitions, docTable, doDont } from "../../core/docBlocks";
 import { variantOf, setProps } from "../../core/ensure";
 import type { Library } from "./componentsPage";
@@ -80,8 +80,7 @@ export async function buildGuidelines(kit: Kit, page: PageNode, lib: Library): P
     width: 1120,
     fill: color(kit, "surface/background"),
   });
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  pinModes(kit, root);
   page.appendChild(root);
   if (pos) {
     root.x = pos.x;

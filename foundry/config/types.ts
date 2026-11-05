@@ -117,6 +117,8 @@ export interface FoundryConfig {
         userName?: { argument?: string; environment?: string };
       };
     };
+    /** The Figma plugin's committed manifest, which `check:plugin` compares with `figma.plugin`. */
+    plugin?: { manifest: Path };
   };
   diagrams?: {
     themed?: Path;

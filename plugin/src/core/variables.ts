@@ -1,22 +1,17 @@
-// Builds the variable collections from tokens.json. Idempotent: collections, modes, and
-// variables are matched by name and updated in place, never duplicated.
+// Builds the variable collections from the token file, one per entry of the config's `tokens.collections`, in that
+// order. Idempotent: collections, modes, and variables are matched by name and updated in place, never duplicated.
 //
-// Alias structure: Color aliases Primitives (per Light/Dark mode); Density aliases the Size
-// and Spacing scales (per Compact/Default/Comfortable mode). Density values are never raw
-// numbers, so component sizing can't drift off-scale.
+// What each collection does comes from its entry: `shape` (ramps of steps, or flat names), `modes` (the group's
+// `$modes`, or a fixed list), `aliases` (the collections a value may alias, by "{name}"), `aliasesRequired` (every
+// value must be an alias: such values are never raw numbers, so sizing can't drift off-scale), `published` (described
+// from "$descriptions"; unpublished variables are hidden from publishing), and `figmaScopes` (first match wins).
 
-import { tokens, entries, aliasTarget, hexToRgb, describeToken, ModeValues } from "./tokens";
+import type { Collection } from "../../../foundry/config/types";
+import { entries, aliasTarget, hexToRgb, describeToken, tokenGroup, ModeValues } from "./tokens";
 import { created, updated, warn } from "./log";
+import { setup, logPrefix } from "./setup";
 
-export const COLLECTIONS = {
-  primitives: "Primitives",
-  color: "Color",
-  spacing: "Spacing",
-  size: "Size",
-  density: "Density",
-} as const;
-
-/** Lookup of every variable Sterling owns, keyed by "Collection/variable/name". */
+/** Lookup of every variable the design system owns, keyed by "Collection/variable/name". */
 export type VariableIndex = Map<string, Variable>;
 
 export interface KitVariables {
@@ -31,6 +26,16 @@ export interface CollectionContext {
   modeIds: Map<string, string>;
   byName: Map<string, Variable>;
 }
+
+/** The collections, in build order. */
+export const collections = (): Collection[] => setup().tokenModel.collections;
+
+/** A collection's Figma name, by its token group. */
+const collectionName = (group: string) => collections().find((c) => c.group === group)!.name;
+
+/** A collection's modes: the group's `$modes`, or the fixed list. */
+const modesOf = (c: Collection): string[] =>
+  c.modes === "$modes" ? (tokenGroup(c.group) as { $modes: string[] }).$modes : c.modes;
 
 async function getCollection(name: string, modeNames: string[]): Promise<CollectionContext> {
   const existing = (await figma.variables.getLocalVariableCollectionsAsync()).find((c) => c.name === name);
@@ -97,17 +102,10 @@ function upsertVariable(
   return variable;
 }
 
-function colorScopes(name: string): VariableScope[] {
-  if (name.startsWith("text/")) return ["TEXT_FILL"];
-  if (name.startsWith("border/") || name.startsWith("focus/")) return ["STROKE_COLOR"];
-  if (name.startsWith("surface/") || name.startsWith("selection/")) return ["FRAME_FILL", "SHAPE_FILL"];
-  return ["ALL_FILLS", "STROKE_COLOR"];
-}
-
-function floatScopes(name: string): VariableScope[] {
-  if (name.startsWith("radius/")) return ["CORNER_RADIUS"];
-  if (/height|size/.test(name)) return ["WIDTH_HEIGHT"];
-  return ["GAP"]; // padding and gaps
+/** A variable's scopes: the first of the collection's rules whose `match` matches its name (no `match`: any name). */
+function scopesFor(c: Collection, name: string): VariableScope[] {
+  const rule = (c.figmaScopes ?? []).find((r) => r.match === undefined || new RegExp(r.match).test(name));
+  return rule ? ([...rule.scopes] as VariableScope[]) : [];
 }
 
 function warnUnknownVariables(ctx: CollectionContext, expected: Set<string>) {
@@ -118,123 +116,81 @@ function warnUnknownVariables(ctx: CollectionContext, expected: Set<string>) {
   }
 }
 
-async function buildPrimitives(index: VariableIndex): Promise<CollectionContext> {
-  const ctx = await getCollection(COLLECTIONS.primitives, ["Value"]);
-  const modeId = ctx.modeIds.get("Value")!;
-  const expected = new Set<string>();
-  for (const [ramp, steps] of Object.entries(tokens.primitives)) {
-    for (const [step, hex] of Object.entries(steps)) {
-      const name = `${ramp}/${step}`;
-      expected.add(name);
-      // Empty scopes hide primitives from property pickers, steering designers to semantic tokens.
-      const v = upsertVariable(ctx, name, "COLOR", []);
-      if (!v) continue;
-      v.hiddenFromPublishing = true;
-      v.setValueForMode(modeId, hexToRgb(hex));
-      index.set(`${COLLECTIONS.primitives}/${name}`, v);
-    }
+/** The variable an alias like "{size/32}" points to: the one in the collection's aliased collections holding that name. */
+function aliasedVariable(index: VariableIndex, c: Collection, target: string): Variable | undefined {
+  for (const group of c.aliases ?? []) {
+    const found = index.get(`${collectionName(group)}/${target}`);
+    if (found) return found;
   }
-  warnUnknownVariables(ctx, expected);
-  return ctx;
+  return undefined;
 }
 
-async function buildColor(index: VariableIndex): Promise<CollectionContext> {
-  const modes = tokens.color.$modes;
-  const ctx = await getCollection(COLLECTIONS.color, modes);
+/** The names of the collections a collection's values may alias. */
+const aliasedNames = (c: Collection) => (c.aliases ?? []).map(collectionName);
+
+/** A literal value as Figma takes it: a color from its hex, a dimension as the number. */
+const literal = (c: Collection, value: unknown): VariableValue =>
+  c.type === "color" ? hexToRgb(value as string) : (value as number);
+
+/** The variables of one collection, each with its name and its value(s): one value, or a value per mode. */
+function tokensOf(c: Collection): [string, unknown][] {
+  const group = tokenGroup(c.group);
+  if (c.shape === "flat") return entries<unknown>(group);
+  const out: [string, unknown][] = [];
+  for (const [ramp, steps] of Object.entries(group)) {
+    for (const [step, value] of Object.entries(steps as Record<string, unknown>)) out.push([`${ramp}/${step}`, value]);
+  }
+  return out;
+}
+
+async function buildCollection(c: Collection, index: VariableIndex): Promise<CollectionContext> {
+  const ctx = await getCollection(c.name, modesOf(c));
   const expected = new Set<string>();
-  for (const [name, values] of entries<ModeValues<string>>(tokens.color)) {
+  const type: VariableResolvedDataType = c.type === "color" ? "COLOR" : "FLOAT";
+  for (const [name, values] of tokensOf(c)) {
     expected.add(name);
-    const v = upsertVariable(ctx, name, "COLOR", colorScopes(name), describeToken("color", name));
+    // Empty scopes hide a variable from property pickers (unpublished collections steer designers to the published ones).
+    const v = upsertVariable(ctx, name, type, scopesFor(c, name), c.published ? describeToken(c.group, name) : undefined);
     if (!v) continue;
+    if (!c.published) v.hiddenFromPublishing = true;
+    const perMode = typeof values === "object" && values !== null;
     for (const [modeName, modeId] of ctx.modeIds) {
-      const value = values[modeName];
-      const target = aliasTarget(value);
-      if (target) {
-        const primitive = index.get(`${COLLECTIONS.primitives}/${target}`);
-        if (!primitive) {
-          warn(`Color/${name} (${modeName}) aliases unknown primitive ${target}; skipped.`);
+      const raw = perMode ? (values as ModeValues<unknown>)[modeName] : values;
+      const target = typeof raw === "string" ? aliasTarget(raw) : null;
+      if (c.aliasesRequired) {
+        // Existing variables keep their IDs: only their per-mode values change, so every component binding and
+        // instance keeps working.
+        const scale = target ? aliasedVariable(index, c, target) : undefined;
+        if (!scale) {
+          warn(`${c.name}/${name} (${modeName}) must alias a ${aliasedNames(c).join(" or ")} variable; "${raw}" isn't one. Value left unchanged.`);
           continue;
         }
-        v.setValueForMode(modeId, figma.variables.createVariableAlias(primitive));
+        const current = v.valuesByMode[modeId] as VariableAlias | number | undefined;
+        const alreadyAliased = typeof current === "object" && current !== null && current.id === scale.id;
+        if (!alreadyAliased) v.setValueForMode(modeId, figma.variables.createVariableAlias(scale));
+      } else if (target) {
+        const aliased = aliasedVariable(index, c, target);
+        if (!aliased) {
+          warn(`${c.name}/${name} (${modeName}) aliases unknown primitive ${target}; skipped.`);
+          continue;
+        }
+        v.setValueForMode(modeId, figma.variables.createVariableAlias(aliased));
       } else {
-        v.setValueForMode(modeId, hexToRgb(value));
+        v.setValueForMode(modeId, literal(c, raw));
       }
     }
-    index.set(`${COLLECTIONS.color}/${name}`, v);
-  }
-  warnUnknownVariables(ctx, expected);
-  return ctx;
-}
-
-async function buildSpacing(index: VariableIndex): Promise<CollectionContext> {
-  const ctx = await getCollection(COLLECTIONS.spacing, ["Value"]);
-  const modeId = ctx.modeIds.get("Value")!;
-  const expected = new Set<string>();
-  for (const [name, value] of entries<number>(tokens.spacing)) {
-    expected.add(name);
-    const v = upsertVariable(ctx, name, "FLOAT", floatScopes(name), describeToken("spacing", name));
-    if (!v) continue;
-    v.setValueForMode(modeId, value);
-    index.set(`${COLLECTIONS.spacing}/${name}`, v);
-  }
-  warnUnknownVariables(ctx, expected);
-  return ctx;
-}
-
-async function buildSize(index: VariableIndex): Promise<CollectionContext> {
-  const ctx = await getCollection(COLLECTIONS.size, ["Value"]);
-  const modeId = ctx.modeIds.get("Value")!;
-  const expected = new Set<string>();
-  for (const [name, value] of entries<number>(tokens.size)) {
-    expected.add(name);
-    const stroke = name.startsWith("stroke/");
-    const v = upsertVariable(ctx, name, "FLOAT", stroke ? ["STROKE_FLOAT"] : ["WIDTH_HEIGHT"], describeToken("size", name));
-    if (!v) continue;
-    v.setValueForMode(modeId, value);
-    index.set(`${COLLECTIONS.size}/${name}`, v);
-  }
-  warnUnknownVariables(ctx, expected);
-  return ctx;
-}
-
-/** Finds the scale variable a Density alias like "{size/32}" or "{space/6}" points to. */
-function scaleVariable(index: VariableIndex, target: string): Variable | undefined {
-  const collection = target.startsWith("size/") ? COLLECTIONS.size : COLLECTIONS.spacing;
-  return index.get(`${collection}/${target}`);
-}
-
-async function buildDensity(index: VariableIndex): Promise<CollectionContext> {
-  const ctx = await getCollection(COLLECTIONS.density, tokens.density.$modes);
-  const expected = new Set<string>();
-  for (const [name, values] of entries<ModeValues<string>>(tokens.density)) {
-    expected.add(name);
-    // Existing Density variables keep their IDs: only their per-mode values change, so every
-    // component binding and instance keeps working.
-    const v = upsertVariable(ctx, name, "FLOAT", floatScopes(name), describeToken("density", name));
-    if (!v) continue;
-    for (const [modeName, modeId] of ctx.modeIds) {
-      const raw = values[modeName];
-      const target = typeof raw === "string" ? aliasTarget(raw) : null;
-      const scale = target ? scaleVariable(index, target) : undefined;
-      if (!scale) {
-        warn(`Density/${name} (${modeName}) must alias a Size or Spacing variable; "${raw}" isn't one. Value left unchanged.`);
-        continue;
-      }
-      const current = v.valuesByMode[modeId] as VariableAlias | number | undefined;
-      const alreadyAliased = typeof current === "object" && current !== null && current.id === scale.id;
-      if (!alreadyAliased) v.setValueForMode(modeId, figma.variables.createVariableAlias(scale));
-    }
-    index.set(`${COLLECTIONS.density}/${name}`, v);
+    index.set(`${c.name}/${name}`, v);
   }
   warnUnknownVariables(ctx, expected);
   return ctx;
 }
 
 /**
- * Safety check: logs every Density variable's alias per mode and warns if any value is a raw
- * number (or an alias outside the Size / Spacing scales).
+ * Safety check for a collection whose values must all be aliases: logs every variable's alias per mode and warns
+ * if any value is a raw number (or an alias outside the collections it may alias).
  */
-export async function checkDensityAliases(ctx: CollectionContext): Promise<void> {
+export async function checkAliases(c: Collection, ctx: CollectionContext): Promise<void> {
+  const allowed = aliasedNames(c);
   const lines: string[] = [];
   let raw = 0;
   for (const [name, v] of ctx.byName) {
@@ -244,34 +200,31 @@ export async function checkDensityAliases(ctx: CollectionContext): Promise<void>
       if (typeof value === "object" && value !== null && "type" in value && value.type === "VARIABLE_ALIAS") {
         const target = await figma.variables.getVariableByIdAsync(value.id);
         const collection = target && (await figma.variables.getVariableCollectionByIdAsync(target.variableCollectionId));
-        const ok = collection && (collection.name === COLLECTIONS.size || collection.name === COLLECTIONS.spacing);
+        const ok = collection && allowed.includes(collection.name);
         parts.push(`${modeName} → ${target ? target.name : "?"}`);
         if (!ok) {
           raw++;
-          warn(`Density/${name} (${modeName}) aliases a variable outside the Size / Spacing scales.`);
+          warn(`${c.name}/${name} (${modeName}) aliases a variable outside the ${allowed.join(" / ")} scales.`);
         }
       } else {
         raw++;
         parts.push(`${modeName} = ${String(value)} (RAW)`);
-        warn(`Density/${name} (${modeName}) is a raw number (${String(value)}), not an alias.`);
+        warn(`${c.name}/${name} (${modeName}) is a raw number (${String(value)}), not an alias.`);
       }
     }
     lines.push(`  ${name}: ${parts.join(" · ")}`);
   }
-  console.log(`[sterling] Density aliases (${raw === 0 ? "all values are aliases" : `${raw} raw value(s)`}):\n${lines.join("\n")}`);
+  console.log(`${logPrefix()} ${c.name} aliases (${raw === 0 ? "all values are aliases" : `${raw} raw value(s)`}):\n${lines.join("\n")}`);
 }
 
-/** Creates or updates all collections. Scales come first so Color and Density can alias them. */
+/** Creates or updates all collections, in config order: a collection comes after the ones it aliases. */
 export async function buildVariables(): Promise<KitVariables> {
   const vars: VariableIndex = new Map();
-  const collections = new Map<string, CollectionContext>();
-  collections.set(COLLECTIONS.primitives, await buildPrimitives(vars));
-  collections.set(COLLECTIONS.color, await buildColor(vars));
-  collections.set(COLLECTIONS.spacing, await buildSpacing(vars));
-  collections.set(COLLECTIONS.size, await buildSize(vars));
-  // Density last: it aliases Size and Spacing.
-  const densityCtx = await buildDensity(vars);
-  collections.set(COLLECTIONS.density, densityCtx);
-  await checkDensityAliases(densityCtx);
-  return { vars, collections };
+  const built = new Map<string, CollectionContext>();
+  for (const c of collections()) {
+    const ctx = await buildCollection(c, vars);
+    built.set(c.name, ctx);
+    if (c.aliasesRequired) await checkAliases(c, ctx);
+  }
+  return { vars, collections: built };
 }

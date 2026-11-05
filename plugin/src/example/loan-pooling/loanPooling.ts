@@ -10,13 +10,11 @@
 //   • "About this example": brief, workflows, rules, filter model, steps, assumptions. Rebuilt each run.
 // The workflow, rules and counts are defined in loanData.ts; see the header comment there.
 
-import { Kit, size, color, space, configureFrame, pinMode, setSize, takeOver, frame, text, PLUGIN_KEY } from "../../core/helpers";
+import { Kit, size, color, space, configureFrame, pinModes, setSize, takeOver, frame, text, pluginKey } from "../../core/helpers";
 import {
   ensureFrame, ensureInstance, ensureText, ensureComponentSet, setProps, tintIcon, variantOf, nested, prune,
 } from "../../core/ensure";
-import { COLLECTIONS } from "../../core/variables";
-import { SCREEN_WIDTH, SCREEN_HEIGHT, columnSpan, kitLayoutGrid, hasKitGrid } from "../../core/layout";
-import { tokens } from "../../core/tokens";
+import { SCREEN_WIDTH, SCREEN_HEIGHT, columnSpan, kitLayoutGrid, hasKitGrid } from "../../layout";
 import { rowSpec, buildGrid, gridWidth } from "../../library/components/grid";
 import { buildBulkActionBar, BarSpec } from "../../library/components/bulkActionBar";
 import { DESCRIPTION_MENU_WIDTH } from "../../library/components/menu";
@@ -135,8 +133,7 @@ function ensureHolder(kit: Kit, page: PageNode): FrameNode {
     padding: space(kit, "space/48"),
     fill: color(kit, "surface/background"),
   });
-  pinMode(kit, holder, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, holder, COLLECTIONS.density, "Default");
+  pinModes(kit, holder);
   return holder;
 }
 
@@ -404,9 +401,8 @@ async function buildScreen(
     updated(name);
   }
   configureFrame(root, { width: WIDTH, height: HEIGHT, fill: color(kit, "surface/background"), clip: true });
-  if (root.getPluginData(PLUGIN_KEY) !== "template") root.setPluginData(PLUGIN_KEY, "template");
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  if (root.getPluginData(pluginKey()) !== "template") root.setPluginData(pluginKey(), "template");
+  pinModes(kit, root);
   if (!hasKitGrid(kit, root)) root.layoutGrids = [kitLayoutGrid(kit)];
 
   await header(kit, lib, root);
@@ -449,8 +445,7 @@ async function buildStates(
   const { exceptionsGrid } = parts;
   const pos = takeOver(page, STATES);
   const root = frame(STATES, { gap: space(kit, "space/48"), padding: space(kit, "space/48"), fill: color(kit, "surface/background") });
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  pinModes(kit, root);
   page.appendChild(root);
   root.x = pos && keepPosition ? pos.x : at.x;
   root.y = pos && keepPosition ? pos.y : at.y;
@@ -685,8 +680,7 @@ async function buildAbout(kit: Kit, page: PageNode, lib: Library, at: { x: numbe
     width: 1080,
     fill: color(kit, "surface/background"),
   });
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  pinModes(kit, root);
   page.appendChild(root);
   root.x = pos && keepPosition ? pos.x : at.x;
   root.y = pos && keepPosition ? pos.y : at.y;

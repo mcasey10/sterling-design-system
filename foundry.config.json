@@ -189,7 +189,8 @@
                                "demo/scoring/audit-transcript.mjs", "foundry/release/demo-extract.ts", "foundry/lib/chrome.mjs"],
                  "allowedFolders": { "argument": "--allowed-folders", "environment": "STERLING_ALLOWED_FOLDERS" },
                  "userName": { "argument": "--user-name", "environment": "STERLING_USER_NAME" } }
-    }
+    },
+    "plugin": { "manifest": "plugin/manifest.json" }
   },
   "diagrams": {
     "themed": "docs/diagrams/",

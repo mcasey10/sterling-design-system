@@ -56,6 +56,7 @@ behaves the same from any folder of the design system.
 | `check:a11y [part of a story id]` | axe on every story of the built Storybook (`targets.react.storybook`), in every mode of its color collection, at its viewport, with its disabled rules; writes the report |
 | `check:interactions` | Every story tagged `storybook.interactionsTag`, in headless Chrome: fails if its play function throws, the story errors, or it doesn't finish in 60 seconds |
 | `check:docs` | Every defined component, and the icons' page (`storybook.iconDocs`), has the Storybook Docs page the documentation registry (`storybook.docs`) links to |
+| `check:plugin` | The Figma plugin's committed manifest (`checks.plugin.manifest`) has `figma.plugin`'s name, id and menu commands, in order; `figma.pages`, `redrawnPages`, `componentsPage`, `examples` and `pinModes` agree with each other and the token file; no name is in two collections that one collection aliases, and every alias resolves |
 | `package` | Builds the React target's package in `targets.react.package.out`: runs its `prepare` scripts, then its Vite and declaration configs with npx in the target's folder; joins the stylesheets; copies the fonts; writes `package.json` (name, words, types, peer and target dependencies from the config) and packs the tarball |
 
 A design system calls Foundry from its own scripts, which keep their names, for example
@@ -110,7 +111,7 @@ finds, reads and validates the file. The main groups:
 | `site`, `docs`, `addresses` | The website, the generated parts of documents, and where every address is written (with the names of the constants the address check reads) |
 | `ai`, `mcp` | The export for AI tools and the MCP server |
 | `targets` | Each code target (React today): its folder, the index whose exports are its API, the coded table, the definitions and contract it follows; the package it builds (name, words, files, the target's Vite and declaration configs, stylesheets, fonts); its Storybook (the built folder, the color collection and browser size the checks use, the a11y rules and report, the interactions tag, the documentation registry); what `check:css` scans and skips; what `check:examples` allows |
-| `checks`, `diagrams`, `release` | Which checks run, where the term, folder and user-name lists come from and where a term or path is allowed, diagram theming, release assets and placeholder, the demo kit and the replay record |
+| `checks`, `diagrams`, `release` | Which checks run, where the term, folder and user-name lists come from and where a term or path is allowed, the plugin's manifest, diagram theming, release assets and placeholder, the demo kit and the replay record |
 
 No addresses and no term lists go in the config: addresses stay in the design system's own modules, which the config
 names, and term lists come from an argument or an environment variable.

@@ -6,7 +6,7 @@
 
 import { Kit, color, space, setSize, frame } from "../core/helpers";
 import { ensureFrame, ensureInstance, ensureText, setProps, variantOf, prune } from "../core/ensure";
-import { columnSpan } from "../core/layout";
+import { columnSpan } from "../layout";
 import type { Library } from "./pages/componentsPage";
 
 function fillWidth(node: SceneNode & LayoutMixin) {

@@ -4,8 +4,9 @@
 import type { KitVariables } from "./variables";
 import type { TextStyleIndex } from "./textStyles";
 import { created, updated, warn } from "./log";
+import { pluginKey, setup } from "./setup";
 
-export const PLUGIN_KEY = "sterling";
+export { pluginKey } from "./setup";
 
 export interface Kit extends KitVariables {
   styles: TextStyleIndex;
@@ -64,7 +65,7 @@ export function recolor(shape: MinimalFillsMixin & MinimalStrokesMixin, variable
 /** Stroke-width variables (Size/stroke/N) keyed by width; set once per run by useStrokeScale. */
 const strokeScale = new Map<number, Variable>();
 
-/** Registers Sterling's stroke-width variables so bindStroke binds 1px / 2px weights to them. */
+/** Registers the stroke-width variables (Size/stroke/N) so bindStroke binds 1px / 2px weights to them. */
 export function useStrokeScale(kit: { vars: Map<string, Variable> }) {
   strokeScale.clear();
   for (const [key, v] of kit.vars) {
@@ -165,7 +166,7 @@ type LayoutFrame = FrameNode | ComponentNode;
  * so reapplying on a rerun converges to the same result.
  */
 export function configureFrame<T extends LayoutFrame>(f: T, opts: FrameOptions = {}): T {
-  if (f.getPluginData(PLUGIN_KEY) !== "generated") f.setPluginData(PLUGIN_KEY, "generated");
+  if (f.getPluginData(pluginKey()) !== "generated") f.setPluginData(pluginKey(), "generated");
   if (f.clipsContent !== !!opts.clip) f.clipsContent = !!opts.clip;
   const horizontal = (opts.direction ?? "VERTICAL") === "HORIZONTAL";
   const w = opts.width;
@@ -222,10 +223,10 @@ export function append<T extends BaseNode & ChildrenMixin>(parent: T, ...childre
   return parent;
 }
 
-/** Text node using a Sterling text style and a bound Color variable. */
+/** Text node using one of the library's text styles and a bound Color variable. */
 export async function text(kit: Kit, chars: string, style: string, colorName = "text/primary"): Promise<TextNode> {
   const t = figma.createText();
-  t.setPluginData(PLUGIN_KEY, "generated");
+  t.setPluginData(pluginKey(), "generated");
   const s = kit.styles.get(style);
   if (s) await t.setTextStyleIdAsync(s.id);
   else {
@@ -313,24 +314,31 @@ export function pinMode(kit: Kit, node: FrameNode, collectionName: string, modeN
   return true;
 }
 
-export const ARCHITECTURE_PAGE = "Component architecture";
-export const GUIDELINES_PAGE = "Guidelines";
-export const PATTERNS_PAGE = "Patterns";
-/** The library's pages, in order. They always come first; examples follow them. */
-export const COVER_PAGE = "Cover";
-export const PAGE_ORDER = [
-  COVER_PAGE, "Read me", "Foundations", "Components", GUIDELINES_PAGE, PATTERNS_PAGE, "Template", ARCHITECTURE_PAGE,
-];
-/** Library pages whose content is redrawn on every build, so the link check skips them. */
-export const REDRAWN_PAGES = [COVER_PAGE, "Read me", "Foundations", "Components", GUIDELINES_PAGE, PATTERNS_PAGE];
+/**
+ * Pins a node to the mode the config's `figma.pinModes` names for each moded collection (by token group), as every
+ * generated page does.
+ */
+export function pinModes(kit: Kit, node: FrameNode) {
+  const { tokenModel } = setup();
+  for (const [group, mode] of Object.entries(setup().figma.pinModes ?? {})) {
+    const collection = tokenModel.collections.find((c) => c.group === group);
+    if (collection) pinMode(kit, node, collection.name, mode);
+  }
+}
+
+/** The library's pages, in order (`figma.pages`). They always come first; examples follow them. */
+export const libraryPages = (): string[] => setup().figma.pages ?? [];
+
+/** Library pages whose content is redrawn on every build, so the link check skips them (`figma.redrawnPages`). */
+export const redrawnPages = (): string[] => setup().figma.redrawnPages ?? [];
 
 /**
  * Ensures the library's pages exist in order, at the start of the page list. A brand-new
- * file's empty "Page 1" becomes the first page (Cover) instead of being left behind.
+ * file's empty "Page 1" becomes the first page instead of being left behind.
  */
 export async function ensurePages(): Promise<Map<string, PageNode>> {
   const pages = new Map<string, PageNode>();
-  for (const [i, name] of PAGE_ORDER.entries()) {
+  for (const [i, name] of libraryPages().entries()) {
     let page = figma.root.children.find((p) => p.name === name);
     if (!page && i === 0) {
       const blank = figma.root.children.find((p) => p.name === "Page 1");
@@ -385,7 +393,7 @@ export async function ensurePage(name: string): Promise<PageNode> {
  * that nothing else references.
  */
 export function takeOver(page: PageNode, name: string): { x: number; y: number } | null {
-  const old = page.children.find((n) => n.name === name && n.getPluginData(PLUGIN_KEY) === "generated");
+  const old = page.children.find((n) => n.name === name && n.getPluginData(pluginKey()) === "generated");
   if (!old) return null;
   const pos = { x: old.x, y: old.y };
   old.remove();
@@ -418,19 +426,13 @@ export function untruncate(t: TextNode) {
   if (t.layoutSizingHorizontal !== "HUG") t.layoutSizingHorizontal = "HUG";
 }
 
-// The numeric column sizing rule is shared with the coded Data grid.
-export { numericColumnWidth } from "../../../definitions/grid";
-
 /**
  * Description with use / don't-use guidance, for the hidden demo components on the Component architecture
- * page. Published components take their one-sentence description from definitions/docRegistry.ts instead.
+ * page. Published components take their one-sentence description from the documentation registry instead.
  */
 export function doc(summary: string, use: string, dont: string): string {
   return `${summary}\n\nUse when: ${use}\nDon't use when: ${dont}`;
 }
-
-// The Guidelines section and Patterns names live with the documentation registry, which refers to them.
-export type { GuidelineSection, PatternName } from "../../../definitions/docRegistry";
 
 /** Writes a component description, only when it differs, so reruns don't churn. */
 export function setDescription(node: ComponentNode | ComponentSetNode, text: string) {

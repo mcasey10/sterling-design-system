@@ -6,9 +6,8 @@
 // Cover type is larger than any text style in tokens.json (those are sized for product UI), so its font
 // sizes are set here rather than through a style. Colors and spacing are still bound to variables.
 
-import { tokens } from "../../core/tokens";
-import { COLLECTIONS } from "../../core/variables";
-import { Kit, color, space, frame, bindFill, pinMode, takeOver, PLUGIN_KEY } from "../../core/helpers";
+import { tokens, COLLECTIONS } from "../../tokens";
+import { Kit, color, space, frame, bindFill, pinMode, takeOver, pluginKey } from "../../core/helpers";
 import { variantOf, setProps, nested } from "../../core/ensure";
 import { NAME, TAGLINE, VERSION, CREDIT } from "../../core/meta";
 import { WEBSITE_URL } from "../../../../definitions/pluginAddresses";
@@ -33,7 +32,7 @@ const METRICS: [string, string, string][] = [
 /** Large cover text: Inter at a set size, with its color bound to a variable. */
 async function coverText(kit: Kit, chars: string, style: string, fontSize: number, colorName: string, letterSpacing = 0) {
   const t = figma.createText();
-  t.setPluginData(PLUGIN_KEY, "generated");
+  t.setPluginData(pluginKey(), "generated");
   const fontName = { family: tokens.typography.fontFamily, style };
   await figma.loadFontAsync(fontName);
   t.fontName = fontName;

@@ -1,11 +1,12 @@
-// Documentation links. Turns each published component's registry target (docRegistry.ts) into its Figma
+// Documentation links. Turns each published component's registry target (the documentation registry) into its Figma
 // documentation link, and links the "Full guidance" line of its usage note on the Components page.
 // Runs after the Guidelines and Patterns pages are drawn: those pages are redrawn on every build, so their
 // frames get new IDs and the links are refreshed each time.
 
-import { COMPONENT_DOCS, ICON_DOC, docFor, isPublished, targetFrameName, targetLabel, DocTarget } from "../../../definitions/docRegistry";
-import { GUIDELINES_PAGE, PATTERNS_PAGE } from "../core/helpers";
+import { isPublished, targetFrameName, targetLabel, type DocTarget as RegistryTarget } from "../../../definitions/docRegistry";
+import type { DocTarget } from "../../../foundry/format/docs";
 import { warn } from "../core/log";
+import { setup } from "../core/setup";
 
 /** Published components on a page: component sets and standalone components (not variants), without a "_" or "." prefix. */
 export function publishedComponents(page: PageNode): (ComponentNode | ComponentSetNode)[] {
@@ -16,8 +17,8 @@ export function publishedComponents(page: PageNode): (ComponentNode | ComponentS
 /** The frame a Guidelines or Patterns target points to, if it exists. */
 function targetFrame(target: DocTarget, pages: Map<string, PageNode>): FrameNode | null {
   if ("url" in target) return null;
-  const page = pages.get(target.page === "Guidelines" ? GUIDELINES_PAGE : PATTERNS_PAGE);
-  const name = targetFrameName(target);
+  const page = pages.get(target.page);
+  const name = targetFrameName(target as Exclude<RegistryTarget, { url: string }>);
   return (page?.findOne((n) => n.type === "FRAME" && n.name === name) as FrameNode | null) ?? null;
 }
 
@@ -33,6 +34,7 @@ function resolve(target: DocTarget, pages: Map<string, PageNode>, fileKey: strin
 }
 
 export async function applyDocLinks(componentsPage: PageNode, pages: Map<string, PageNode>) {
+  const { docFor, components, icon } = setup().docs;
   const key = figma.fileKey;
   if (!key) warn("File key unavailable, so documentation links to Guidelines and Patterns can't be set.");
 
@@ -58,8 +60,8 @@ export async function applyDocLinks(componentsPage: PageNode, pages: Map<string,
   // "Related" links in each component's entry under Guidelines › Component usage: text layers named
   // "Related/<target label>". Pattern frames don't exist yet when the Guidelines page is drawn, so they're linked here.
   const related = new Map<string, DocTarget>();
-  for (const doc of [...Object.values(COMPONENT_DOCS), ICON_DOC]) for (const t of doc.related) related.set(targetLabel(t), t);
-  const guidelinesPage = pages.get(GUIDELINES_PAGE);
+  for (const doc of [...Object.values(components), icon]) for (const t of doc.related) related.set(targetLabel(t as RegistryTarget), t);
+  const guidelinesPage = pages.get("Guidelines");
   for (const text of (guidelinesPage?.findAll((n) => n.type === "TEXT" && n.name.startsWith("Related/")) ?? []) as TextNode[]) {
     const target = related.get(text.name.slice("Related/".length));
     const link = target && resolve(target, pages, key);

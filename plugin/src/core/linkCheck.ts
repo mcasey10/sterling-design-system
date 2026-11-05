@@ -7,6 +7,7 @@
 // reference sheet) are recreated, so they're counted as "rebuilt" rather than compared.
 
 import { updated, warn } from "./log";
+import { logPrefix } from "./setup";
 
 interface Entry {
   page: string;
@@ -75,6 +76,6 @@ export async function compareInstances(before: InstanceSnapshot) {
     const c = counts.get(p)!;
     return `${p}: ${c.kept} kept (${c.renamed} with renamed properties), ${c.rebuilt} rebuilt`;
   }).join(" · ");
-  console.log(`[sterling] Link check — ${summary}`);
+  console.log(`${logPrefix()} Link check — ${summary}`);
   return counts;
 }

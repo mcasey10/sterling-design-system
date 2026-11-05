@@ -6,11 +6,12 @@
 // Each pattern's text (summary, use / don't use, step labels and notes) comes from definitions/guidelines.ts;
 // this file builds the compositions.
 
-import { tokens } from "../../core/tokens";
-import { COLLECTIONS } from "../../core/variables";
 import {
-  Kit, color, space, frame, rect, bindFill, text, pinMode, takeOver, setSize, density, numericColumnWidth, PatternName, GUIDELINES_PAGE,
+  Kit, color, space, frame, rect, bindFill, text, pinModes, takeOver, setSize, density,
 } from "../../core/helpers";
+import { GUIDELINES_PAGE } from "./names";
+import { numericColumnWidth } from "../../../../definitions/grid";
+import type { PatternName } from "../../../../definitions/docRegistry";
 import { para, definitions, steps } from "../../core/docBlocks";
 import { variantOf, setProps, nested } from "../../core/ensure";
 import { GENERIC_DATA } from "../components/grid";
@@ -485,8 +486,7 @@ export async function buildPatterns(kit: Kit, page: PageNode, lib: Library): Pro
     width: 1600,
     fill: color(kit, "surface/background"),
   });
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  pinModes(kit, root);
   page.appendChild(root);
   if (pos) {
     root.x = pos.x;

@@ -2,7 +2,8 @@
 // frame, sections, and component sets are matched by name and updated in place so
 // instances used elsewhere stay linked and keep their overrides.
 
-import { Kit, color, space, pinMode, PLUGIN_KEY, configureFrame, frame, text, setSize, density, numericColumnWidth } from "../../core/helpers";
+import { Kit, color, space, pinModes, pluginKey, configureFrame, frame, text, setSize, density } from "../../core/helpers";
+import { numericColumnWidth } from "../../../../definitions/grid";
 import { ensureFrame, ensureText, ensureComponentSet, variantOf, setProps, prune } from "../../core/ensure";
 import { buildIcons, IconIndex } from "../icons";
 import { buttonSpec } from "../components/button";
@@ -21,8 +22,7 @@ import { buildBulkActionBar, GENERIC_BAR } from "../components/bulkActionBar";
 import { filterChipSpec } from "../components/filterChip";
 import { summaryMetricSpec } from "../components/summaryMetric";
 import { textInputSpec, selectSpec } from "../components/inputs";
-import { COLLECTIONS } from "../../core/variables";
-import { tokens } from "../../core/tokens";
+import { tokens } from "../../tokens";
 import { created } from "../../core/log";
 import { describe, docFor, targetLabel } from "../../../../definitions/docRegistry";
 
@@ -259,9 +259,8 @@ export async function buildComponentsPage(kit: Kit, page: PageNode): Promise<{ r
     padding: space(kit, "space/48"),
     fill: color(kit, "surface/background"),
   });
-  root.setPluginData(PLUGIN_KEY, "generated");
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  root.setPluginData(pluginKey(), "generated");
+  pinModes(kit, root);
 
   const header = ensureFrame(root, "Header", { gap: space(kit, "space/8") }, 0);
   await ensureText(kit, header, "Title", "Components", "Display", "text/primary", 0);

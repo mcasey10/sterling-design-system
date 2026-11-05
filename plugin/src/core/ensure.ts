@@ -2,9 +2,9 @@
 // Children are matched by layer name and type and updated rather than recreated,
 // so node IDs stay stable across reruns and instance overrides survive.
 
-import { Kit, FrameOptions, configureFrame, color, bindFill, bindStroke, bindRadius, recolor, space, PLUGIN_KEY, setDescription } from "./helpers";
+import { Kit, FrameOptions, configureFrame, color, bindFill, bindStroke, bindRadius, recolor, space, pluginKey, setDescription } from "./helpers";
 import { created, updated, warn } from "./log";
-import { componentDef, propertyDef } from "../../../definitions/components";
+import { setup } from "./setup";
 
 type Parent = BaseNode & ChildrenMixin;
 
@@ -46,7 +46,7 @@ export async function ensureText(
     t.name = name;
     parent.appendChild(t);
   }
-  if (t.getPluginData(PLUGIN_KEY) !== "generated") t.setPluginData(PLUGIN_KEY, "generated");
+  if (t.getPluginData(pluginKey()) !== "generated") t.setPluginData(pluginKey(), "generated");
   const s = kit.styles.get(style);
   if (s) {
     if (t.textStyleId !== s.id) await t.setTextStyleIdAsync(s.id);
@@ -121,7 +121,7 @@ export function ensureProp(
 }
 
 /** A component's variant properties and their values, from definitions/components.ts, ready for combos(). */
-export const variantAxes = (component: string) => componentDef(component).variants;
+export const variantAxes = (component: string) => setup().definitions.componentDef(component).variants;
 
 /**
  * Adds (or updates) a property that definitions/components.ts declares for `owner` (looked up by the owner's
@@ -134,7 +134,7 @@ export function defineProp(
   name: string,
   swap?: { defaultId: string; preferredValues: InstanceSwapPreferredValue[] }
 ): string {
-  const def = propertyDef(owner.name, name);
+  const def = setup().definitions.propertyDef(owner.name, name);
   if (def.type === "INSTANCE_SWAP") {
     if (!swap) throw new Error(`${owner.name} / ${name} is an instance-swap property; pass its default and preferred values.`);
     return ensureProp(owner, name, "INSTANCE_SWAP", swap.defaultId, swap.preferredValues);
@@ -288,7 +288,7 @@ export async function ensureComponentSet(
   }
 
   setDescription(set, spec.description);
-  if (set.getPluginData(PLUGIN_KEY) !== "generated") set.setPluginData(PLUGIN_KEY, "generated");
+  if (set.getPluginData(pluginKey()) !== "generated") set.setPluginData(pluginKey(), "generated");
   bindFill(set, color(kit, "surface/panel"));
   bindStroke(set, color(kit, "border/default"));
   if (set.dashPattern.join() !== "4,4") set.dashPattern = [4, 4];
@@ -329,7 +329,7 @@ export function ensureComponent(
     if (parent.children.indexOf(comp) !== i) parent.insertChild(i, comp);
   }
   setDescription(comp, description);
-  if (comp.getPluginData(PLUGIN_KEY) !== "generated") comp.setPluginData(PLUGIN_KEY, "generated");
+  if (comp.getPluginData(pluginKey()) !== "generated") comp.setPluginData(pluginKey(), "generated");
   return comp;
 }
 
@@ -410,7 +410,7 @@ export function ensureFocusRing(
     ring.name = "Focus ring";
     comp.appendChild(ring);
   }
-  if (ring.getPluginData(PLUGIN_KEY) !== "generated") ring.setPluginData(PLUGIN_KEY, "generated");
+  if (ring.getPluginData(pluginKey()) !== "generated") ring.setPluginData(pluginKey(), "generated");
   if (ring.layoutPositioning !== "ABSOLUTE") ring.layoutPositioning = "ABSOLUTE";
   if (!Array.isArray(ring.fills) || ring.fills.length) ring.fills = [];
   bindStroke(ring, color(kit, "focus/ring"), 2);

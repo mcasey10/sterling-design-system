@@ -59,6 +59,7 @@ const COMMANDS = {
   "check:interactions": { file: "targets/react/check-interactions.mjs", about: "Every story with a play function, in headless Chrome: fails if one throws or doesn't finish" },
   "check:docs": { file: "targets/react/check-docs.ts", tsx: true, about: "Every defined component (and the icons) has the Storybook Docs page its documentation link opens" },
   package: { file: "targets/react/package.mjs", about: "Build and pack the React target's package (its Vite and tsc run in the target's folder)" },
+  "check:plugin": { file: "plugin/check.mjs", about: "The Figma plugin's manifest matches figma.plugin; pages, examples, pinned modes and aliases agree with the config" },
   "check:config": { builtIn: checkConfig, about: "Validate foundry.config.json against Foundry's schema" },
   typecheck: { builtIn: typecheck, config: false, about: "Type-check Foundry's own code, then the design system's content modules" },
 };

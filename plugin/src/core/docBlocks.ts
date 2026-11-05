@@ -1,6 +1,6 @@
 // Building blocks for documentation frames (Read me page, "About this example"):
 // wrapping paragraphs, titled sections, definition lists, numbered steps, and a stage diagram.
-// Everything is bound to tokens like the rest of Sterling.
+// Everything is bound to tokens like the rest of the library.
 
 import { Kit, color, space, frame, append, text, recolor, solid } from "./helpers";
 
@@ -112,7 +112,7 @@ export async function stageDiagram(kit: Kit, parent: FrameNode, stages: [string,
 }
 
 /**
- * Text table that wraps (unlike Sterling's grid cells, which truncate). Fixed widths per column except the
+ * Text table that wraps (unlike the library's grid cells, which truncate). Fixed widths per column except the
  * last, which fills. An empty first cell continues the group above it (the group label appears once).
  */
 export async function docTable(kit: Kit, parent: FrameNode, name: string, headers: string[], rows: string[][], widths: number[]) {

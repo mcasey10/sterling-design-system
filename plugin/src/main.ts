@@ -8,25 +8,61 @@
 //
 // Pages: Cover · Read me · Foundations · Components · Guidelines · Patterns · Template (blank skeleton) ·
 // Component architecture (reference) · Example: Loan pooling (an example built with Sterling).
+//
+// This file is Sterling's registry: what runPlugin gets from Sterling. foundry.config.json gives the names (only the
+// keys imported here are bundled); the page builders below run in this order, and each names its page in figma.pages.
 
-import { buildLibrary } from "./library/buildLibrary";
+import { runPlugin } from "./run";
+import type { PluginSetup, LibraryPage } from "./core/setup";
+import { designSystem, tokens as tokenModel, figma as figmaConfig } from "../../foundry.config.json";
+import tokens from "../../tokens/tokens.json";
+import { VERSION } from "./core/meta";
+import { COMPONENTS, componentDef, propertyDef, variantCount } from "../../definitions/components";
+import { COMPONENT_DOCS, ICON_DOC, docFor, describe } from "../../definitions/docRegistry";
+import { ICONS, svgFor } from "../../definitions/icons";
+import type { Library } from "./library/pages/componentsPage";
+import { buildFoundations } from "./library/pages/foundations";
+import { buildComponentsPage } from "./library/pages/componentsPage";
+import { buildTemplate } from "./library/pages/template";
+import { buildComponentArchitecture } from "./library/pages/componentArchitecture";
+import { buildGuidelines } from "./library/pages/guidelines";
+import { buildPatterns } from "./library/pages/patterns";
+import { buildReadme } from "./library/pages/readme";
+import { buildCover } from "./library/pages/cover";
+import { COVER_PAGE, GUIDELINES_PAGE, PATTERNS_PAGE, ARCHITECTURE_PAGE } from "./library/pages/names";
+import { LIBRARY_CHECKS, checkTabularFigures } from "./library/checkRows";
 import { buildExample } from "./example/loan-pooling/buildExample";
-import { report, printReport } from "./core/log";
 
-function finish(what: string, extra = "") {
-  printReport();
-  const counts = `(${report.created.length} created, ${report.updated.length} updated)${extra}`;
-  const warnings = report.warnings.length ? ` — ${report.warnings.length} warning(s), see console` : "";
-  figma.closePlugin(`${what} ${counts}${warnings}`);
-}
+/** The components, which the Components page builds and the pages after it use. */
+let lib: Library;
 
-async function run() {
-  const result = figma.command === "example" ? await buildExample() : await buildLibrary();
-  figma.viewport.scrollAndZoomIntoView([result.focus]);
-  finish(result.summary, result.extra);
-}
+const LIBRARY_PAGES: LibraryPage[] = [
+  { page: "Foundations", build: (kit, page) => buildFoundations(kit, page) },
+  {
+    page: "Components",
+    build: async (kit, page) => {
+      lib = (await buildComponentsPage(kit, page)).lib;
+      checkTabularFigures(kit, page);
+    },
+  },
+  { page: "Template", build: (kit, page) => buildTemplate(kit, page, lib), focus: true },
+  { page: ARCHITECTURE_PAGE, build: (kit, page) => buildComponentArchitecture(kit, page, lib) },
+  { page: GUIDELINES_PAGE, build: (kit, page) => buildGuidelines(kit, page, lib) },
+  { page: PATTERNS_PAGE, build: (kit, page) => buildPatterns(kit, page, lib) },
+  { page: "Read me", build: (kit, page) => buildReadme(kit, page) },
+  { page: COVER_PAGE, build: (kit, page) => buildCover(kit, page, lib) },
+];
 
-run().catch((e: Error) => {
-  console.error(e);
-  figma.closePlugin(`Sterling failed: ${e.message}`);
+runPlugin({
+  designSystem,
+  tokenModel: tokenModel as unknown as PluginSetup["tokenModel"],
+  figma: figmaConfig,
+  tokens,
+  version: VERSION,
+  definitions: { components: COMPONENTS, componentDef, propertyDef, variantCount },
+  docs: { components: COMPONENT_DOCS, icon: ICON_DOC, docFor, describe },
+  icons: { glyphs: ICONS, svgFor },
+  pages: LIBRARY_PAGES,
+  checks: LIBRARY_CHECKS,
+  examples: { "loan-pooling": buildExample },
 });

@@ -34,3 +34,5 @@ All notable changes to Foundry are recorded here. The format follows
   definitions, contract and coded table; the package's fields; the Storybook's folder, color collection, viewport,
   a11y rules, interactions tag and documentation registry; what the CSS and examples checks scan and allow). The
   target's own Vite, tsc and Storybook still run in its folder.
+- `check:plugin` (`plugin/check.mjs`): the Figma plugin's committed manifest against `figma.plugin`, and the parts of
+  the config the plugin reads at run time (pages, examples, pinned modes, aliases).

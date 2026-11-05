@@ -1,6 +1,8 @@
 // Collects a run report so the final notification and console log summarize
 // what was created, updated, or skipped.
 
+import { logPrefix } from "./setup";
+
 export interface Report {
   created: string[];
   updated: string[];
@@ -19,12 +21,12 @@ export function updated(what: string) {
 
 export function warn(message: string) {
   report.warnings.push(message);
-  console.warn(`[sterling] ${message}`);
+  console.warn(`${logPrefix()} ${message}`);
 }
 
 export function printReport() {
   console.log(
-    `[sterling] Created ${report.created.length}, updated ${report.updated.length}, warnings ${report.warnings.length}`
+    `${logPrefix()} Created ${report.created.length}, updated ${report.updated.length}, warnings ${report.warnings.length}`
   );
   if (report.created.length) console.log("Created:\n  " + report.created.join("\n  "));
   if (report.warnings.length) console.log("Warnings:\n  " + report.warnings.join("\n  "));

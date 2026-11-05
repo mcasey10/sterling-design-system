@@ -10,8 +10,8 @@
 
 import { stretches } from "../../library/components/grid";
 import type { Column, Dataset, GridRow } from "../../library/components/grid";
-import { columnSpan } from "../../core/layout";
-import { numericColumnWidth } from "../../core/helpers";
+import { columnSpan } from "../../layout";
+import { numericColumnWidth } from "../../../../definitions/grid";
 
 // ------------------------------------------------------------ Grid widths
 

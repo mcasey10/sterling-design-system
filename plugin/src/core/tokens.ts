@@ -1,7 +1,7 @@
-// Typed access to ../../../tokens/tokens.json (bundled by esbuild at build time).
-// Keys starting with "$" are metadata ($modes, $notes, $descriptions) and are skipped by the helpers.
+// Helpers for the token file the plugin is given (runPlugin). Keys starting with "$" are metadata ($modes, $notes,
+// $descriptions) and are skipped by the helpers.
 
-import raw from "../../../tokens/tokens.json";
+import { setup } from "./setup";
 
 export type Hex = string;
 export type ModeValues<T> = Record<string, T>;
@@ -20,26 +20,27 @@ export interface TextStyleToken {
   fontFamily?: string;
 }
 
-export interface Tokens {
-  primitives: Record<string, Record<string, Hex>>;
-  color: { $modes: string[] } & Record<string, unknown>;
-  spacing: Record<string, number>;
-  size: Record<string, number>;
-  density: { $modes: string[] } & Record<string, unknown>;
-  typography: { fontFamily: string; styles: Record<string, TextStyleToken> };
+/** The text styles group (`tokens.typography.group` in the config). */
+export interface TypographyTokens {
+  fontFamily: string;
+  styles: Record<string, TextStyleToken>;
 }
 
-export const tokens = raw as unknown as Tokens;
+/** A group of the token file, by its key. */
+export const tokenGroup = (group: string) => setup().tokens[group] as Record<string, unknown>;
 
-/** Token groups whose variables are published, each with a "$descriptions" map in tokens.json. */
-export type PublishedGroup = "color" | "spacing" | "size" | "density";
+/** The text styles group, or undefined if the config names none. */
+export function typography(): TypographyTokens | undefined {
+  const group = setup().tokenModel.typography?.group;
+  return group ? (setup().tokens[group] as TypographyTokens) : undefined;
+}
 
 /**
  * The description of a published token, from its group's "$descriptions" ("" if there is none, which
  * `npm run check:tokens` and the library checks both report).
  */
-export function describeToken(group: PublishedGroup, name: string): string {
-  const descriptions = (tokens[group] as unknown as { $descriptions?: Record<string, string> }).$descriptions;
+export function describeToken(group: string, name: string): string {
+  const descriptions = (tokenGroup(group) as { $descriptions?: Record<string, string> }).$descriptions;
   return descriptions?.[name] ?? "";
 }
 
@@ -50,19 +51,10 @@ export function entries<T>(group: Record<string, unknown>): [string, T][] {
     .map((k) => [k, group[k] as T]);
 }
 
-/** Returns the primitive name for an alias like "{neutral/50}", or null for a literal. */
+/** Returns the name an alias like "{neutral/50}" points to, or null for a literal. */
 export function aliasTarget(value: string): string | null {
   const m = /^\{(.+)\}$/.exec(value);
   return m ? m[1] : null;
-}
-
-/** Resolves a Color token to its hex value in a mode, plus the primitive it aliases (if any). */
-export function resolveColor(name: string, mode: string): { hex: Hex; alias: string | null } {
-  const value = (tokens.color[name] as ModeValues<string>)[mode];
-  const alias = aliasTarget(value);
-  if (!alias) return { hex: value, alias: null };
-  const [ramp, step] = alias.split("/");
-  return { hex: tokens.primitives[ramp][step], alias };
 }
 
 export function hexToRgb(hex: Hex): RGB | RGBA {
@@ -72,6 +64,6 @@ export function hexToRgb(hex: Hex): RGB | RGBA {
     g: parseInt(n.slice(2, 4), 16) / 255,
     b: parseInt(n.slice(4, 6), 16) / 255,
   };
-  // An 8-digit hex (#RRGGBBAA) carries opacity: the alpha/* primitives behind surface/scrim.
+  // An 8-digit hex (#RRGGBBAA) carries opacity (a translucent color, such as a scrim).
   return n.length === 8 ? { ...rgb, a: parseInt(n.slice(6, 8), 16) / 255 } : rgb;
 }

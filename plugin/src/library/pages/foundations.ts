@@ -3,10 +3,10 @@
 // sample is bound to the variable it documents, so the page updates with the tokens.
 // The page is documentation only, so it is rebuilt on each run (at the same position).
 
-import { tokens, entries, resolveColor, aliasTarget, ModeValues, TextStyleToken } from "../../core/tokens";
-import { COLLECTIONS } from "../../core/variables";
+import { tokens, COLLECTIONS, entries, resolveColor, aliasTarget, ModeValues, TextStyleToken } from "../../tokens";
 import {
-  Kit, v, color, space, density, size, frame, append, text, rect, bindFill, bindStroke, bindRadius, setNum, pinMode, takeOver,
+  Kit, v, color, space, density, size, frame, append, text, rect, bindFill, bindStroke, bindRadius, setNum, pinMode,
+  pinModes, takeOver,
 } from "../../core/helpers";
 import { created, updated } from "../../core/log";
 
@@ -330,8 +330,7 @@ export async function buildFoundations(kit: Kit, page: PageNode): Promise<FrameN
     padding: space(kit, "space/48"),
     fill: color(kit, "surface/background"),
   });
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  pinModes(kit, root);
   page.appendChild(root);
   if (pos) {
     root.x = pos.x;

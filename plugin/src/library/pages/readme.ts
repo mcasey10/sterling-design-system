@@ -2,9 +2,9 @@
 // and known limitations. Example-specific content (e.g. the loan-pooling workflow) lives on its
 // example page instead. Documentation only, so it is rebuilt on each run (at the same position).
 
-import { tokens } from "../../core/tokens";
-import { COLLECTIONS } from "../../core/variables";
-import { Kit, color, space, frame, text, pinMode, takeOver, ARCHITECTURE_PAGE, GUIDELINES_PAGE, PATTERNS_PAGE } from "../../core/helpers";
+import { tokens } from "../../tokens";
+import { Kit, color, space, frame, text, pinModes, takeOver } from "../../core/helpers";
+import { ARCHITECTURE_PAGE, GUIDELINES_PAGE, PATTERNS_PAGE } from "./names";
 import { para, docSection, definitions, steps, link, linkPart } from "../../core/docBlocks";
 import { created, updated } from "../../core/log";
 import { NAME, TAGLINE, VERSION } from "../../core/meta";
@@ -25,8 +25,7 @@ export async function buildReadme(kit: Kit, page: PageNode): Promise<FrameNode> 
     width: 960,
     fill: color(kit, "surface/background"),
   });
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  pinModes(kit, root);
   page.appendChild(root);
   if (pos) {
     root.x = pos.x;
