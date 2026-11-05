@@ -16,8 +16,9 @@ foundry [--config <file>] <command> [args]
 
 `foundry` finds `foundry.config.json` by walking up from the working folder (or takes `--config`), validates it
 against `config/schema.json`, and runs the command with every argument after its name. A config error stops a
-command before it writes anything. Paths in the config are relative to the folder that holds it, so a command
-behaves the same from any folder of the design system.
+command before it writes anything, and a command whose optional section is missing (`diagrams`, `release.replay`,
+`release.demoKit`, a target's `storybook`) says so in one line. Paths in the config are relative to the folder that
+holds it, so a command behaves the same from any folder of the design system.
 
 | Command | Does |
 |---|---|
@@ -40,7 +41,7 @@ behaves the same from any folder of the design system.
 | `site:pages` | Writes the design system's pages (`site.pages`) in the page shell, in order, and the files each page copies |
 | `site` | Builds the whole website: `tokens:site`, `mcp:build`, `site:pages`, the code target's Storybook (`site.storybook`), the copied folders, deck PDFs and llms.txt |
 | `site:serve [port]` | Serves the built site at http://localhost:6008 (or the port given) |
-| `check:site` | Opens every page in `site.check.pages` in headless Chrome: axe in every color mode, as loaded and as without JavaScript; step-throughs by keyboard; no sideways scroll at `site.check.phoneWidth`; every internal link and anchor; links into Storybook; og:image files; each page's menu |
+| `check:site` | Opens every page in `site.check.pages` in headless Chrome: axe in every color mode, as loaded and as without JavaScript; step-throughs by keyboard; no sideways scroll at `site.check.phoneWidth`; every internal link and anchor; links into Storybook (when the site has one, `site.storybook`); og:image files; each page's menu |
 | `check:excerpts` | Runs the excerpt check of every page that has one (a page module's `excerpts`), without building the site |
 | `docs:sync` | Writes the parts of documents that come from data: the design system's table (`docs.sync`) of blocks between markers, counts and addresses in sentences, and whole lines |
 | `check:docs-sync` | The same, failing if any part is out of date |

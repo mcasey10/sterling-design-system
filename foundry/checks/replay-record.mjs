@@ -14,6 +14,10 @@ import { resolve } from "node:path";
 import { loadConfig } from "../config/load.mjs";
 
 const { root, config } = loadConfig();
+if (!config.release?.replay) {
+  console.error("foundry.config.json has no release.replay: there is no replay record to check.");
+  process.exit(1);
+}
 const RECORD = config.release.replay.record;
 const text = readFileSync(resolve(root, RECORD), "utf8");
 const session = JSON.parse(text);

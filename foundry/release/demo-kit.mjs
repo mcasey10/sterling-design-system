@@ -20,6 +20,10 @@ import { basename, dirname, resolve } from "node:path";
 import { loadConfig } from "../config/load.mjs";
 
 const { root, config } = loadConfig();
+if (!config.release?.demoKit) {
+  console.error("foundry.config.json has no release.demoKit: there is no demo kit to build.");
+  process.exit(1);
+}
 const K = config.release.demoKit;
 const kit = resolve(root, K.out);
 const at = (...parts) => resolve(root, ...parts);

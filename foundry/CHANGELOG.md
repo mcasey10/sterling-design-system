@@ -51,3 +51,8 @@ All notable changes to Foundry are recorded here. The format follows
   Storybook Docs page only when the target names one (`storybook.iconDocs`); `check:ai` checks that entry only when
   there are icons, with the target's `iconDocs` in place of a fixed page, and reads the built Storybook only when the
   target has one; `check:docs` adds the icons' page only when there is one.
+- A command whose optional section of `foundry.config.json` is missing says which in one line and exits 1, instead
+  of stopping with a TypeError: `diagrams` and `check:diagrams` (`diagrams`), `check:demo-session` and `demo:extract`
+  (`release.replay`), `demo:kit` (`release.demoKit`), `check:a11y`, `check:interactions` and `check:docs`
+  (`targets.react.storybook`). `check:site` asks for the built Storybook's index only when the site has a Storybook
+  (`site.storybook`).

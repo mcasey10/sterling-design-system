@@ -27,7 +27,11 @@ import { shortJson, type Shape } from "../site/excerpts";
 const loaded = loadConfig();
 const root: string = loaded.root;
 const config = loaded.config as FoundryConfig;
-const REPLAY = config.release!.replay!;
+if (!config.release?.replay) {
+  console.error("foundry.config.json has no release.replay: there is no replay record to write.");
+  process.exit(1);
+}
+const REPLAY = config.release.replay;
 /** The design system's MCP tools, as a Claude Code transcript names them: mcp__<server name>__<tool>. */
 const PREFIX = `mcp__${config.mcp!.serverName}__`;
 const args = process.argv.slice(2);

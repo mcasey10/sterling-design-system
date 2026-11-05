@@ -16,12 +16,13 @@ import { COLOR, DESIGN_SYSTEM, flattenPrimitives, loadTokens, modesOf, resolveCo
 
 // Everything Sterling-specific comes from foundry.config.json (`diagrams`): the CLI version, the themed folder,
 // the font, which Color token each part of a diagram takes, the words in the stamp, and the files for plain ones.
+// Without a `diagrams` section, render-diagrams.mjs and check-diagrams.mjs stop before using any of this.
 const DIAGRAMS = DESIGN_SYSTEM.config.diagrams;
 /** The Mermaid CLI, at the version every diagram is rendered with. */
-export const MERMAID_CLI = DIAGRAMS.mermaidCli;
+export const MERMAID_CLI = DIAGRAMS?.mermaidCli;
 /** Diagrams in this folder are rendered in Sterling's colors, once per color mode. */
-const THEMED = DIAGRAMS.themed;
-const FONT = DIAGRAMS.font;
+const THEMED = DIAGRAMS?.themed;
+const FONT = DIAGRAMS?.font;
 
 /** Every Mermaid source under docs/. */
 export function diagramSources(root) {

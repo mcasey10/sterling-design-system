@@ -83,7 +83,7 @@ const pending = new Set();
 /** Storybook's stories and docs pages, by id, as the built Storybook lists them. */
 const storybookIndex = join(site, "storybook", "index.json");
 const storyIds = existsSync(storybookIndex) ? new Set(Object.keys(JSON.parse(readFileSync(storybookIndex, "utf8")).entries)) : null;
-if (!storyIds) problems.push("storybook/index.json is missing: the links into Storybook can't be checked");
+if (!storyIds && config.site.storybook) problems.push("storybook/index.json is missing: the links into Storybook can't be checked");
 /** The address the site is published at, from the export (ai/index.json), to find og:image pictures in site/. */
 const websiteUrl = JSON.parse(readFileSync(join(site, "ai", "index.json"), "utf8")).links.website;
 let stories = 0;

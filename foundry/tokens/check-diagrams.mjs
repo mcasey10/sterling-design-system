@@ -12,6 +12,10 @@ import { DESIGN_SYSTEM } from "./load.mjs";
 
 // The design system's root: the folder of foundry.config.json.
 const { root } = DESIGN_SYSTEM;
+if (!DESIGN_SYSTEM.config.diagrams) {
+  console.error("foundry.config.json has no diagrams section: there are no diagram settings to use.");
+  process.exit(1);
+}
 const problems = [];
 let svgs = 0;
 const sources = diagramSources(root);

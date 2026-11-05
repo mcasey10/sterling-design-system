@@ -17,6 +17,10 @@ import { startChrome } from "../../lib/chrome.mjs";
 import { reactTarget } from "./target.mjs";
 
 const { target, path, fromFolder } = reactTarget();
+if (!target.storybook) {
+  console.error("foundry.config.json has no targets.react.storybook: there is no Storybook to check.");
+  process.exit(1);
+}
 const STORYBOOK = target.storybook;
 const site = path(STORYBOOK.static);
 if (!existsSync(join(site, "index.json"))) {

@@ -12,6 +12,10 @@ import type { ComponentDef } from "../../format/components";
 import { reactTarget } from "./target.mjs";
 
 const { target, path, fromFolder } = reactTarget();
+if (!target.storybook) {
+  console.error("foundry.config.json has no targets.react.storybook: there is no Storybook to check.");
+  process.exit(1);
+}
 const importFrom = async (file: string) => import(pathToFileURL(path(file)).href);
 const COMPONENTS: Record<string, ComponentDef> = (await importFrom(target.definitions)).COMPONENTS;
 const { DOCS_TARGET, STORYBOOK_URL, storybookDocsId } = (await importFrom(target.storybook.docs)) as {
