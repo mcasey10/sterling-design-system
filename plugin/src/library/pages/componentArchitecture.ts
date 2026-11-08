@@ -12,15 +12,15 @@
 import {
   Kit, size, color, space, density, frame, text, configureFrame, setSize, pinModes, takeOver, solid, bindFill,
   pluginKey, doc,
-} from "../../../../foundry/plugin/core/helpers";
+} from "@mcasey10/foundry/plugin/core/helpers";
 import { ARCHITECTURE_PAGE } from "./names";
 import {
   ComponentSetSpec, Props, combos, ensureComponent, ensureComponentSet, ensureFrame, ensureInstance, ensureText,
   ensureProp, prune, reference, setProps, tintIcon, variantOf, nested,
-} from "../../../../foundry/plugin/core/ensure";
-import { para } from "../../../../foundry/plugin/core/docBlocks";
+} from "@mcasey10/foundry/plugin/core/ensure";
+import { para } from "@mcasey10/foundry/plugin/core/docBlocks";
 import type { Library } from "./componentsPage";
-import { created, updated, warn } from "../../../../foundry/plugin/core/log";
+import { created, updated, warn } from "@mcasey10/foundry/plugin/core/log";
 
 const ROOT = ARCHITECTURE_PAGE;
 const HOLDER = "Demo components";

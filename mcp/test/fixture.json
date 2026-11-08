@@ -1,5 +1,5 @@
 {
-  "$comment": "Sterling's assertions about its MCP server, as data. Foundry's fixture runner (foundry/mcp/test/fixture.test.ts) reads this file (foundry.config.json mcp.fixture) and runs every entry against Sterling's server: by direct call, through the protocol, and over stdio against the built file. Foundry's framework tests cover what is true of any design system. $from names the test each entry came from (S = mcp/test/server.test.ts, T = tools.test.ts, numbered in file order, before stage 1.5.2c).",
+  "$comment": "Sterling's assertions about its MCP server, as data. Foundry's fixture runner (@mcasey10/foundry/mcp/test/fixture.test.ts) reads this file (foundry.config.json mcp.fixture) and runs every entry against Sterling's server: by direct call, through the protocol, and over stdio against the built file. Foundry's framework tests cover what is true of any design system. $from names the test each entry came from (S = mcp/test/server.test.ts, T = tools.test.ts, numbered in file order, before stage 1.5.2c).",
   "server": {
     "$from": "S1, S7, T1",
     "name": "sterling",

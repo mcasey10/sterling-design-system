@@ -2,7 +2,7 @@
 // (Foundry's) reads this module, named in foundry.config.json `ai.content`, and writes no sentence of its own:
 // every description, note and instruction in ai/ and llms.txt is here.
 
-import type { AiContent } from "../foundry/format/ai";
+import type { AiContent } from "@mcasey10/foundry/format/ai";
 import { COMPONENTS } from "../definitions/components";
 import { CONTRACT } from "../definitions/contract";
 import { ICON_DOC, docFor, storybookDocsId, storybookDocsUrl } from "../definitions/docRegistry";

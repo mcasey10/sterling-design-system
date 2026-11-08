@@ -1,5 +1,5 @@
 // Sterling's generated documentation: for each file, what docs:sync writes into it, in order (the format and the
-// engine: foundry/docs/types.ts, foundry/docs/sync.ts). Named in foundry.config.json `docs.sync`.
+// engine: @mcasey10/foundry/docs/types.ts, @mcasey10/foundry/docs/sync.ts). Named in foundry.config.json `docs.sync`.
 //   README.md                 the Start here table, from AUDIENCES in definitions/audiences.ts (the website's matrix),
 //                             the component and icon counts ("24 components and 20 icons"), and the contrast pair
 //                             count ("124 pairs, each in Light and Dark")
@@ -12,9 +12,9 @@
 import { AUDIENCES, HOW, NO_SETUP } from "../definitions/audiences";
 import { mcpServer } from "../definitions/setup";
 import { DEMO_PAGE_URL, INSTALL_PACKAGE_URL, MCP_SETUP_URL, REPOSITORY_URL, WEBSITE_URL } from "../definitions/site";
-import { audienceMarkdown, type Matrix } from "../foundry/site/render/audiences";
-import { setupMarkdown } from "../foundry/site/render/setup";
-import type { DocsFile } from "../foundry/docs/types";
+import { audienceMarkdown, type Matrix } from "@mcasey10/foundry/site/render/audiences";
+import { setupMarkdown } from "@mcasey10/foundry/site/render/setup";
+import type { DocsFile } from "@mcasey10/foundry/docs/types";
 
 const MATRIX: Matrix = { audiences: AUDIENCES, how: HOW, noSetup: NO_SETUP };
 

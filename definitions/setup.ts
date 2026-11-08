@@ -20,11 +20,11 @@
 //
 // Text may use `backticks` for code.
 
-import type { Prerequisite, SetupBlock, Step } from "../foundry/format/setup";
+import type { Prerequisite, SetupBlock, Step } from "@mcasey10/foundry/format/setup";
 import { INSTALL_PACKAGE_URL, MCP_SERVER_DOWNLOAD_URL, MCP_SETUP_URL, STORYBOOK_URL, packageUrl, repositoryFileUrl } from "./site";
 
 /** The format's types (Foundry's), for the blocks below. */
-export type { Choice, Part, Prerequisite, SetupBlock, Step } from "../foundry/format/setup";
+export type { Choice, Part, Prerequisite, SetupBlock, Step } from "@mcasey10/foundry/format/setup";
 
 const ANY_TERMINAL = "Any terminal: PowerShell on Windows, Terminal on macOS, or the terminal in your editor. No administrator rights needed.";
 const NODE: Prerequisite = {

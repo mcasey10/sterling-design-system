@@ -2,7 +2,7 @@
 // Generates variables, text styles, and pages from tokens/tokens.json. Safe to rerun.
 //
 // Menu commands (Plugins → Development → Sterling):
-//   • Build library — variables, text styles, and every library page (foundry/plugin/library/buildLibrary.ts).
+//   • Build library — variables, text styles, and every library page (@mcasey10/foundry/plugin/library/buildLibrary.ts).
 //   • Build example — the loan-pooling example page, from an existing library; never writes to
 //     variables, styles, or library pages (example/loan-pooling/buildExample.ts).
 //
@@ -12,8 +12,8 @@
 // This file is Sterling's registry: what runPlugin gets from Sterling. foundry.config.json gives the names (only the
 // keys imported here are bundled); the page builders below run in this order, and each names its page in figma.pages.
 
-import { runPlugin } from "../../foundry/plugin/main";
-import type { PluginSetup, LibraryPage } from "../../foundry/plugin/core/setup";
+import { runPlugin } from "@mcasey10/foundry/plugin/main";
+import type { PluginSetup, LibraryPage } from "@mcasey10/foundry/plugin/core/setup";
 import { designSystem, tokens as tokenModel, figma as figmaConfig } from "../../foundry.config.json";
 import tokens from "../../tokens/tokens.json";
 import { VERSION } from "./meta";

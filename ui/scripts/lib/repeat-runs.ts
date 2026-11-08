@@ -3,7 +3,7 @@
 // wide at 2x), copied into site/ by the page modules (content/site/). The alt texts were written with the pictures.
 
 import { AI_PAGE_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, RUNS_PAGE_URL, TWO_BUILDS_URL, repositoryFileUrl, repositoryFolderUrl } from "../../../definitions/site";
-import { esc } from "../../../foundry/site/shell.mjs";
+import { esc } from "@mcasey10/foundry/site/shell.mjs";
 
 /** Where the pictures are kept in the repository. */
 export const RUNS_IMAGES = "docs/demo/runs/images";

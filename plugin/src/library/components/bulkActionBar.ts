@@ -5,11 +5,11 @@
 // one boolean per toggleable action. Action buttons are exposed instances, so their labels can be edited
 // from the bar instance.
 
-import { Kit, color, density, space, configureFrame } from "../../../../foundry/plugin/core/helpers";
+import { Kit, color, density, space, configureFrame } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ensureComponent, ensureFrame, ensureInstance, ensureText, ensureProp, prune, reference, setProps, variantOf,
-} from "../../../../foundry/plugin/core/ensure";
-import type { IconIndex } from "../../../../foundry/plugin/library/icons";
+} from "@mcasey10/foundry/plugin/core/ensure";
+import type { IconIndex } from "@mcasey10/foundry/plugin/library/icons";
 import { describe } from "../../../../definitions/docRegistry";
 import { defaultText, propertyDef } from "../../../../definitions/components";
 

@@ -7,8 +7,8 @@ import { tokens, COLLECTIONS, entries, resolveColor, aliasTarget, ModeValues, Te
 import {
   Kit, v, color, space, density, size, frame, append, text, rect, bindFill, bindStroke, bindRadius, setNum, pinMode,
   pinModes, takeOver,
-} from "../../../../foundry/plugin/core/helpers";
-import { created, updated } from "../../../../foundry/plugin/core/log";
+} from "@mcasey10/foundry/plugin/core/helpers";
+import { created, updated } from "@mcasey10/foundry/plugin/core/log";
 
 const ROOT = "Foundations";
 

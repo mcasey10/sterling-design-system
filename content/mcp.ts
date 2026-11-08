@@ -3,7 +3,7 @@
 // texts that name Sterling's things. The server's code (Foundry's) reads it, named in foundry.config.json
 // `mcp.profile`, and the build bundles it into the released file.
 
-import type { McpProfile } from "../foundry/format/mcp";
+import type { McpProfile } from "@mcasey10/foundry/format/mcp";
 
 const list = (names: string[]) => names.join(", ");
 

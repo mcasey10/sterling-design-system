@@ -3,12 +3,12 @@
 // just color. Loading replaces the value with a skeleton bar and says "Loading…"; it looks the same for both Statuses.
 // Properties: Label, Value, Detail (text), Show progress (boolean). Padding and gap follow Density (card/padding, card/gap).
 
-import { Kit, size, color, space, density, configureFrame, setSize, bindFill, bindRadius, rect, truncate, untruncate } from "../../../../foundry/plugin/core/helpers";
+import { Kit, size, color, space, density, configureFrame, setSize, bindFill, bindRadius, rect, truncate, untruncate } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, tintIcon, reference, defineProp,
   variantAxes,
-} from "../../../../foundry/plugin/core/ensure";
-import type { IconIndex } from "../../../../foundry/plugin/library/icons";
+} from "@mcasey10/foundry/plugin/core/ensure";
+import type { IconIndex } from "@mcasey10/foundry/plugin/library/icons";
 import { describe } from "../../../../definitions/docRegistry";
 
 const WIDTH = 220;

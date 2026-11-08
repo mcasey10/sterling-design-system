@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { type ComponentName, componentDef } from "../../../definitions/components";
 import { docFor } from "../../../definitions/docRegistry";
 import { ICON_NAMES } from "../components/Icon";
-import { CSS_STATES, DISABLED, REST, propName, stateParts } from "../../../foundry/targets/react/parity";
+import { CSS_STATES, DISABLED, REST, propName, stateParts } from "@mcasey10/foundry/targets/react/parity";
 import { textClass } from "../tokens";
 import "./stories.css";
 

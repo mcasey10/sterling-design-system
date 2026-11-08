@@ -1,12 +1,12 @@
 // The live example (example/index.html): Examples › Pool loans from the built Storybook, without Storybook's wrapper,
 // under a slim bar (check:site fails if the story is gone from storybook/index.json), with Open Graph tags for link
-// previews. A page module (foundry/site/types.ts), listed in pages.ts.
+// previews. A page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { DEMO_PAGE_URL, EXAMPLE_PAGE_URL, RUNS_PAGE_URL, TWO_BUILDS_URL } from "../../definitions/site";
-import { esc, renderFramePage } from "../../foundry/site/shell.mjs";
-import { FRAME_THEME_JS } from "../../foundry/site/render/frame";
-import { local } from "../../foundry/site/render/text";
-import type { PageModule, SiteContext } from "../../foundry/site/types";
+import { esc, renderFramePage } from "@mcasey10/foundry/site/shell.mjs";
+import { FRAME_THEME_JS } from "@mcasey10/foundry/site/render/frame";
+import { local } from "@mcasey10/foundry/site/render/text";
+import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 
 /** Examples › Pool loans in Storybook. check:site fails if the built Storybook has no story with this id. */
 export const EXAMPLE_STORY_ID = "examples-pool-loans--pool-loans";

@@ -1,7 +1,7 @@
 // The words of Sterling's token reference (site/tokens/index.html), which Foundry's tokens:site builds from the token
-// file. Named in foundry.config.json `site.tokenSite`. The format: TokenSiteCopy in foundry/site/types.ts.
+// file. Named in foundry.config.json `site.tokenSite`. The format: TokenSiteCopy in @mcasey10/foundry/site/types.ts.
 
-import type { TokenSiteCopy } from "../../foundry/site/types";
+import type { TokenSiteCopy } from "@mcasey10/foundry/site/types";
 
 const copy: TokenSiteCopy = {
   title: "Sterling tokens",

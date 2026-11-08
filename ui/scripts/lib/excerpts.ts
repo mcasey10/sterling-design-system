@@ -1,6 +1,6 @@
 // Sterling's excerpts for the website's AI page: one component, Chip/Status, followed from Sterling's sources to code
 // an AI tool wrote. Every excerpt is read from the real file when the site builds, with the selectors in
-// foundry/site/excerpts.ts (the engine): this file holds only Sterling's choices: the component, token and pattern
+// @mcasey10/foundry/site/excerpts.ts (the engine): this file holds only Sterling's choices: the component, token and pattern
 // followed, what each step shows, the commit the screen was delivered in, and how the MCP exchange is shortened.
 // The code excerpts (step 7) are read from the commit the screen was delivered in, and must be identical in the
 // current files: the page says the lines are as delivered. That needs the repository's history (a CI checkout
@@ -10,9 +10,9 @@
 
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderLlmsTxt } from "../../../foundry/ai/llms.mjs";
-import type { Exchange } from "../../../foundry/site/exchange";
-import { asDelivered, codeSymbol, fail, findOne, readText, runExcerpts, shortJson, someLines, stringify, tsEntry, type Excerpt, type Shape } from "../../../foundry/site/excerpts";
+import { renderLlmsTxt } from "@mcasey10/foundry/ai/llms.mjs";
+import type { Exchange } from "@mcasey10/foundry/site/exchange";
+import { asDelivered, codeSymbol, fail, findOne, readText, runExcerpts, shortJson, someLines, stringify, tsEntry, type Excerpt, type Shape } from "@mcasey10/foundry/site/excerpts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const read = (path: string) => readText(root, path);

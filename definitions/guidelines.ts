@@ -10,13 +10,13 @@
 // plugin/src/library/pages/guidelines.ts and patterns.ts. Text there is found by position, so keep the
 // order of do / don't pairs and steps in step with those files.
 
-// The format (DoDont, Guideline, PatternDoc) and sentence() are Foundry's (foundry/format/guidelines.ts); the names
+// The format (DoDont, Guideline, PatternDoc) and sentence() are Foundry's (@mcasey10/foundry/format/guidelines.ts); the names
 // here are Sterling's sections and patterns.
 
 import { ICON_DOC } from "./docRegistry";
 import type { GuidelineSection, PatternName } from "./docRegistry";
-import type * as Format from "../foundry/format/guidelines";
-import { sentence } from "../foundry/format/guidelines";
+import type * as Format from "@mcasey10/foundry/format/guidelines";
+import { sentence } from "@mcasey10/foundry/format/guidelines";
 
 export { sentence };
 export type DoDont = Format.DoDont;

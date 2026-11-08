@@ -1,5 +1,5 @@
 {
-  "$schema": "foundry/config/schema.json",
+  "$schema": "node_modules/@mcasey10/foundry/config/schema.json",
   "format": 1,
   "designSystem": {
     "name": "Sterling",
@@ -185,8 +185,7 @@
       "restricted": { "argument": "--restricted", "environment": "STERLING_RESTRICTED_TERMS",
                       "allowedIn": ["plugin/src/example/loan-pooling/loanData.ts"] },
       "paths": { "allowedIn": ["definitions/setup.ts", "demo/kit.local.example.json", "mcp/README.md",
-                               "foundry/release/demo-kit.mjs", "foundry/checks/replay-record.mjs",
-                               "demo/scoring/audit-transcript.mjs", "foundry/release/demo-extract.ts", "foundry/lib/chrome.mjs"],
+                               "demo/scoring/audit-transcript.mjs"],
                  "allowedFolders": { "argument": "--allowed-folders", "environment": "STERLING_ALLOWED_FOLDERS" },
                  "userName": { "argument": "--user-name", "environment": "STERLING_USER_NAME" } }
     },

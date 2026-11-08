@@ -1,12 +1,12 @@
 // The coded components, by their Figma name: the React component and its source file. A component is added
 // here when it is built; `npm run check:parity` compares every entry with definitions/components.ts and fails
 // if any defined component isn't coded. A component's props follow from its definition and its entry in
-// definitions/contract.ts (the React mapping is reactProps in foundry/targets/react/mapping.ts).
+// definitions/contract.ts (the React mapping is reactProps in @mcasey10/foundry/targets/react/mapping.ts).
 // Icons (Icon/<name>) have no properties, so they have no definition and no entry: <Icon name> takes any
 // name in definitions/icons.ts.
 // `component` is the name the source file exports: one file can export several components (Menu.tsx).
 
-import type { ReactComponent } from "../../../foundry/targets/react/mapping";
+import type { ReactComponent } from "@mcasey10/foundry/targets/react/mapping";
 
 export const CODED: Record<string, ReactComponent> = {
   "Controls/Button": { component: "Button", source: "src/components/Button.tsx" },

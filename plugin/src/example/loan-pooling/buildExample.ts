@@ -2,14 +2,14 @@
 // variables, text styles, and components without changing them, so run "Build library" first.
 // Then runs the link check on the example page and the example checks (data and action triggers).
 
-import { useStrokeScale, ensurePage, followLinkStyles, linkInstanceProblems } from "../../../../foundry/plugin/core/helpers";
-import { loadKit, loadComponentsPage } from "../../../../foundry/plugin/library/libraryLoader";
+import { useStrokeScale, ensurePage, followLinkStyles, linkInstanceProblems } from "@mcasey10/foundry/plugin/core/helpers";
+import { loadKit, loadComponentsPage } from "@mcasey10/foundry/plugin/library/libraryLoader";
 import { loadLibrary } from "../../library/loadLibrary";
-import { report, warn } from "../../../../foundry/plugin/core/log";
-import { snapshotInstances, compareInstances } from "../../../../foundry/plugin/core/linkCheck";
+import { report, warn } from "@mcasey10/foundry/plugin/core/log";
+import { snapshotInstances, compareInstances } from "@mcasey10/foundry/plugin/core/linkCheck";
 import { buildLoanExample, EXAMPLE_PAGE } from "./loanPooling";
 import { CHECK_FAILED } from "./checks";
-import type { BuildResult } from "../../../../foundry/plugin/core/setup";
+import type { BuildResult } from "@mcasey10/foundry/plugin/core/setup";
 
 export async function buildExample(): Promise<BuildResult> {
   const kit = await loadKit();

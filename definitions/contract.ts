@@ -1,7 +1,7 @@
 // What each component takes and reports in code beyond its Figma definition (definitions/components.ts):
 // the state inputs, the properties with no counterpart in code, and the inputs, events and slots that have no
 // Figma property. Target-neutral names: a code target maps them to its own (the React mapping is
-// `reactProps` in foundry/targets/react/mapping.ts: an event `remove` is the prop `onRemove`, the default slot is
+// `reactProps` in @mcasey10/foundry/targets/react/mapping.ts: an event `remove` is the prop `onRemove`, the default slot is
 // `children`).
 // Read by the AI export and `npm run check:parity`. Nothing the sterling-ui package or the Figma plugin builds
 // imports this file, so neither can change when it does.

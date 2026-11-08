@@ -11,14 +11,14 @@
 //     entry under Guidelines › Component usage in the Figma file, or its Docs page in Storybook. Set docs to
 //     send one component somewhere else.
 // Components whose names start with "_" (demo and example components) aren't published and need no entry.
-// The format (the types) and the helpers that read it are Foundry's (foundry/format/docs.ts); this file narrows the
+// The format (the types) and the helpers that read it are Foundry's (@mcasey10/foundry/format/docs.ts); this file narrows the
 // section and pattern names to Sterling's and re-exports the helpers, so their importers are unchanged.
 
 import { STORYBOOK_URL } from "./pluginAddresses";
-import type * as Docs from "../foundry/format/docs";
-import { storybookDocsUrlAt } from "../foundry/format/docs";
+import type * as Docs from "@mcasey10/foundry/format/docs";
+import { storybookDocsUrlAt } from "@mcasey10/foundry/format/docs";
 
-export { storybookDocsId, isPublished, targetLabel, targetFrameName, isOneSentence } from "../foundry/format/docs";
+export { storybookDocsId, isPublished, targetLabel, targetFrameName, isOneSentence } from "@mcasey10/foundry/format/docs";
 
 /** Sections of the Guidelines page; each is a frame named "Guideline/<section>". */
 export type GuidelineSection =

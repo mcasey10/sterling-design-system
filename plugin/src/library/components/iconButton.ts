@@ -4,12 +4,12 @@
 // icon-only button can never show a visible label; it exists for the properties panel and Dev Mode.
 // Danger uses status/critical (destructive row actions such as delete), never finance/sell.
 
-import { Kit, color, density, space, configureFrame, setSize } from "../../../../foundry/plugin/core/helpers";
+import { Kit, color, density, space, configureFrame, setSize } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureInstance, ensureText, prune, tintIcon, reference, ensureFocusRing, defineProp,
   variantAxes,
-} from "../../../../foundry/plugin/core/ensure";
-import type { IconIndex } from "../../../../foundry/plugin/library/icons";
+} from "@mcasey10/foundry/plugin/core/ensure";
+import type { IconIndex } from "@mcasey10/foundry/plugin/library/icons";
 import { describe } from "../../../../definitions/docRegistry";
 import { propertyDef } from "../../../../definitions/components";
 

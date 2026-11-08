@@ -1,10 +1,10 @@
 // Finds Sterling's components on the Components page without modifying them, for "Build example": its read-only
-// view of the library (foundry/plugin/library/libraryLoader.ts).
+// view of the library (@mcasey10/foundry/plugin/library/libraryLoader.ts).
 
 import type { Library } from "./pages/componentsPage";
-import type { IconIndex } from "../../../foundry/plugin/library/icons";
-import { findComponent, findComponentSet } from "../../../foundry/plugin/core/ensure";
-import { MissingKitError } from "../../../foundry/plugin/library/libraryLoader";
+import type { IconIndex } from "@mcasey10/foundry/plugin/library/icons";
+import { findComponent, findComponentSet } from "@mcasey10/foundry/plugin/core/ensure";
+import { MissingKitError } from "@mcasey10/foundry/plugin/library/libraryLoader";
 
 /** Finds Sterling's components on the Components page without modifying them. */
 export function loadLibrary(page: PageNode): Library {

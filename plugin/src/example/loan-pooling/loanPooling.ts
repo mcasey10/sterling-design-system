@@ -10,15 +10,15 @@
 //   • "About this example": brief, workflows, rules, filter model, steps, assumptions. Rebuilt each run.
 // The workflow, rules and counts are defined in loanData.ts; see the header comment there.
 
-import { Kit, size, color, space, configureFrame, pinModes, setSize, takeOver, frame, text, pluginKey } from "../../../../foundry/plugin/core/helpers";
+import { Kit, size, color, space, configureFrame, pinModes, setSize, takeOver, frame, text, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ensureFrame, ensureInstance, ensureText, ensureComponentSet, setProps, tintIcon, variantOf, nested, prune,
-} from "../../../../foundry/plugin/core/ensure";
+} from "@mcasey10/foundry/plugin/core/ensure";
 import { SCREEN_WIDTH, SCREEN_HEIGHT, columnSpan, kitLayoutGrid, hasKitGrid } from "../../layout";
 import { rowSpec, buildGrid, gridWidth } from "../../library/components/grid";
 import { buildBulkActionBar, BarSpec } from "../../library/components/bulkActionBar";
 import { DESCRIPTION_MENU_WIDTH } from "../../library/components/menu";
-import { para, docSection, definitions, steps, stageDiagram, docTable, flowDiagram, badgeSteps } from "../../../../foundry/plugin/core/docBlocks";
+import { para, docSection, definitions, steps, stageDiagram, docTable, flowDiagram, badgeSteps } from "@mcasey10/foundry/plugin/core/docBlocks";
 import type { Library } from "../../library/pages/componentsPage";
 import { toolbar, filterPanel, viewMenu, card, linkRow } from "../../library/compositions";
 import {
@@ -29,7 +29,7 @@ import {
 } from "./loanData";
 import { checkData, checkActionTriggers, checkGridLayout, checkAnnotations } from "./checks";
 import { applyAnnotations } from "./annotations";
-import { created, updated, warn } from "../../../../foundry/plugin/core/log";
+import { created, updated, warn } from "@mcasey10/foundry/plugin/core/log";
 
 const WIDTH = SCREEN_WIDTH;
 const HEIGHT = SCREEN_HEIGHT;

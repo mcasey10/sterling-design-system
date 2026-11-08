@@ -9,9 +9,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "data": "node ../foundry/bin/foundry.mjs mcp:build --data-only",
-    "build": "node ../foundry/bin/foundry.mjs mcp:build",
-    "typecheck": "npm run data && node ../foundry/bin/foundry.mjs mcp:typecheck",
-    "test": "npm run build && node ../foundry/bin/foundry.mjs mcp:test"
+    "data": "foundry mcp:build --data-only",
+    "build": "foundry mcp:build",
+    "typecheck": "npm run data && foundry mcp:typecheck",
+    "test": "npm run build && foundry mcp:test"
   }
 }

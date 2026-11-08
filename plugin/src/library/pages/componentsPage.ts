@@ -2,10 +2,10 @@
 // frame, sections, and component sets are matched by name and updated in place so
 // instances used elsewhere stay linked and keep their overrides.
 
-import { Kit, color, space, pinModes, pluginKey, configureFrame, frame, text, setSize, density } from "../../../../foundry/plugin/core/helpers";
+import { Kit, color, space, pinModes, pluginKey, configureFrame, frame, text, setSize, density } from "@mcasey10/foundry/plugin/core/helpers";
 import { numericColumnWidth } from "../../../../definitions/grid";
-import { ensureFrame, ensureText, ensureComponentSet, variantOf, setProps, prune } from "../../../../foundry/plugin/core/ensure";
-import { buildIcons, IconIndex } from "../../../../foundry/plugin/library/icons";
+import { ensureFrame, ensureText, ensureComponentSet, variantOf, setProps, prune } from "@mcasey10/foundry/plugin/core/ensure";
+import { buildIcons, IconIndex } from "@mcasey10/foundry/plugin/library/icons";
 import { buttonSpec } from "../components/button";
 import { statusChipSpec } from "../components/statusChip";
 import { checkboxSpec } from "../components/checkbox";
@@ -23,7 +23,7 @@ import { filterChipSpec } from "../components/filterChip";
 import { summaryMetricSpec } from "../components/summaryMetric";
 import { textInputSpec, selectSpec } from "../components/inputs";
 import { tokens } from "../../tokens";
-import { created } from "../../../../foundry/plugin/core/log";
+import { created } from "@mcasey10/foundry/plugin/core/log";
 import { describe, docFor, targetLabel } from "../../../../definitions/docRegistry";
 
 const ROOT = "Components";

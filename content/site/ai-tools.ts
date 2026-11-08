@@ -2,7 +2,7 @@
 // AI tool wrote, in seven steps, with excerpts read from the real files (ui/scripts/lib/excerpts.ts) and a real
 // exchange with the built MCP server (EXCHANGE, made by Foundry's mcp/exchange.mjs); the overview diagram
 // (docs/diagrams/ai-layer.svg, and .dark.svg); and the MCP setup block. Its excerpts are what check:excerpts checks. A
-// page module (foundry/site/types.ts), listed in pages.ts.
+// page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { mcpServer } from "../../definitions/setup";
 import { AI_FILES_URL, DEMO_PAGE_URL, LLMS_TXT_URL, RELEASES_URL, REPOSITORY_URL, RUNS_PAGE_URL, commitUrl, historyUrl } from "../../definitions/site";
@@ -10,16 +10,16 @@ import {
   DELIVERED, DELIVERED_FOLDER, codeExcerpts, componentsJsonExcerpt, excerptProblems, exchangeExcerpts, llmsExcerpt, patternExcerpt,
   sourceExcerpts, tokenExcerpt,
 } from "../../ui/scripts/lib/excerpts";
-import { mcpExchange, type Exchange, type ExchangeRequest } from "../../foundry/site/exchange";
-import type { Excerpt } from "../../foundry/site/excerpts";
-import { esc, renderPage } from "../../foundry/site/shell.mjs";
-import { cssRules } from "../../foundry/site/render/css";
-import { DIAGRAM_CSS, diagramFiles } from "../../foundry/site/render/diagram";
-import { EXCERPT_CSS, code, excerpt as renderExcerpt } from "../../foundry/site/render/excerpt";
-import { PROMPT_CSS, SETUP_CSS, setupHtml } from "../../foundry/site/render/setup";
-import { STEPPER_CSS, STEPS_CSS, STEPS_JS, stepItem, type Step } from "../../foundry/site/render/stepper";
-import { local } from "../../foundry/site/render/text";
-import type { PageModule, SiteContext } from "../../foundry/site/types";
+import { mcpExchange, type Exchange, type ExchangeRequest } from "@mcasey10/foundry/site/exchange";
+import type { Excerpt } from "@mcasey10/foundry/site/excerpts";
+import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
+import { cssRules } from "@mcasey10/foundry/site/render/css";
+import { DIAGRAM_CSS, diagramFiles } from "@mcasey10/foundry/site/render/diagram";
+import { EXCERPT_CSS, code, excerpt as renderExcerpt } from "@mcasey10/foundry/site/render/excerpt";
+import { PROMPT_CSS, SETUP_CSS, setupHtml } from "@mcasey10/foundry/site/render/setup";
+import { STEPPER_CSS, STEPS_CSS, STEPS_JS, stepItem, type Step } from "@mcasey10/foundry/site/render/stepper";
+import { local } from "@mcasey10/foundry/site/render/text";
+import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 
 /** What step 6 shows: the description of get_component as a client reads it, then two calls, in order. */
 const EXCHANGE: ExchangeRequest = {

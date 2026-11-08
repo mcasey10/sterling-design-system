@@ -8,18 +8,18 @@
 
 import {
   Kit, color, space, frame, rect, bindFill, text, pinModes, takeOver, setSize, density,
-} from "../../../../foundry/plugin/core/helpers";
+} from "@mcasey10/foundry/plugin/core/helpers";
 import { GUIDELINES_PAGE } from "./names";
 import { numericColumnWidth } from "../../../../definitions/grid";
 import type { PatternName } from "../../../../definitions/docRegistry";
-import { para, definitions, steps } from "../../../../foundry/plugin/core/docBlocks";
-import { variantOf, setProps, nested } from "../../../../foundry/plugin/core/ensure";
+import { para, definitions, steps } from "@mcasey10/foundry/plugin/core/docBlocks";
+import { variantOf, setProps, nested } from "@mcasey10/foundry/plugin/core/ensure";
 import { GENERIC_DATA } from "../components/grid";
 import type { Library } from "./componentsPage";
 import { toolbar, filterPanel, viewMenu, dialogBody, FilterField, ViewGroup } from "../compositions";
 import { DESCRIPTION_MENU_WIDTH } from "../components/menu";
 import { patternDoc, type PatternDoc } from "../../../../definitions/guidelines";
-import { created, updated } from "../../../../foundry/plugin/core/log";
+import { created, updated } from "@mcasey10/foundry/plugin/core/log";
 
 const ROOT = "Patterns";
 const NOTES_MAX_WIDTH = 480;
