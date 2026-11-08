@@ -8,7 +8,6 @@
     "strict": true,
     "noEmit": true,
     "allowJs": true,
-    "maxNodeModuleJsDepth": 10,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "skipLibCheck": true,

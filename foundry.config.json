@@ -184,9 +184,7 @@
       "banned": { "argument": "--banned", "environment": "STERLING_BANNED_TERMS" },
       "restricted": { "argument": "--restricted", "environment": "STERLING_RESTRICTED_TERMS",
                       "allowedIn": ["plugin/src/example/loan-pooling/loanData.ts"] },
-      "paths": { "allowedIn": ["definitions/setup.ts", "demo/kit.local.example.json", "mcp/README.md",
-                               "demo/scoring/audit-transcript.mjs"],
-                 "allowedFolders": { "argument": "--allowed-folders", "environment": "STERLING_ALLOWED_FOLDERS" },
+      "paths": { "allowedFolders": { "argument": "--allowed-folders", "environment": "STERLING_ALLOWED_FOLDERS" },
                  "userName": { "argument": "--user-name", "environment": "STERLING_USER_NAME" } }
     },
     "plugin": { "manifest": "plugin/manifest.json" }
@@ -210,8 +208,7 @@
                  "image": "docs/images/example-pool-loans.png", "imageAs": "design/pool-loans.png",
                  "out": "demo/kit", "localSettings": "demo/kit.local.json", "localExample": "demo/kit.local.example.json",
                  "tarballPlaceholder": "STERLING_UI_TARBALL", "readme": "demo/README.md" },
-    "replay": { "record": "docs/demo/session.json", "prompt": "demo/prompt.md",
-                "label": "As the MCP server answered on 2026-10-14, a pre-release build of Sterling 1.2",
-                "about": "The Pool loans demo session, as the website's replay page (/demo/) shows it: the request, each call to Sterling's MCP server with its answer shortened, and the session's own notes. Extracted from the session's transcript by ui/scripts/demo-extract.ts; checked by npm run check:demo-session. All data in it is fictional." }
+    "replay": { "record": "docs/demo/session.json", "content": "content/replay.ts",
+                "label": "As the MCP server answered on 2026-10-14, a pre-release build of Sterling 1.2" }
   }
 }

@@ -29,6 +29,9 @@
     "check:interactions": "npm --prefix ui run check:interactions",
     "check:release-date": "foundry check:release-date",
     "check:demo-session": "foundry check:demo-session",
+    "check:terms": "foundry check:terms",
+    "check:paths": "foundry check:paths",
+    "check:plugin": "foundry check:plugin",
     "docs:sync": "npm --prefix ui run docs:sync",
     "check:docs-sync": "npm --prefix ui run check:docs-sync",
     "diagrams": "foundry diagrams",
@@ -39,6 +42,6 @@
     "check:decks": "npm --prefix ui run check:decks --"
   },
   "devDependencies": {
-    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.1"
+    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.2"
   }
 }
