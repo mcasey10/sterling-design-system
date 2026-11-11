@@ -24,9 +24,10 @@ A design system only helps if teams use it, and use it correctly. Sterling is se
   for a description and a documentation link, Figma and code for the same variants and properties, the code for
   raw values where a token belongs, every story and website page for accessibility, and the files for AI tools
   against their sources. A team building with Sterling inherits those checks instead of writing them.
-- **One source of truth.** The tokens, the component definitions, and the guidance are written once. The Figma
-  library, the website, and the files for AI tools are generated from them, and the React components follow them,
-  so a decision made once reaches every one of them, and automated checks fail if they drift apart.
+- **One source of truth.** The tokens, the component definitions, and the guidance are written once. A plugin
+  builds the Figma library from them, the website and the files for AI tools are generated from them, and the
+  React components follow them, so a decision made once reaches every one of them, and automated checks fail if
+  they drift apart.
 
 ## What 1.2 adds
 
@@ -86,7 +87,7 @@ page:
 
 **Kept to the kit.** The session had to learn Sterling only from the package and the MCP server, so it started
 with only the kit's MCP server, and its settings denied the web, the Figma servers, and this repository. Its
-transcript, read afterwards with `scripts/demo-transcript.mjs`, shows no other MCP server, nothing from the web,
+transcript, read afterwards with Foundry's `demo:transcript` command, shows no other MCP server, nothing from the web,
 and no file outside the kit read or written.
 
 **What the session could and couldn't see.** It could see the design picture, which it read as an image. It

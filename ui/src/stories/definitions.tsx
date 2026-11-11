@@ -119,7 +119,7 @@ export function AllVariants<P>({
 }: {
   component: ComponentName;
   render: (props: P) => ReactNode;
-  /** Props for the State parts the component expresses with its own props (see `stateProps` in src/parity/coded.ts). */
+  /** Props for the State parts the component expresses with its own props (see `stateProps` above, and the component's `stateInputs` in definitions/contract.ts). */
   states?: Record<string, object>;
   className?: string;
 }) {

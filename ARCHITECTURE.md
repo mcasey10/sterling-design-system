@@ -49,7 +49,14 @@ sterling-design-system/
 ├── CHANGELOG.md            Every release, starting at 1.0.0
 ├── CLAUDE.md               Rules for Claude Code when working in this repo
 ├── LICENSE, LICENSE-docs.md   MIT for code; CC BY 4.0 for documentation and design content
-├── package.json            Repo version (the single source of the version number) and scripts
+├── package.json            Repo version (the single source of the version number), scripts, and the one
+│                           dev dependency, Foundry (@mcasey10/foundry), which holds the commands, the
+│                           checks, and the plugin's machinery (see Foundry's author guide,
+│                           docs/author-guide.md in Foundry)
+├── foundry.config.json     What Foundry's commands need to know about Sterling: collections, pages,
+│                           website, AI export, MCP server, React target, checks, release
+├── content/                Sterling's words for what Foundry writes: the AI export, the MCP server's
+│                           profile, the generated parts of docs, the website's pages
 │
 ├── tokens/
 │   └── tokens.json         SOURCE OF TRUTH: primitives, semantic colors (Light/Dark), spacing,
@@ -71,30 +78,23 @@ sterling-design-system/
 │   ├── manifest.json       Plugin name ("Sterling"), menu commands, no network access
 │   ├── package.json        build / watch / typecheck
 │   └── src/
-│       ├── main.ts         Entry point: runs "Build library" or "Build example"
-│       ├── core/           Shared machinery, no design content
-│       │   ├── meta.ts           Name, tagline, and version (read from package.json)
-│       │   ├── tokens.ts         Reads tokens.json
-│       │   ├── variables.ts      Creates/updates variable collections
-│       │   ├── textStyles.ts     Creates/updates text styles
-│       │   ├── helpers.ts        Binds fills, strokes, spacing to variables; text; truncation rules
-│       │   ├── ensure.ts         "Update in place" builders (the reason instances stay linked)
-│       │   ├── docBlocks.ts      Paragraphs, tables, do/don't pairs, diagrams for doc pages
-│       │   ├── layout.ts         1440 × 900 screen, 12-column grid
-│       │   ├── linkCheck.ts      Before/after check that instances stay linked
-│       │   └── log.ts            The run report (created / updated / warnings)
+│       ├── main.ts         Entry point: hands Foundry's runPlugin Sterling's config, tokens, tables,
+│       │                   and page builders; runs "Build library" or "Build example"
+│       ├── meta.ts         Name, tagline, and version (read from package.json)
+│       ├── tokens.ts       Reads tokens.json
+│       ├── layout.ts       1440 × 900 screen, 12-column grid
+│       │                   The shared machinery is Foundry's (@mcasey10/foundry/plugin/): variables, text
+│       │                   styles, the "update in place" builders, the link check, the run report, Build
+│       │                   library, the library loader, documentation links, the library checks, and the
+│       │                   Icon/* components; see Foundry's author guide, "The Figma plugin"
 │       ├── library/        Everything that is Sterling itself
-│       │   ├── buildLibrary.ts   Runs the library build in order
-│       │   ├── libraryLoader.ts  Reads an existing library without changing it (used by Build example)
-│       │   ├── docLinks.ts       Turns registry targets into documentation links (after docs pages are drawn)
-│       │   ├── checks.ts         Library checks (components match their definitions, component and
-│       │   │                     variable documentation, hidden Primitives, grid layout)
+│       │   ├── checkRows.ts      Sterling's rows of the library checks (link text, grid layout)
+│       │   ├── loadLibrary.ts    Finds Sterling's components without changing them (used by Build example)
 │       │   ├── compositions.ts   Reusable layouts used by Patterns and the example
 │       │   │                     (filter panel, view toolbar, view menu, card, link row)
-│       │   ├── icons.ts          Draws each glyph in definitions/icons.ts as an Icon/* component
 │       │   ├── components/       One file per component (button.ts, grid.ts, inputs.ts, …)
 │       │   └── pages/            cover, readme, foundations, components, guidelines,
-│       │                         patterns, template, componentArchitecture
+│       │                         patterns, template, componentArchitecture, and names.ts
 │       └── example/
 │           └── loan-pooling/     Everything for the example, nothing else imports it
 │               ├── buildExample.ts   Runs the example build
@@ -106,9 +106,8 @@ sterling-design-system/
 ├── ui/                     Sterling in code: React components documented in Storybook
 │   ├── .storybook/         Storybook setup: token CSS, Theme and Density toolbar, accessibility
 │   │                       checks, forced hover / focus / pressed states
-│   ├── scripts/check-parity.ts   Every defined component is coded and follows definitions/components.ts
-│   ├── scripts/check-css.mjs     No raw values in the coded layer's CSS
-│   ├── scripts/check-a11y.mjs    axe on every story in every color mode (headless Chrome)
+│   ├── scripts/            Sterling's own scripts (the demo data, the AI page's excerpts); the checks
+│   │                       (check:parity, check:css, check:a11y, …) are Foundry commands
 │   └── src/
 │       ├── tokens.ts         Reads tokens/tokens.json for the Foundations pages and the toolbar
 │       ├── styles/           base.css, fonts.css (Inter 3.19, the version Figma renders), and
@@ -119,27 +118,20 @@ sterling-design-system/
 │       │                     Button.stories.tsx); props are typed from definitions/components.ts
 │       ├── stories/          What every story takes from the definitions: Docs text, controls,
 │       │                     and the "All variants" grid
-│       └── parity/           How a definition maps to code (parity.ts) and the coded components (coded.ts)
+│       └── parity/           The coded components (coded.ts); how a definition maps to code is
+│                             Foundry's (@mcasey10/foundry/targets/react/)
 │
-├── scripts/                Node scripts (no Figma needed)
-│   ├── contrast-check.mjs     WCAG check of every text/background pair (Light and Dark)
-│   ├── check-tokens.mjs       Every published token has a description; versions agree
-│   ├── build-token-css.mjs    Token CSS for code → dist/tokens.css
-│   ├── build-token-site.mjs   Token reference website → site/ (inlines the same CSS)
-│   ├── build-site.mjs         The published site: token reference + Storybook under storybook/
-│   ├── serve-site.mjs         Serves site/ locally
-│   ├── lib/tokens.mjs         Shared token loading and contrast math
-│   ├── lib/token-names.mjs    How a token name becomes a CSS name (shared with ui/)
-│   ├── lib/token-css.mjs      The one generator of the token CSS (stl- prefix)
-│   ├── lib/llms.mjs           Writes llms.txt from ai/index.json
-│   ├── build-demo-kit.mjs     The demo kit → demo/kit/ (see demo/README.md)
-│   └── demo-transcript.mjs    Reads a demo session's transcript: its MCP calls and an isolation audit
+├── scripts/
+│   └── lib/token-names.mjs    How a token name becomes a CSS name (shared with ui/). The Node tools that
+│                              need no Figma (contrast, token checks, token CSS, the website, the demo kit)
+│                              are Foundry commands, run through Sterling's npm scripts
 │
 ├── ai/                     The machine-readable export for AI tools (generated; committed): index.json,
 │                           components.json, tokens.dtcg.json, guidelines.json. Published at /ai/
 │
-├── mcp/                    A read-only MCP server over the export, built into one file (dist/server.js) and
-│                           attached to each Release as sterling-mcp.js. Own package.json; npm run check:mcp
+├── mcp/                    A read-only MCP server over the export: Foundry's server with Sterling's profile
+│                           (content/mcp.ts), built into one file (dist/server.js) and attached to each
+│                           Release as sterling-mcp.js. Own package.json and test fixture; npm run check:mcp
 │
 ├── demo/                   The demo kit: an empty app, the session's rules, the loan example's data, and the
 │                           product request, for testing what Sterling publishes from outside the repository
@@ -155,8 +147,8 @@ sterling-design-system/
     └── pages.yml              Publishes the site from main: the website, Storybook, the AI files, and llms.txt
 ```
 
-**The one-way rule:** `example/` may use `library/` and `core/`. `library/` and `core/` never
-use `example/`. `definitions/` uses nothing: it is plain data with no Figma code, so anything
+**The one-way rule:** `example/` may use `library/` and Foundry's machinery. `library/` and the
+machinery never use `example/`. `definitions/` uses nothing: it is plain data with no Figma code, so anything
 else that builds Sterling's components can read the same tables. The plugin creates each
 component's variants and properties from `definitions/components.ts`, and Build library fails
 its checks if a built component doesn't match. That keeps Sterling usable without the loan example, and lets another
@@ -168,8 +160,9 @@ example be added beside it.
 
 ### One-time setup
 
-1. Install Node 18 or newer.
-2. In a terminal: `cd plugin`, then `npm install`.
+1. Install Node 20.19 or newer.
+2. In a terminal, at the repository's root: `npm install` (it installs Foundry, which the plugin builds
+   on). Then `cd plugin`, then `npm install`.
 3. In the Figma desktop app, open the Sterling file, then **Plugins → Development → Import
    plugin from manifest…** and choose `plugin/manifest.json`. Figma now lists **Sterling**
    under Plugins → Development. (This is a new plugin entry. It is separate from any older
@@ -480,8 +473,9 @@ sources as the Figma library, not from the Figma file.
 **How a definition becomes a component.** A property name becomes camelCase (`Show icon` →
 `showIcon`), and its values stay the same strings. Every variant property except State is a prop.
 State is handled differently: see [States](#states). A slot is `children`. Anything a component
-adds or leaves out is listed with its reason in `ui/src/parity/coded.ts`, which is where the
-differences in section 11 are recorded.
+adds or leaves out is listed with its reason in `definitions/contract.ts` (`notInCode`, `members`),
+and components that exist only in code in `ui/src/parity/coded.ts` (`CODE_ONLY_COMPONENTS`); section 11
+explains the differences.
 
 **Styling.** Components use only Sterling's tokens: `var(--stl-…)` custom properties and the
 `stl-text-…` classes. Class names are `stl-<component>` with `--<value>` modifiers. The Theme
@@ -519,13 +513,14 @@ to `main`.
 
 Figma and code follow the same definitions, but they are different materials. Each
 difference below is deliberate, and each has a reason. Per-component details (a property with no
-prop, or a prop with no property) are also listed in `ui/src/parity/coded.ts`.
+prop, or a prop with no property) are also listed in `definitions/contract.ts`.
 
 ### States
 
 Figma shows each state as a variant (`State=hover`). Code has no `state` prop: hover,
 pressed, and focus come from CSS (`:hover`, `:active`, `:focus-visible`), and disabled is the
-`disabled` prop. The mapping is written down once, in `ui/src/parity/parity.ts`, and
+`disabled` prop. The mapping is written down once, in Foundry's parity rules
+(`@mcasey10/foundry/targets/react/parity.ts`), and
 `npm run check:parity` applies it to every coded component. Storybook's "All variants" stories
 force the CSS states so they can be compared with the Figma variant set.
 
@@ -652,8 +647,9 @@ rest of the page is hidden from assistive technology and can't be scrolled until
 
 Code has a `TabList` with no Figma component. It gives its tabs the tablist role, an
 accessible name, and arrow-key navigation; in Figma, tabs are placed side by side in a frame.
-Differences like these are recorded with their reasons in `ui/src/parity/coded.ts` (`figmaOnly`,
-`codeOnly`, `CODE_ONLY_COMPONENTS`).
+Differences like these are recorded with their reasons in `definitions/contract.ts` (`notInCode`,
+`members`) and, for components with no Figma counterpart, in `ui/src/parity/coded.ts`
+(`CODE_ONLY_COMPONENTS`).
 
 ### Dialog
 

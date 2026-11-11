@@ -5,7 +5,7 @@ import pkg from "../../package.json";
 const TITLE = `Sterling ${pkg.version}`;
 
 addons.setConfig({
-  // On the published site the title links to the website, one folder up (set by scripts/build-site.mjs).
+  // On the published site the title links to the website, one folder up (set by site.storybook.env in foundry.config.json).
   theme: create({ base: "light", brandTitle: TITLE, brandUrl: process.env.STORYBOOK_TOKEN_SITE_URL || undefined, brandTarget: "_self" }),
 });
 

@@ -222,7 +222,8 @@ in Figma, and where to compare each step with the generated file.
 
 ## Build
 
-Requires Node.js 20.19 or later (check with `node --version`).
+Requires Node.js 20.19 or later (check with `node --version`). Run `npm install` at the repository's root first:
+it installs Foundry, which the plugin builds on.
 
 ```bash
 cd plugin
@@ -230,7 +231,8 @@ npm install
 npm run build
 ```
 
-This bundles everything under `plugin/src/` and `tokens/tokens.json` into `plugin/dist/code.js`.
+This bundles everything under `plugin/src/`, the Foundry plugin machinery it imports, and `tokens/tokens.json` into
+`plugin/dist/code.js`.
 
 To type-check without building:
 
@@ -282,7 +284,7 @@ After editing a `.mmd` file, re-render from the repo root:
 npm run diagrams
 ```
 
-It renders every diagram with the Mermaid CLI at a pinned version (`scripts/lib/diagrams.mjs`), through npx: the
+It renders every diagram with the Mermaid CLI at the version pinned in `foundry.config.json` (`diagrams.mermaidCli`), through npx: the
 first run downloads it and a headless browser. To render one, add its path: `npm run diagrams -- docs/diagrams/ai-layer.mmd`.
 Each SVG's first line names its source and the hash of what it was rendered from (the source, and for a themed
 diagram its colors too), and `npm run check:diagrams` (in CI) fails if a source, or a color token a diagram uses,
@@ -327,16 +329,16 @@ tools, Storybook, the AI files, and llms.txt), and `npm run check:site` checks e
 (as loaded, and as without JavaScript), phone width, every internal link and anchor, and the AI page's steps by
 keyboard. `npm run check:excerpts` checks the AI page's excerpts: each is read from its source when the site
 builds, the code excerpts must be identical to the commit the page says they were delivered in (so it needs the
-repository's history), and the MCP exchange is made with the built server (`mcp/scripts/exchange.mjs`).
+repository's history), and the MCP exchange is made with the built server (Foundry's `@mcasey10/foundry/mcp/exchange.mjs`).
 
 - **`site/tokens/index.html`**: the token reference, in the website's page shell
-  (`scripts/lib/page-shell.mjs`), with inline CSS and nothing loaded from another site. It shows color
+  (Foundry's `@mcasey10/foundry/site/shell.mjs`), with inline CSS and nothing loaded from another site. It shows color
   tokens in Light and Dark with their primitive alias and hex, primitive ramps, spacing / radius / size
   scales, the Density table, type specimens, and every contrast pair with its ratio and result. Its
   section links used to be on the site's home page (`/#color` and the rest); Start here forwards them.
 - **`site/tokens.css`**: CSS custom properties for code. `npm run tokens:css` writes the same file
   to `dist/tokens.css` without building the page; both come from one generator,
-  `scripts/lib/token-css.mjs`, so never edit either by hand. Everything carries Sterling's
+  Foundry's `@mcasey10/foundry/tokens/css.mjs`, so never edit either by hand. Everything carries Sterling's
   code prefix, `stl-`:
   - primitives (`--stl-blue-600`);
   - semantic colors aliasing them (`--stl-color-accent-default: var(--stl-blue-600)`); Dark applies
@@ -345,7 +347,7 @@ repository's history), and the MCP exchange is made with the built server (`mcp/
   - Density (Default on `:root`; `.stl-density-compact` or `.stl-density-comfortable` on a container);
   - `.stl-text-*` type classes (Numeric uses `tabular-nums`).
 
-The contrast results come from `scripts/lib/tokens.mjs`, the same code `npm run contrast`
+The contrast results come from Foundry's `@mcasey10/foundry/tokens/load.mjs`, the same code `npm run contrast`
 uses, so the page and the check can't disagree.
 
 **Publishing:** [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) runs the contrast
@@ -362,9 +364,9 @@ builds the token site; and for the coded layer it type-checks, runs the parity, 
 
 - **The export** (`ai/`, committed, generated): `index.json`, `components.json`, `tokens.dtcg.json` (DTCG
   2025.10), `guidelines.json`, written by `npm run export:ai` from the tokens, `definitions/`, and the coded
-  components (`ui/scripts/lib/ai-export.ts`). `npm run check:ai` fails if they no longer match the sources.
-- **llms.txt**, at the website's root, is rendered from `ai/index.json` (`llmsTxt`) by `scripts/lib/llms.mjs`.
-  To add a section, add it in `ai-export.ts`; `check:ai` validates every link in it.
+  components (Foundry's `export:ai`, with Sterling's words in `content/ai.ts`). `npm run check:ai` fails if they no longer match the sources.
+- **llms.txt**, at the website's root, is rendered from `ai/index.json` (`llmsTxt`) by Foundry's `@mcasey10/foundry/ai/llms.mjs`.
+  To add a section, add it in `content/ai.ts`; `check:ai` validates every link in it.
 - **The MCP server** (`mcp/`): eight read-only tools over a copy of the export, in one file. Users download it
   from the Release as `sterling-mcp.js` and register it with any MCP client; [mcp/README.md](../mcp/README.md)
   has the setup and the tools. `npm run check:mcp` rebuilds and tests it.

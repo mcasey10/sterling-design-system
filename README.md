@@ -146,10 +146,16 @@ administrator rights needed. Run the commands from the repository's folder.
 version from [nodejs.org](https://nodejs.org), then open a new terminal. For the Figma library, also the Figma
 desktop app on a plan that allows several variable modes per collection (Professional or higher).
 
+First, once, install the root's dependencies. This installs Foundry, whose commands every build below runs:
+
+```bash
+npm ci
+```
+
 ### Storybook
 
 ```bash
-npm install --prefix ui
+npm ci --prefix ui
 ```
 
 ```bash
@@ -161,7 +167,7 @@ It worked if Storybook opens at http://localhost:6006.
 ### The Figma library
 
 ```bash
-npm install --prefix plugin
+npm ci --prefix plugin
 ```
 
 ```bash
@@ -185,7 +191,7 @@ The website (Start here, the token reference, the AI page, Storybook, and the AI
 It also needs the MCP server's dependencies, once (Storybook's are installed above):
 
 ```bash
-npm install --prefix mcp
+npm ci --prefix mcp
 ```
 
 ```bash

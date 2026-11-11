@@ -5,8 +5,8 @@ import { Link } from "../components/Link";
 import { VERSION, textClass } from "../tokens";
 import "./foundations.css";
 
-// On the published site, the website sits one folder above Storybook (set by scripts/build-site.mjs), so its pages
-// are linked relatively; anywhere else (npm run storybook), they are linked at their published addresses.
+// On the published site, the website sits one folder above Storybook (site.storybook.env in foundry.config.json),
+// so its pages are linked relatively; anywhere else (npm run storybook), they are linked at their published addresses.
 const TOKEN_SITE: string | undefined = import.meta.env.STORYBOOK_TOKEN_SITE_URL;
 const onSite = (url: string) => (TOKEN_SITE && url.startsWith(WEBSITE_URL) ? TOKEN_SITE + url.slice(WEBSITE_URL.length) : url);
 
