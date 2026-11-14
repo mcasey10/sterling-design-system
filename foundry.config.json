@@ -81,12 +81,21 @@
     "screen": { "width": 1440, "height": 900, "columns": 12, "gutter": "space/16" },
     "examples": [{ "id": "loan-pooling", "page": "Example: Loan pooling", "command": "example" }]
   },
+  "roles": {
+    "surface": "color/surface/background", "panel": "color/surface/panel", "raised": "color/surface/raised",
+    "hover": "color/surface/hover", "border": "color/border/default", "borderStrong": "color/border/strong",
+    "text": "color/text/primary", "textMuted": "color/text/secondary", "accent": "color/accent/default",
+    "onAccent": "color/text/inverse", "focus": "color/focus/ring", "positive": "color/status/positive-strong",
+    "critical": "color/status/critical-strong", "radiusXs": "spacing/radius/xs", "radiusSm": "spacing/radius/sm",
+    "radiusMd": "spacing/radius/md", "textBody": "typography/Body", "mono": "typography/Code"
+  },
   "site": {
     "out": "site",
     "brand": "Sterling",
     "themeStorageKey": "sterling-color-mode",
     "colorCollection": "color",
-    "fonts": { "from": "ui/node_modules/inter-ui", "files": { "400": "Inter-Regular.woff2", "500": "Inter-Medium.woff2", "600": "Inter-SemiBold.woff2" } },
+    "fonts": { "from": "ui/node_modules/inter-ui/Inter (web)", "license": "ui/node_modules/inter-ui/LICENSE.txt",
+               "files": { "400": "Inter-Regular.woff2", "500": "Inter-Medium.woff2", "600": "Inter-SemiBold.woff2" } },
     "nav": [
       { "id": "sterling", "label": "Sterling", "items": [
         { "id": "start", "label": "Start here", "path": "" },
@@ -189,11 +198,29 @@
     },
     "plugin": { "manifest": "plugin/manifest.json" }
   },
+  "commands": { "tokens:css": "npm run tokens", "contrast": "npm run contrast",
+                "contrast:failures": "npm run contrast:failures", "check:tokens": "npm run check:tokens",
+                "diagrams": "npm run diagrams", "check:diagrams": "npm run check:diagrams",
+                "export:ai": "npm run export:ai", "check:ai": "npm run check:ai", "mcp:build": "npm run build",
+                "mcp:typecheck": "npm run typecheck", "mcp:test": "npm run test", "tokens:site": "npm run tokens:site",
+                "site:pages": "npm run pages", "site": "npm run site", "site:serve": "npm run site:serve",
+                "check:site": "npm run check:site", "check:excerpts": "npm run check:excerpts",
+                "docs:sync": "npm run docs:sync", "check:docs-sync": "npm run check:docs-sync",
+                "check:release-date": "npm run check:release-date", "check:urls": "npm run check:urls",
+                "check:decks": "npm run check:decks", "check:terms": "npm run check:terms",
+                "check:paths": "npm run check:paths", "check:demo-session": "npm run check:demo-session",
+                "demo:kit": "npm run demo:kit", "demo:extract": "npm run demo:extract",
+                "figma:fingerprint": "npm run figma:fingerprint", "check:parity": "npm run check:parity",
+                "check:css": "npm run check:css", "check:examples": "npm run check:examples",
+                "check:a11y": "npm run check:a11y", "check:interactions": "npm run check:interactions",
+                "check:docs": "npm run check:docs", "package": "npm run package",
+                "check:plugin": "npm run check:plugin", "build-storybook": "npm run build-storybook" },
   "diagrams": {
     "themed": "docs/diagrams/",
     "theme": { "background": "surface/panel", "node": "surface/hover", "nodeBorder": "border/strong",
                "text": "text/primary", "line": "text/secondary", "edgeLabel": "text/secondary" },
     "stampLabel": "Sterling's",
+    "stampCommand": "npm run diagrams",
     "mermaidCli": "@mermaid-js/mermaid-cli@12.0.0",
     "font": "Arial, Helvetica, sans-serif",
     "plain": { "config": "docs/mermaid-config.json", "css": "docs/mermaid.css" }
