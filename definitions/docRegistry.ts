@@ -15,10 +15,20 @@
 // section and pattern names to Sterling's and re-exports the helpers, so their importers are unchanged.
 
 import { STORYBOOK_URL } from "./pluginAddresses";
+import { targets } from "../foundry.config.json";
 import type * as Docs from "@mcasey10/foundry/format/docs";
-import { storybookDocsUrlAt } from "@mcasey10/foundry/format/docs";
+import { storybookDocs } from "@mcasey10/foundry/format/docs";
 
-export { storybookDocsId, isPublished, targetLabel, targetFrameName, isOneSentence } from "@mcasey10/foundry/format/docs";
+export { isPublished, targetLabel, targetFrameName, isOneSentence } from "@mcasey10/foundry/format/docs";
+
+/**
+ * Sterling's Storybook Docs pages: each component's under the title in foundry.config.json
+ * (targets.react.storybook.docsTitle, "Components/"), every icon on one page (the folder of iconDocs, "Icon").
+ */
+const DOCS_PAGES = storybookDocs(targets.react.storybook.docsTitle, targets.react.storybook.iconDocs);
+
+/** The id of a component's Docs page in Storybook, e.g. "Controls/Icon button" → "components-controls-icon-button--docs". */
+export const storybookDocsId = DOCS_PAGES.storybookDocsId;
 
 /** Sections of the Guidelines page; each is a frame named "Guideline/<section>". */
 export type GuidelineSection =
@@ -49,7 +59,7 @@ export const DOCS_TARGET: "figma" | "storybook" = "storybook";
 export { STORYBOOK_URL } from "./pluginAddresses";
 
 /** The address of a component's Docs page in the published Storybook. */
-export const storybookDocsUrl = (name: string) => storybookDocsUrlAt(STORYBOOK_URL, name);
+export const storybookDocsUrl = (name: string) => DOCS_PAGES.storybookDocsUrlAt(STORYBOOK_URL, name);
 
 /** A component's default documentation target, by DOCS_TARGET. */
 function defaultTarget(name: string, inFigma: DocTarget): DocTarget {

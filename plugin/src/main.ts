@@ -14,7 +14,7 @@
 
 import { runPlugin } from "@mcasey10/foundry/plugin/main";
 import type { PluginSetup, LibraryPage } from "@mcasey10/foundry/plugin/core/setup";
-import { designSystem, tokens as tokenModel, figma as figmaConfig } from "../../foundry.config.json";
+import { designSystem, tokens as tokenModel, figma as figmaConfig, targets } from "../../foundry.config.json";
 import tokens from "../../tokens/tokens.json";
 import { VERSION } from "./meta";
 import { COMPONENTS, componentDef, propertyDef, variantCount } from "../../definitions/components";
@@ -59,10 +59,16 @@ runPlugin({
   figma: figmaConfig,
   tokens,
   version: VERSION,
-  definitions: { components: COMPONENTS, componentDef, propertyDef, variantCount },
-  docs: { components: COMPONENT_DOCS, icon: ICON_DOC, docFor, describe },
-  icons: { glyphs: ICONS, svgFor },
+  definitions: { file: targets.react.definitions, components: COMPONENTS, componentDef, propertyDef, variantCount },
+  docs: { file: targets.react.storybook.docs, components: COMPONENT_DOCS, icon: ICON_DOC, docFor, describe },
+  icons: { glyphs: ICONS, svgFor, prefix: "Icon/" },
   pages: LIBRARY_PAGES,
   checks: LIBRARY_CHECKS,
+  // Link text inside instances: the Label of every Controls/Link instance, and Select all in every bulk action bar
+  // (the component with Selection and Actions layers).
+  linkInstances: {
+    sets: [{ set: "Controls/Link", text: "Label" }],
+    byLayers: [{ layers: ["Selection", "Actions"], text: "Select all" }],
+  },
   examples: { "loan-pooling": buildExample },
 });

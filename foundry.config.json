@@ -176,7 +176,8 @@
         "a11y": { "disabledRules": ["region", "landmark-one-main", "page-has-heading-one"], "report": "ui/a11y-report.json" },
         "interactionsTag": "play-fn",
         "docs": "definitions/docRegistry.ts",
-        "iconDocs": "Icon/plus"
+        "iconDocs": "Icon/plus",
+        "docsTitle": "Components/"
       },
       "css": { "scan": "ui/src", "tokens": "ui/src/styles/tokens.css", "skip": ["ui/src/styles/fonts.css"] },
       "examples": {
