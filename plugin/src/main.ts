@@ -14,7 +14,7 @@
 
 import { runPlugin } from "@mcasey10/foundry/plugin/main";
 import type { PluginSetup, LibraryPage } from "@mcasey10/foundry/plugin/core/setup";
-import { designSystem, tokens as tokenModel, figma as figmaConfig, targets } from "../../foundry.config.json";
+import { designSystem, tokens as tokenModel, figma as figmaConfig, targets, roles } from "../../foundry.config.json";
 import tokens from "../../tokens/tokens.json";
 import { VERSION } from "./meta";
 import { COMPONENTS, componentDef, propertyDef, variantCount } from "../../definitions/components";
@@ -58,6 +58,7 @@ runPlugin({
   tokenModel: tokenModel as unknown as PluginSetup["tokenModel"],
   figma: figmaConfig,
   tokens,
+  roles,
   version: VERSION,
   definitions: { file: targets.react.definitions, components: COMPONENTS, componentDef, propertyDef, variantCount },
   docs: { file: targets.react.storybook.docs, components: COMPONENT_DOCS, icon: ICON_DOC, docFor, describe },

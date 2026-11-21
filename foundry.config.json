@@ -87,7 +87,16 @@
     "text": "color/text/primary", "textMuted": "color/text/secondary", "accent": "color/accent/default",
     "onAccent": "color/text/inverse", "focus": "color/focus/ring", "positive": "color/status/positive-strong",
     "critical": "color/status/critical-strong", "radiusXs": "spacing/radius/xs", "radiusSm": "spacing/radius/sm",
-    "radiusMd": "spacing/radius/md", "textBody": "typography/Body", "mono": "typography/Code"
+    "radiusMd": "spacing/radius/md", "textBody": "typography/Body", "mono": "typography/Code",
+    "accentSubtle": "color/accent/subtle", "note": "color/status/warning-strong", "positiveBorder": "color/status/positive",
+    "criticalBorder": "color/status/critical", "toneSubtle": "color/status/{tone}-subtle",
+    "toneStrong": "color/status/{tone}-strong", "radiusPill": "spacing/radius/pill",
+    "space2xs": "spacing/space/2", "spaceXs": "spacing/space/4", "spaceSm": "spacing/space/6", "spaceMd": "spacing/space/8",
+    "spaceLg": "spacing/space/12", "spaceXl": "spacing/space/16", "space2xl": "spacing/space/24", "space3xl": "spacing/space/32",
+    "pagePadding": "spacing/space/48", "barHeight": "size/size/12",
+    "textDisplay": "typography/Display", "textTitle": "typography/Title", "textHeading": "typography/Heading",
+    "textBodyStrong": "typography/Body-strong", "textLink": "typography/Body-link", "textLabel": "typography/Label",
+    "textCaption": "typography/Caption"
   },
   "site": {
     "out": "site",

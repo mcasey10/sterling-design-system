@@ -6,5 +6,3 @@ import { version } from "../../package.json";
 export const NAME = "Sterling";
 export const TAGLINE = "A design system for data-dense applications";
 export const VERSION: string = version;
-/** Author credit shown on the cover. */
-export const CREDIT = "Michael Casey · 2026";
