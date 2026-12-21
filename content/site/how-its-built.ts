@@ -183,9 +183,9 @@ function article(ctx: SiteContext): ArticlePage {
             kind: "paragraph",
             text:
               "Pool loans, Sterling's sample product, was built this way. Sterling supplied the components and the " +
-              "guidance. The request, the design and the sample data came from the user, and Claude Code did the " +
-              "building. Review of that first build found three problems in Sterling, which were fixed, and five " +
-              "follow-up runs checked the fixes.",
+              "guidance; the design and the sample data came from the user; Claude Code drafted the request, and the user " +
+              "reviewed it; Claude Code did the building. Review of that first build found three problems in Sterling, " +
+              "which were fixed, and five follow-up runs checked the fixes.",
           },
           buildTwoLinked(drawn.buildTwo, EXAMPLE_PAGE_URL, "The product screen: Pool loans, the live example"),
           {

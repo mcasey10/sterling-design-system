@@ -72,8 +72,9 @@ function demoPage(ctx: SiteContext): string {
 <p class="first-build">This is the first build: the session that found the three problems. Five follow-up runs checked
 the fixes: ${link(RUNS_PAGE_URL, "Follow-up runs")}. What the two builds are: ${link(TWO_BUILDS_URL, "Two builds")}.</p>
 <p class="lead">Claude Code was asked to build the Pool loans screen of a loan pooling tool. Sterling supplied the
-components and the guidance. The request, the design and the sample data came from the user, and Claude Code did the
-building. This replays the session: the request, what it looked up, and what it built.</p>
+components and the guidance; the design and the sample data came from the user; Claude Code drafted the request, and the
+user reviewed it; Claude Code did the building. This replays the session: the request, what it looked up, and what it
+built.</p>
 <ul class="facts">
   <li>${esc(s.tool)}, ${esc(s.model)}, ${esc(s.mode)} mode, ${esc(date)}</li>
   <li>${mcpCount} calls to Sterling's MCP server in ${mcpSpan} seconds</li>

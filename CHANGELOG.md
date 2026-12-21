@@ -29,6 +29,9 @@ All notable changes to Sterling are recorded here. The format follows
 - **The family strip**: a line above every page linking Foundry's site, Sterling's and Copper's, and "Built with
   Foundry".
 - **Text fills its column** on every page.
+- The demo page says who did what in the demo's words: Sterling supplied the components and the guidance; the design and
+  the sample data came from the user; Claude Code drafted the request, and the user reviewed it; Claude Code did the
+  building.
 - The demo page and the case study no longer say the first session had no browser available: Chrome was installed
   and could have been started from the shell, and the session didn't try.
 
