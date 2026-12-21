@@ -1,7 +1,6 @@
 // How Sterling is built (how-its-built/index.html): an article page (@mcasey10/foundry/format/article.ts) with three
 // diagrams, in this order: 1, the concept, the two builds side by side: the build that makes Sterling, and a screen built
-// with it (the Two builds picture, docs/demo/runs/images/V0-two-builds.png); 2, Build 1 in detail; and 3, Build 2 in
-// detail, whose last box, the product
+// with it (figures.ts; on this page only); 2, Build 1 in detail; and 3, Build 2 in detail, whose last box, the product
 // screen, is a link to the live example. Build 1 and Build 2 are Foundry's drawings (site/build-diagrams.ts), from
 // foundry.config.json (site.buildDiagrams), with every name they show checked against the repository: see
 // sterlingBuildDiagrams below for the one way Sterling's differ from what Foundry reads by itself. The method itself is
@@ -20,8 +19,7 @@ import { articleCss, articleHtml } from "@mcasey10/foundry/site/render/article";
 import { drawnNameProblems, readBuildDiagramFacts, readWorkflow } from "@mcasey10/foundry/site/build-diagrams";
 import { CHECKED_IN_CI, FOUNDRY_COMMAND, buildOneFigure, buildTwoFigure, type CheckedInCi } from "@mcasey10/foundry/site/render/build-diagrams";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
-import { RUNS_IMAGES, VISUALS } from "../../ui/scripts/lib/repeat-runs";
-import { buildTwoLinked } from "./figures";
+import { buildTwoLinked, conceptFigure } from "./figures";
 
 /** A line that runs one of Foundry's commands itself (not with options such as --data-only), as a package.json script may. */
 const runsFoundry = (line: string, command: string) =>
@@ -120,15 +118,7 @@ function article(ctx: SiteContext): ArticlePage {
               "backlog, which feeds the next version of the specifications. The two figures after this one show each " +
               "build in detail.",
           },
-          {
-            kind: "figure",
-            image: { src: `how-its-built/${VISUALS.twoBuilds.file}`, width: VISUALS.twoBuilds.width, height: VISUALS.twoBuilds.height },
-            caption:
-              "One build makes Sterling. In the other, a screen is built with it, and what the review finds goes back into " +
-              "Sterling. In a team, the people building with Sterling refine the AI's draft and report gaps; the design system's " +
-              "owners decide what goes into the next version.",
-            alt: VISUALS.twoBuilds.alt,
-          },
+          conceptFigure(),
           {
             kind: "paragraph",
             text:
@@ -254,6 +244,5 @@ const page: PageModule = {
   id: "built",
   out: "how-its-built/index.html",
   build: howItsBuiltPage,
-  copies: () => [[`${RUNS_IMAGES}/${VISUALS.twoBuilds.file}`, `how-its-built/${VISUALS.twoBuilds.file}`]],
 };
 export default page;

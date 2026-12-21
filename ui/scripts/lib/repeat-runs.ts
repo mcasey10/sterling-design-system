@@ -19,10 +19,6 @@ interface Visual {
 }
 
 export const VISUALS = {
-  twoBuilds: {
-    file: "V0-two-builds.png", width: 1600, height: 1182,
-    alt: "Diagram of two builds. On the left, Sterling's definitions produce a Figma library, the sterling-ui React package, and AI files with an MCP server. On the right, a design mockup (what it looks like), a request (what it does), and sample data (what it shows) from the user go with the package and the MCP server to an AI coding tool, which builds the Pool loans screen. A review of the screen (checks, judgment, iteration) reports gaps to a Sterling backlog of gaps and new needs, which feeds the next version of the definitions; a dashed line notes that in this test the mockup came from Sterling's own example, and a footnote says that in a team, people building with Sterling refine the AI's draft and report gaps while the design system's owners decide what goes into the next version.",
-  },
   fix1: {
     file: "V1-fix-1.png", width: 1600, height: 946,
     alt: "Loan LN-204389's row, with its LTV of 93.0% flagged with a warning icon; the row looks the same before and after the fix. Below it, two diagrams: before, the screen used its own table styled with the data grid's internal styles and added the reason itself, and a screen reader heard \"93.0%, breaks a rule: LTV 93.0% — above 90%\"; after, the screen uses Sterling's data grid, the reason travels with the cell, and a screen reader hears \"Warning 93.0%, LTV 93.0% — above 90%\".",

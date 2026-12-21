@@ -35,7 +35,6 @@ const page: PageModule = {
   build: runsPage,
   copies: () =>
     Object.values(VISUALS)
-      .filter((v) => v !== VISUALS.twoBuilds)
       .map((v): [string, string] => [`${RUNS_IMAGES}/${v.file}`, `runs/${v.file}`]),
 };
 export default page;
