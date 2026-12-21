@@ -28,6 +28,9 @@ All notable changes to Sterling are recorded here. The format follows
 
 ### Tooling
 
+- **Sterling is built with Foundry** (`@mcasey10/foundry`, a development dependency installed from its own
+  repository by `npm ci` at the root): the commands, the checks, the website's page shell, the Figma plugin's
+  machinery and the MCP server come from it. Sterling keeps its tokens, definitions, components, words and example.
 - `docs/decks/` for public slide decks, and `check:decks`: every .pptx and .pdf is read in full and fails on a banned
   term, a local path, or an author or company in its metadata. CI runs it without the banned-terms list.
 

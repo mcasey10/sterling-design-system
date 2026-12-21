@@ -297,17 +297,20 @@ npm run figma:fingerprint -- compare before.json after.json
 5. **Set the release date, last before pushing:** write it into the heading, run `npm run export:ai`,
    `npm run docs:sync`, and `npm run check:mcp`, re-run the checks, and commit. `npm run check:release-date`
    fails while `RELEASE-DATE` is anywhere; it must pass before a push.
-6. **Merge to `main`.** The checks run again, and the website (Start here, the token reference,
-   Storybook, the AI files, and llms.txt) is republished. Open it and follow its links.
-7. **Rebuild the Sterling Figma file** with both commands, confirm the checks pass, then publish
-   the library from Figma's Assets panel with the changelog entry as the description. Fingerprint the
-   file before and after the rebuild (`npm run figma:fingerprint`, see [Check](#3-check)): only the
-   pages this release changes may differ, such as the Cover and Read me, which show the version.
-8. **Tag the release** `v<version>` on GitHub, and attach its two downloads: the package
-   (`npm run package` writes `ui/package/sterling-ui-<version>.tgz`) and the MCP server
-   (`npm run check:mcp` builds it; attach it as `sterling-mcp.js`).
-9. **Update the Figma Community page** with the text in `docs/figma-community.md`, and check
-   the live site (`docs/reference.md`, "After a release: check the live site").
+6. **Merge to `main`.** The checks run again. The website isn't published yet: it goes out from the tag
+   (step 10).
+7. **Build the library in the Sterling Figma file** with both commands. Fingerprint the file before and
+   after the build (`npm run figma:fingerprint`, see [Check](#3-check)).
+8. **Check it:** the plugin's checks pass, and only the pages this release changes differ between the
+   fingerprints, such as the Cover and Read me, which show the version.
+9. **Publish the library** from Figma's Assets panel, with the changelog entry as the description.
+10. **Tag the release** `v<version>` on GitHub, last: it is the one step that can't be redone. Attach its
+    two downloads: the package (`npm run package` writes `ui/package/sterling-ui-<version>.tgz`) and the
+    MCP server (`npm run check:mcp` builds it; attach it as `sterling-mcp.js`). The tag publishes the
+    website (Start here, the token reference, Storybook, the AI files, and llms.txt) from the tagged
+    commit.
+11. **Update the Figma Community page** with the text in `docs/figma-community.md`, and check
+    the live site (`docs/reference.md`, "After a release: check the live site").
 
 ### Versions
 
