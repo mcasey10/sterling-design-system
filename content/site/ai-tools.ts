@@ -44,8 +44,9 @@ function exchange(failed: string): Exchange {
 /** The overview diagram, one SVG per color mode (npm run diagrams); the page shows the one for its theme. */
 const diagramModes = (ctx: SiteContext) => diagramFiles("ai-layer", ctx.modes);
 const DIAGRAM_ALT =
-  "Sterling's sources generate the AI files and the sterling-ui package. The AI files reach your AI tool two ways: read by URL " +
-  "from the website (llms.txt and /ai/), or through calls to the MCP server. Your AI tool writes your code, which imports sterling-ui.";
+  "From Sterling's sources, npm run export:ai writes the AI files and npm run package builds the sterling-ui package. The AI " +
+  "files reach your AI tool two ways: read by URL from the website (llms.txt and /ai/), or through calls to the MCP server. " +
+  "Your AI tool writes your code, which imports sterling-ui.";
 
 /** An excerpt, captioned with the file it comes from (and the commit, for code read from one). */
 const excerpt = (e: Excerpt) => renderExcerpt(e, commitUrl);
@@ -62,7 +63,8 @@ function aiToolsPage(ctx: SiteContext): string {
       title: "Where it starts",
       text:
         "Three files in the repository describe Chip/Status: its Figma variants and properties, its documentation, and its tokens. " +
-        "The Figma library, the React component, and everything in the next steps are generated from them.",
+        "The Figma library's component and the React component follow them, and checks fail if either drifts; " +
+        "<code>npm run export:ai</code> writes the AI files in the next steps from them.",
       body: sourceExcerpts().map(excerpt).join(""),
     },
     {

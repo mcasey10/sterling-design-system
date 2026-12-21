@@ -8,7 +8,7 @@ const copy: TokenSiteCopy = {
   description: "Every Sterling design token, with its value in each color mode, and the contrast of every text and background pair.",
   heading: "Token reference",
   lead: ({ light, dark, version }) => `Every Sterling token, with its value in ${light} and ${dark}, and the contrast of every text and
-background pair. Generated from tokens/tokens.json, version ${version}. The same tokens drive the Figma library, the React
+background pair. Written from tokens/tokens.json, version ${version}, by <code>npm run tokens:site</code>. The same tokens drive the Figma library, the React
 components, and <code>tokens.css</code>.`,
   sections: [
     { id: "color", label: "Color", heading: "Color", intro: "Semantic tokens alias the primitives. Components use these, never raw hex." },

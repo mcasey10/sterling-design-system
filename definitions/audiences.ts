@@ -86,10 +86,10 @@ export const AUDIENCES: Audience[] = [
   {
     id: "maintainer",
     role: "Design system owner",
-    why: "You change Sterling itself. Edit the source, and every output is regenerated and checked.",
+    why: "You change Sterling itself. Edit the definitions, the Figma drawing code or the components, and checks fail if any drifts from the definitions.",
     places: [
       { links: [{ label: "How Sterling is built", url: BUILT_URL }], note: "What each build makes, what runs it, and what is checked", how: "Browser" },
-      { links: [{ label: "GitHub repository", url: REPOSITORY_URL }], note: "The source everything above is generated from", how: "Clone" },
+      { links: [{ label: "GitHub repository", url: REPOSITORY_URL }], note: "Every source file, the checks and the changelog", how: "Clone" },
     ],
   },
 ];

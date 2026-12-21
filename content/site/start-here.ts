@@ -23,8 +23,7 @@ function startHere(ctx: SiteContext): string {
 <h1>Sterling</h1>
 <p class="lead">Sterling is a design system: design tokens, components and usage guidance that keep product screens
 consistent. Designers use it in Figma, developers use it in React, and AI tools can look it up while they write code. All
-three come from one set of definitions, so they always describe the same thing, and automated checks fail if they drift
-apart. It has ${Object.keys(COMPONENTS).length} components and ${Object.keys(ICONS).length} icons.</p>
+three work from one set of definitions, and automated checks fail if they drift apart. It has ${Object.keys(COMPONENTS).length} components and ${Object.keys(ICONS).length} icons.</p>
 <ul class="see-it">
   <li><a class="see-it__link" href="${esc(local(EXAMPLE_PAGE_URL, base))}">Try the live example</a> <span class="note">A working screen built from Sterling's components</span></li>
   <li><a class="see-it__link" href="${esc(local(DEMO_PAGE_URL, base))}">Watch it build</a> <span class="note">An AI tool building that screen with Sterling</span></li>
