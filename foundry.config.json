@@ -96,7 +96,8 @@
     "pagePadding": "spacing/space/48", "barHeight": "size/size/12",
     "textDisplay": "typography/Display", "textTitle": "typography/Title", "textHeading": "typography/Heading",
     "textBodyStrong": "typography/Body-strong", "textLink": "typography/Body-link", "textLabel": "typography/Label",
-    "textCaption": "typography/Caption"
+    "textCaption": "typography/Caption",
+    "textDisabled": "color/text/disabled", "surfaceDisabled": "color/surface/disabled", "hairline": "size/stroke/1"
   },
   "site": {
     "out": "site",
@@ -120,7 +121,7 @@
     ],
     "pages": "content/site/pages.ts",
     "tokenSite": "content/site/tokens.ts",
-    "storybook": { "target": "react", "path": "storybook/", "env": { "STORYBOOK_TOKEN_SITE_URL": "../" } },
+    "storybook": { "target": "react", "path": "storybook/", "env": { "STORYBOOK_TOKEN_SITE_URL": "../" }, "scan": true },
     "copy": [{ "from": "ai", "to": "ai" }],
     "decks": "docs/decks",
     "llmsTxt": "llms.txt",
