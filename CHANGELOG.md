@@ -28,7 +28,7 @@ All notable changes to Sterling are recorded here. The format follows
 - The demo, the live example, and Set up link to both. Set up advises letting your AI tool see the app it builds.
 - **The family strip**: a line above every page linking Foundry's site, Sterling's and Copper's, and "Built with
   Foundry".
-- **Text fills its column** on every page.
+- **Text fills its column** on every page, and Start here has a picture for link previews.
 - The demo page says who did what in the demo's words: Sterling supplied the components and the guidance; the design and
   the sample data came from the user; Claude Code drafted the request, and the user reviewed it; Claude Code did the
   building.

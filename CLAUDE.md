@@ -179,7 +179,7 @@ mcp/                      The read-only MCP server over the export, for AI tools
                           Light / Dark switch; the footer; text filling its column, site.fillColumn) is Foundry's
                           (@mcasey10/foundry/site/shell.mjs). Every website page uses it; phone width up
 content/site/             Sterling's website pages (`npm run pages` in ui/, foundry site:pages): Start here
-                          (site/index.html) from AUDIENCES in
+                          (site/index.html, with its link-preview picture docs/images/preview.png) from AUDIENCES in
                           definitions/audiences.ts; How Sterling is built (site/how-its-built/): the two builds side by
                           side (figures.ts), then Build 1 and Build 2 in detail, drawn by Foundry from site.buildDiagrams
                           (how-its-built.ts says how Sterling's sub-folder scripts are read); Install sterling-ui

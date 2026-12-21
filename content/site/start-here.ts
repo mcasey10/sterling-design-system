@@ -6,7 +6,7 @@
 import { AUDIENCES, HOW, NO_SETUP } from "../../definitions/audiences";
 import { COMPONENTS } from "../../definitions/components";
 import { ICONS } from "../../definitions/icons";
-import { DEMO_PAGE_URL, EXAMPLE_PAGE_URL, INSTALL_PACKAGE_URL, MCP_SETUP_URL, RELEASES_URL, REPOSITORY_URL, TWO_BUILDS_URL } from "../../definitions/site";
+import { DEMO_PAGE_URL, EXAMPLE_PAGE_URL, INSTALL_PACKAGE_URL, MCP_SETUP_URL, RELEASES_URL, REPOSITORY_URL, TWO_BUILDS_URL, WEBSITE_URL } from "../../definitions/site";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
 import { AUDIENCE_CSS, audienceKey, audienceTable, type Matrix } from "@mcasey10/foundry/site/render/audiences";
 import { cssRules } from "@mcasey10/foundry/site/render/css";
@@ -61,8 +61,30 @@ apart. It has ${Object.keys(COMPONENTS).length} components and ${Object.keys(ICO
     version: VERSION,
     repositoryUrl: REPOSITORY_URL,
     releasesUrl: RELEASES_URL,
+    og: HOME_PREVIEW,
   });
 }
+
+/** The link-preview picture's file in the repository, and where the site copies it: beside Start here. */
+const PREVIEW_FILE = "docs/images/preview.png";
+const PREVIEW_PATH = "preview.png";
+
+/**
+ * Start here's link-preview picture, as link previews need it (absolute addresses), and what it shows. 1200 × 630,
+ * composed like Sterling's Figma cover and dark as the cover is: the cover's words on the left; on the right, the cover's
+ * montage, drawn from Sterling's components rendered in Dark in the built Storybook (Summary metric and Data grid's
+ * "With bulk actions" story).
+ */
+const HOME_PREVIEW = {
+  url: WEBSITE_URL,
+  image: `${WEBSITE_URL}${PREVIEW_PATH}`,
+  imageWidth: 1200,
+  imageHeight: 630,
+  imageAlt:
+    "Sterling, a design system for data-dense applications: tokens, components and guidelines. Beside the name, " +
+    "Sterling's components in Dark: three summary metrics, a bulk action bar with two rows selected, and a data grid " +
+    "whose rows carry status chips. The data is fictional.",
+};
 
 /** Start here's own rules, between the table's (AUDIENCE_CSS). Text fills the column (site.fillColumn). */
 const SETUPS_CSS = `
@@ -97,5 +119,6 @@ const page: PageModule = {
   id: "start",
   out: "index.html",
   build: startHere,
+  copies: () => [[PREVIEW_FILE, PREVIEW_PATH]],
 };
 export default page;
