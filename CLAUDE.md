@@ -239,8 +239,8 @@ docs/reference.md         Maintainer reference: every collection, component, pro
 CONTRIBUTING.md           Propose, build, check, release; versioning rules
 CHANGELOG.md              Every release, starting at 1.0.0
 LICENSE, LICENSE-docs.md  MIT for code; CC BY 4.0 for documentation and design content
-.github/workflows/        ci.yml (checks on every push and pull request); pages.yml (publishes the token
-                          site from main; skipped while the repo is private)
+.github/workflows/        ci.yml (checks on every push and pull request); pages.yml (publishes the website
+                          from a release tag v*; skipped while the repo is private)
 ARCHITECTURE.md           How it fits together, for designers
 docs/mermaid-config.json, docs/mermaid.css   Shared settings for rendering diagrams
 docs/diagrams/            Library diagrams: ai-layer.mmd (how the AI layer is built and used; on the AI page),

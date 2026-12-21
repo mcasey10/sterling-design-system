@@ -144,7 +144,7 @@ sterling-design-system/
 │
 └── .github/workflows/
     ├── ci.yml                 Plugin and token checks, and the coded layer's checks, on every push
-    └── pages.yml              Publishes the site from main: the website, Storybook, the AI files, and llms.txt
+    └── pages.yml              Publishes the site from a release tag: the website, Storybook, the AI files, and llms.txt
 ```
 
 **The one-way rule:** `example/` may use `library/` and Foundry's machinery. `library/` and the

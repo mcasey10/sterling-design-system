@@ -351,10 +351,11 @@ The contrast results come from Foundry's `@mcasey10/foundry/tokens/load.mjs`, th
 uses, so the page and the check can't disagree.
 
 **Publishing:** [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) runs the contrast
-and token checks, builds the site, and publishes it to GitHub Pages on every push to `main`. It
-does nothing while the repository is private (GitHub Pages isn't available for private repos on
-GitHub Free). Once the repository is public, turn Pages on in **Settings → Pages → Source: GitHub
-Actions**; the next push to `main` publishes the site.
+and token checks, builds the site, and publishes it to GitHub Pages at a release: when a release tag
+(`v*`) is pushed, or a manual run on that tag. A push to `main` publishes nothing. It does nothing while the
+repository is private (GitHub Pages isn't available for private repos on GitHub Free). Pages is on in
+**Settings → Pages → Source: GitHub Actions**, and the `github-pages` environment must allow tags `v*`
+(**Settings → Environments**); the next release tag publishes the site.
 
 **Continuous integration:** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every
 push and pull request: it type-checks and builds the plugin, runs the contrast and token checks, and
@@ -395,7 +396,7 @@ Some documentation is generated from data, between marker comments (`<!-- genera
 
 ## After a release: check the live site
 
-Once the Site workflow has published `main`:
+Once the Site workflow has published the release tag:
 
 1. Open every page from the navigation, in Light and Dark: under Sterling, Start here, Install, Tokens and Storybook;
    under Build with AI, Set up, Watch it build, Live example and Follow-up runs.
