@@ -6,7 +6,8 @@
     "id": "sterling",
     "tagline": "A design system for data-dense applications",
     "versionFrom": "package.json",
-    "versionedParts": ["plugin", "ui", "mcp"]
+    "versionedParts": ["plugin", "ui", "mcp"],
+    "sampleProduct": { "name": "Pool loans", "status": "done" }
   },
   "tokens": {
     "file": "tokens/tokens.json",
@@ -97,7 +98,9 @@
     "textDisplay": "typography/Display", "textTitle": "typography/Title", "textHeading": "typography/Heading",
     "textBodyStrong": "typography/Body-strong", "textLink": "typography/Body-link", "textLabel": "typography/Label",
     "textCaption": "typography/Caption",
-    "textDisabled": "color/text/disabled", "surfaceDisabled": "color/surface/disabled", "hairline": "size/stroke/1"
+    "textDisabled": "color/text/disabled", "surfaceDisabled": "color/surface/disabled", "hairline": "size/stroke/1",
+    "kind1": "color/accent/default", "kind2": "color/status/warning", "kind3": "color/text/secondary",
+    "kind4": "color/status/positive", "kind5": "color/text/primary"
   },
   "site": {
     "out": "site",
@@ -112,6 +115,7 @@
         { "id": "install", "label": "Install", "path": "install/" },
         { "id": "tokens", "label": "Tokens", "path": "tokens/" },
         { "id": "storybook", "label": "Storybook", "path": "storybook/" },
+        { "id": "built", "label": "How Sterling is built", "path": "how-its-built/" },
         { "id": "github", "label": "GitHub", "external": "repository" } ] },
       { "id": "build-with-ai", "label": "Build with AI", "items": [
         { "id": "ai-tools", "label": "Set up", "path": "ai-tools/" },
@@ -121,18 +125,34 @@
     ],
     "pages": "content/site/pages.ts",
     "tokenSite": "content/site/tokens.ts",
+    "fillColumn": true,
     "storybook": { "target": "react", "path": "storybook/", "env": { "STORYBOOK_TOKEN_SITE_URL": "../" }, "scan": true },
+    "buildDiagrams": {
+      "target": "react",
+      "ci": ".github/workflows/ci.yml",
+      "kinds": { "designSystem": 1, "product": 2, "build": 3, "people": 4, "band": 5 }
+    },
     "copy": [{ "from": "ai", "to": "ai" }],
     "decks": "docs/decks",
     "llmsTxt": "llms.txt",
-    "check": { "pages": ["", "tokens/", "install/", "ai-tools/", "demo/", "example/", "runs/"], "phoneWidth": 375 }
+    "check": { "pages": ["", "tokens/", "install/", "ai-tools/", "demo/", "example/", "runs/", "how-its-built/"], "phoneWidth": 375 },
+    "family": {
+      "label": "Foundry and the design systems built with it",
+      "sites": [
+        { "label": "Foundry", "address": "FOUNDRY_SITE_URL" },
+        { "label": "Sterling", "address": "WEBSITE_URL" },
+        { "label": "Copper", "address": "COPPER_SITE_URL" }
+      ],
+      "current": "Sterling",
+      "builtWith": { "label": "Built with Foundry", "address": "FOUNDRY_SITE_URL" }
+    }
   },
   "docs": { "sync": "content/docs-sync.ts" },
   "addresses": {
     "module": "definitions/site.ts",
     "pluginModule": "definitions/pluginAddresses.ts",
     "pages": ["TOKENS_URL", "INSTALL_PACKAGE_URL", "AI_PAGE_URL", "DEMO_PAGE_URL", "EXAMPLE_PAGE_URL", "RUNS_PAGE_URL",
-              "DECKS_URL", "STORYBOOK_URL", "AI_FILES_URL", "LLMS_TXT_URL"],
+              "DECKS_URL", "STORYBOOK_URL", "AI_FILES_URL", "LLMS_TXT_URL", "BUILT_URL"],
     "website": "WEBSITE_URL",
     "repository": "REPOSITORY_URL",
     "raw": "RAW_URL",
@@ -225,7 +245,8 @@
                 "check:css": "npm run check:css", "check:examples": "npm run check:examples",
                 "check:a11y": "npm run check:a11y", "check:interactions": "npm run check:interactions",
                 "check:docs": "npm run check:docs", "package": "npm run package",
-                "check:plugin": "npm run check:plugin", "build-storybook": "npm run build-storybook" },
+                "check:plugin": "npm run check:plugin", "build-storybook": "npm run build-storybook",
+                "build-plugin": "npm run build" },
   "diagrams": {
     "themed": "docs/diagrams/",
     "theme": { "background": "surface/panel", "node": "surface/hover", "nodeBorder": "border/strong",

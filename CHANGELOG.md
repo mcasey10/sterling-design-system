@@ -9,7 +9,8 @@ All notable changes to Sterling are recorded here. The format follows
 
 ### Website
 
-- **Two-level navigation.** The menu has two groups, Sterling (Start here, Install, Tokens, Storybook, GitHub) and
+- **Two-level navigation.** The menu has two groups, Sterling (Start here, Install, Tokens, Storybook, How Sterling is
+  built, GitHub) and
   Build with AI (Set up, Watch it build, Live example, Follow-up runs). A group's link opens its first page; the
   second row lists the current group's pages. No address changed. Links to these pages use the menu's names
   (Watch it build, Try the live example), and the demo page no longer shows a breadcrumb.
@@ -21,8 +22,13 @@ All notable changes to Sterling are recorded here. The format follows
   language in `docs/demo/runs/states-and-edge-cases.md`, linked from the page and the deck.
 - **Slide decks at `/decks/`**: the site publishes each deck's PDF; no page links to them. The first is "Five
   follow-up runs" (`docs/decks/sterling-follow-up-runs/`).
-- **Two builds** (`/#two-builds`), a new section of Start here: building Sterling, and building a screen with it.
+- **How Sterling is built** (`/how-its-built/`): the two builds side by side, building Sterling and building a screen
+  with it; then each in detail, drawn by Foundry from Sterling's config, with every name they show checked against the
+  repository when the site is built. Start here keeps a short Two builds section (`/#two-builds`) that links there.
 - The demo, the live example, and Set up link to both. Set up advises letting your AI tool see the app it builds.
+- **The family strip**: a line above every page linking Foundry's site, Sterling's and Copper's, and "Built with
+  Foundry".
+- **Text fills its column** on every page.
 - The demo page and the case study no longer say the first session had no browser available: Chrome was installed
   and could have been started from the shell, and the session didn't try.
 

@@ -3,7 +3,7 @@
 // top of the addresses in site.ts.
 
 import type { Audience as AudienceOf, Link, Place as PlaceOf } from "@mcasey10/foundry/format/audiences";
-import { AI_FILES_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, FIGMA_COMMUNITY_URL, INSTALL_PACKAGE_URL, LLMS_TXT_URL, MCP_SETUP_URL, REPOSITORY_URL, STORYBOOK_URL, TOKENS_URL } from "./site";
+import { AI_FILES_URL, BUILT_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, FIGMA_COMMUNITY_URL, INSTALL_PACKAGE_URL, LLMS_TXT_URL, MCP_SETUP_URL, REPOSITORY_URL, STORYBOOK_URL, TOKENS_URL } from "./site";
 
 /** How a reader gets something: the pill beside each place on Start here. */
 export type How = "Browser" | "Duplicate" | "Read by URL" | "Install" | "Download and register once" | "Clone";
@@ -39,6 +39,7 @@ export const AUDIENCES: Audience[] = [
         how: "Browser",
       },
       { links: [{ label: "Figma Community preview", url: FIGMA_COMMUNITY_URL }], note: "The Figma library", how: "Browser" },
+      { links: [{ label: "How Sterling is built", url: BUILT_URL }], note: "The build that makes Sterling, and a screen built with it", how: "Browser" },
     ],
   },
   {
@@ -86,7 +87,10 @@ export const AUDIENCES: Audience[] = [
     id: "maintainer",
     role: "Design system owner",
     why: "You change Sterling itself. Edit the source, and every output is regenerated and checked.",
-    places: [{ links: [{ label: "GitHub repository", url: REPOSITORY_URL }], note: "The source everything above is generated from", how: "Clone" }],
+    places: [
+      { links: [{ label: "How Sterling is built", url: BUILT_URL }], note: "What each build makes, what runs it, and what is checked", how: "Browser" },
+      { links: [{ label: "GitHub repository", url: REPOSITORY_URL }], note: "The source everything above is generated from", how: "Clone" },
+    ],
   },
 ];
 

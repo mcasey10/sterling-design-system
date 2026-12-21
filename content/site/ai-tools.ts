@@ -178,8 +178,6 @@ ${setupHtml(mcpServer(VERSION), 2, base)}
 
 /** The AI page's own rules; with the diagram's, the steps', the excerpts' and the prompt's, in order, its CSS. */
 const AI_PAGE_CSS = `
-/* One content column, the page's full width, as on Start here. */
-.column p { max-width: none; }
 .routes { padding-left: 20px; display: grid; gap: 8px; margin: 0 0 16px; }
 `;
 /** The AI page's CSS (the demo replay uses it too). */

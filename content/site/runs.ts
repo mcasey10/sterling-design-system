@@ -25,7 +25,7 @@ function runsPage(ctx: SiteContext): string {
 }
 
 const RUNS_CSS = `
-.panel ul { margin: 0 0 16px; padding-left: 20px; max-width: 72ch; }
+.panel ul { margin: 0 0 16px; padding-left: 20px; }
 .panel li { margin: 4px 0; }
 `;
 

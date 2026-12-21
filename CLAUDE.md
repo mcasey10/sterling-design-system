@@ -174,17 +174,22 @@ mcp/                      The read-only MCP server over the export, for AI tools
                           has a description in its group's "$descriptions", and the versions agree; `npm run
                           tokens:css` writes dist/tokens.css; `npm run tokens:site` writes site/tokens/index.html,
                           site/tokens.css, and site/fonts/ (Inter 3.19 from ui/node_modules/inter-ui).
-                          The website's page shell (head, fonts, token CSS, the navigation: two groups, Sterling and
-                          Build with AI, from foundry.config.json's site.nav; the Light / Dark switch; the footer)
-                          is Foundry's (@mcasey10/foundry/site/shell.mjs). Every website page uses it; phone width up
+                          The website's page shell (head, fonts, token CSS, the family strip from site.family, the
+                          navigation: two groups, Sterling and Build with AI, from foundry.config.json's site.nav; the
+                          Light / Dark switch; the footer; text filling its column, site.fillColumn) is Foundry's
+                          (@mcasey10/foundry/site/shell.mjs). Every website page uses it; phone width up
 content/site/             Sterling's website pages (`npm run pages` in ui/, foundry site:pages): Start here
-                          (site/index.html) from AUDIENCES in definitions/audiences.ts, Install sterling-ui
+                          (site/index.html) from AUDIENCES in
+                          definitions/audiences.ts; How Sterling is built (site/how-its-built/): the two builds side by
+                          side, then Build 1 and Build 2 in detail, drawn by Foundry from site.buildDiagrams
+                          (how-its-built.ts says how Sterling's sub-folder scripts are read); Install sterling-ui
                           (site/install/) from definitions/setup.ts, and Sterling and AI tools (site/ai-tools/):
                           Chip/Status followed from source to code in seven steps, the MCP setup block (ending with a
                           first prompt); the demo replay (site/demo/); and the live example (site/example/: Examples ›
                           Pool loans from the built Storybook in a frame, under a slim bar, with Open Graph tags for
-                          link previews); and Five follow-up runs (site/runs/; its text and Start here's "Two builds"
-                          section are in ui/scripts/lib/repeat-runs.ts, the pictures in docs/demo/runs/images/).
+                          link previews); and Five follow-up runs (site/runs/; its text is in
+                          ui/scripts/lib/repeat-runs.ts, the pictures in docs/demo/runs/images/). Start here keeps a
+                          one-sentence "Two builds" section (#two-builds, which the published deck links).
                           Needs the MCP server built (npm run build in mcp/)
 ui/scripts/lib/excerpts.ts  THE AI page's excerpts, read from the real files by selector (TS entry, JSON path, lines,
                           code symbol); each must match once. Step 7's code must be identical to 2872cf0, as delivered.
@@ -209,8 +214,8 @@ docs/demo/session.json    The demo replay's record. `npm run demo:extract -- <tr
                           emulated), as loaded and as without JavaScript (script-added parts marked data-script-added),
                           no sideways scroll at 375px, every internal link and anchor, the AI page's steps by keyboard,
                           every Storybook story id a page links or frames (against storybook/index.json), og:image files.
-                          `npm run site`: site/ = Start here + install/ + tokens/ + ai-tools/ + demo/ + example/ +
-                          runs/ + Storybook under storybook/ + a copy of ai/ + llms.txt (what Pages publishes); builds
+                          `npm run site`: site/ = Start here + install/ + how-its-built/ + tokens/ + ai-tools/ + demo/ +
+                          example/ + runs/ + Storybook under storybook/ + a copy of ai/ + llms.txt (what Pages publishes); builds
                           the MCP server first; `npm run site:serve` shows it.
                           `npm run docs:sync` (rules in content/docs-sync.ts): writes the generated parts of docs between
                           `<!-- generated: … -->` markers: README's Start here table (AUDIENCES), mcp/README.md's setup

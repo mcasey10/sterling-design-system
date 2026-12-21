@@ -1,12 +1,12 @@
 // Start here (the website's front page, index.html): what Sterling is, the two ways to see it work, who it's for and
-// where each should go (the audience matrix in definitions/audiences.ts), setup, and the "Two builds" section
-// (ui/scripts/lib/repeat-runs.ts). A page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// where each should go (the audience matrix in definitions/audiences.ts), setup, and a one-sentence "Two builds"
+// section that links to How Sterling is built, where the two builds are (how-its-built.ts): it keeps the id two-builds,
+// since the published deck links /#two-builds. A page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { AUDIENCES, HOW, NO_SETUP } from "../../definitions/audiences";
 import { COMPONENTS } from "../../definitions/components";
 import { ICONS } from "../../definitions/icons";
-import { DEMO_PAGE_URL, EXAMPLE_PAGE_URL, INSTALL_PACKAGE_URL, MCP_SETUP_URL, RELEASES_URL, REPOSITORY_URL } from "../../definitions/site";
-import { RUNS_IMAGES, VISUALS, VISUAL_CSS, twoBuildsSection } from "../../ui/scripts/lib/repeat-runs";
+import { DEMO_PAGE_URL, EXAMPLE_PAGE_URL, INSTALL_PACKAGE_URL, MCP_SETUP_URL, RELEASES_URL, REPOSITORY_URL, TWO_BUILDS_URL } from "../../definitions/site";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
 import { AUDIENCE_CSS, audienceKey, audienceTable, type Matrix } from "@mcasey10/foundry/site/render/audiences";
 import { cssRules } from "@mcasey10/foundry/site/render/css";
@@ -45,7 +45,10 @@ apart. It has ${Object.keys(COMPONENTS).length} components and ${Object.keys(ICO
   </ul>
 </section>
 
-${twoBuildsSection((url, label) => `<a href="${esc(local(url, base))}">${esc(label)}</a>`)}
+<section class="panel" id="two-builds" aria-labelledby="two-builds-title">
+  <h2 id="two-builds-title">Two builds</h2>
+  <p>One build makes Sterling, and the other builds a screen with it: <a href="${esc(local(TWO_BUILDS_URL, base))}">How Sterling is built</a> shows both.</p>
+</section>
 </div>`;
   return renderPage({
     title: "Sterling Design System",
@@ -53,7 +56,7 @@ ${twoBuildsSection((url, label) => `<a href="${esc(local(url, base))}">${esc(lab
     base,
     current: "start",
     main,
-    css: START_CSS + SEE_IT_CSS + VISUAL_CSS,
+    css: START_CSS + SEE_IT_CSS,
     script: FORWARD_JS,
     version: VERSION,
     repositoryUrl: REPOSITORY_URL,
@@ -61,15 +64,11 @@ ${twoBuildsSection((url, label) => `<a href="${esc(local(url, base))}">${esc(lab
   });
 }
 
-/** Start here's own rules, between the table's (AUDIENCE_CSS), as they were. */
-const COLUMN_CSS = `
-/* One content column, the page's full width: the introduction, the table, and Set up share its edges. */
-.column p { max-width: none; }
-`;
+/** Start here's own rules, between the table's (AUDIENCE_CSS). Text fills the column (site.fillColumn). */
 const SETUPS_CSS = `
 .setups { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 `;
-const START_CSS = cssRules(AUDIENCE_CSS.hidden, COLUMN_CSS, AUDIENCE_CSS.table, SETUPS_CSS, AUDIENCE_CSS.narrow);
+const START_CSS = cssRules(AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, SETUPS_CSS, AUDIENCE_CSS.narrow);
 
 /** "Try the live example" and "Watch it build" (the demo replay uses them too). */
 export const SEE_IT_CSS = `
@@ -98,6 +97,5 @@ const page: PageModule = {
   id: "start",
   out: "index.html",
   build: startHere,
-  copies: () => [[`${RUNS_IMAGES}/${VISUALS.twoBuilds.file}`, VISUALS.twoBuilds.file]],
 };
 export default page;
