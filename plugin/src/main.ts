@@ -53,8 +53,9 @@ const LIBRARY_PAGES: LibraryPage[] = [
   { page: COVER_PAGE, build: (kit, page) => buildCover(kit, page, lib) },
 ];
 
+// designSystem's cast: the JSON import widens sampleProduct.status's "done" to a string.
 runPlugin({
-  designSystem,
+  designSystem: designSystem as PluginSetup["designSystem"],
   tokenModel: tokenModel as unknown as PluginSetup["tokenModel"],
   figma: figmaConfig,
   tokens,
