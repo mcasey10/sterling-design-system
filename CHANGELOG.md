@@ -5,7 +5,11 @@ All notable changes to Sterling are recorded here. The format follows
 [Semantic Versioning](https://semver.org/) as defined for a design system in
 [CONTRIBUTING.md](CONTRIBUTING.md#versions).
 
-## [Unreleased]
+## [1.3.0] - RELEASE-DATE
+
+The website explains how Sterling is built and reports five follow-up builds of the demo, and Sterling itself is now
+built with Foundry. The tokens, components and guidelines are the same as in 1.2.0: updating the Figma library or the
+`sterling-ui` package changes nothing in a file or an app that uses them.
 
 ### Website
 
@@ -250,6 +254,7 @@ The first release.
   published to GitHub Pages.
 - Continuous integration on every push and pull request.
 
+[1.3.0]: https://github.com/mcasey10/sterling-design-system/releases/tag/v1.3.0
 [1.2.0]: https://github.com/mcasey10/sterling-design-system/releases/tag/v1.2.0
 [1.1.1]: https://github.com/mcasey10/sterling-design-system/releases/tag/v1.1.1
 [1.1.0]: https://github.com/mcasey10/sterling-design-system/releases/tag/v1.1.0

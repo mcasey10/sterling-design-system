@@ -8,7 +8,7 @@ this file.
 
 ## Description
 
-Sterling Design System 1.2.0
+Sterling Design System 1.3.0
 
 A design system you can check, not just browse. Design tokens, this Figma library, and the same components in React, all from one set of definitions: a plugin builds this file, the React components follow the same definitions, and a check fails if a component's variants or properties ever differ between Figma and code.
 
