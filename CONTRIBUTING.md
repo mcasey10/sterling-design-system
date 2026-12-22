@@ -296,7 +296,8 @@ npm run figma:fingerprint -- compare before.json after.json
    the MCP server copy from it.
 5. **Set the release date, last before pushing:** write it into the heading, run `npm run export:ai`,
    `npm run docs:sync`, and `npm run check:mcp`, re-run the checks, and commit. `npm run check:release-date`
-   fails while `RELEASE-DATE` is anywhere; it must pass before a push.
+   fails while `RELEASE-DATE` is anywhere; it must pass before a push. The tag's runs check it again, and the
+   website isn't published if it fails.
 6. **Merge to `main`.** The checks run again. The website isn't published yet: it goes out from the tag
    (step 10).
 7. **Build the library in the Sterling Figma file** with both commands. Fingerprint the file before and

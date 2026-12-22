@@ -113,6 +113,11 @@ jobs:
         run: npm run check:docs-sync
       - name: The demo replay's record has no local path or unknown address
         run: npm run check:demo-session
+      # Until the release date is set, check:release-date fails, as it should: so it runs only on a release tag (v*). It
+      # reads the changelog, ai/, and the llms.txt and MCP server that building the website made.
+      - name: Release date set (on a release tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npm run check:release-date
       - name: Build Storybook
         run: npm run build-storybook
         working-directory: ui

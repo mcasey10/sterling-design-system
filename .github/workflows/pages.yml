@@ -63,6 +63,10 @@ jobs:
         run: npm run check:site
       - name: The AI page's excerpts match their sources, and its code is as delivered
         run: npm run check:excerpts
+      # Until the release date is set, the changelog's heading and what is copied from it (ai/, llms.txt, the MCP server)
+      # hold RELEASE-DATE. This stops the run before anything is uploaded, so a tag can't publish it.
+      - name: Release date set
+        run: npm run check:release-date
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
