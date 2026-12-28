@@ -16,8 +16,8 @@ function IntroductionPage() {
       <section>
         <h1 className={textClass("Display")}>Sterling {VERSION}</h1>
         <p>
-          A design system for data-dense applications. This is Sterling in code: React components built from the same
-          tokens and component definitions as the Figma library, so the two can't drift apart.
+          A design system for data-dense applications. This is Sterling in code: React components that follow the same
+          tokens and component definitions as the Figma library, and checks fail if the two drift apart.
         </p>
       </section>
       <section>

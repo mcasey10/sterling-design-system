@@ -1,6 +1,6 @@
 # Sterling Design System
 
-A design system for data-dense applications: tokens, a Figma library, and the same components in React, all
+A design system for data-dense applications: tokens, a Figma library, and the same components in React,
 from one set of definitions: a plugin builds the Figma library, the React components follow the same definitions,
 and a check fails if a component's variants or properties ever differ between Figma and code.
 
@@ -53,10 +53,10 @@ source.
 Rebuilding is safe. The plugin finds each component, variant, and layer by name and updates it in
 place, so every instance in the file stays linked and keeps its overrides.
 
-**Figma, code, and the AI files are built from the same sources.** One table lists every component's
+**Figma, code, and the AI files follow one set of definitions.** One table lists every component's
 variants and properties; another holds its documentation. The plugin draws the Figma components from them,
-the React components take their prop types and Storybook pages from them, and the files for AI tools are
-generated from them. A component can't gain a variant in one place and not the others without a check failing.
+the React components take their prop types and Storybook pages from them, and `npm run export:ai` writes the
+files for AI tools from them. A component can't gain a variant in one place and not the others without a check failing.
 
 **Each build checks itself.** It reports a problem, and says where, if:
 
@@ -74,7 +74,9 @@ generated from them. A component can't gain a variant in one place and not the o
 - the coded components' CSS uses a color, size, or font value that isn't a token;
 - the files for AI tools no longer match their sources, or the MCP server's copy of them is out of date.
 
-[ARCHITECTURE.md](ARCHITECTURE.md) explains how the pieces fit together, in plain language.
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how the pieces fit together, in plain language. The commands, the
+checks, the website's page shell, and the machinery behind the plugin and the MCP server come from
+[Foundry](https://mcasey10.github.io/foundry/), a framework for creating and maintaining design systems.
 
 ## Coded components
 

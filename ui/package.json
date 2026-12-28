@@ -3,7 +3,7 @@
   "version": "1.3.0",
   "private": true,
   "license": "MIT",
-  "description": "Sterling in code: React components and Storybook documentation, built from the same tokens and component definitions as the Figma library.",
+  "description": "Sterling in code: React components and Storybook documentation, following the same tokens and component definitions as the Figma library.",
   "type": "module",
   "engines": {
     "node": ">=20.19"

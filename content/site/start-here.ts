@@ -118,6 +118,10 @@ const page: PageModule = {
   id: "start",
   out: "index.html",
   build: startHere,
-  copies: () => [[PREVIEW_FILE, PREVIEW_PATH]],
+  // The second is the Two builds picture this page showed until 1.3.0. No page shows it now: it keeps its old address.
+  copies: () => [
+    [PREVIEW_FILE, PREVIEW_PATH],
+    ["docs/demo/runs/images/V0-two-builds.png", "V0-two-builds.png"],
+  ],
 };
 export default page;

@@ -5,7 +5,7 @@ All notable changes to Sterling are recorded here. The format follows
 [Semantic Versioning](https://semver.org/) as defined for a design system in
 [CONTRIBUTING.md](CONTRIBUTING.md#versions).
 
-## [1.3.0] - RELEASE-DATE
+## [1.3.0] - 2026-12-28
 
 The website explains how Sterling is built and reports five follow-up builds of the demo, and Sterling itself is now
 built with Foundry. The tokens, components and guidelines are the same as in 1.2.0: updating the Figma library or the
@@ -44,6 +44,8 @@ built with Foundry. The tokens, components and guidelines are the same as in 1.2
 - **Sterling is built with Foundry** (`@mcasey10/foundry`, a development dependency installed from its own
   repository by `npm ci` at the root): the commands, the checks, the website's page shell, the Figma plugin's
   machinery and the MCP server come from it. Sterling keeps its tokens, definitions, components, words and example.
+- **Storybook 10.6.10 and Vite 8.4.4** (from 10.6.1 and 8.3.4), which clear the critical security advisories reported
+  for the earlier versions. Every story looks the same.
 - `docs/decks/` for public slide decks, and `check:decks`: every .pptx and .pdf is read in full and fails on a banned
   term, a local path, or an author or company in its metadata. CI runs it without the banned-terms list.
 

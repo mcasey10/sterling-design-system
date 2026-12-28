@@ -398,8 +398,8 @@ Some documentation is generated from data, between marker comments (`<!-- genera
 
 Once the Site workflow has published the release tag:
 
-1. Open every page from the navigation, in Light and Dark: under Sterling, Start here, Install, Tokens and Storybook;
-   under Build with AI, Set up, Watch it build, Live example and Follow-up runs.
+1. Open every page from the navigation, in Light and Dark: under Sterling, Start here, Install, Tokens, Storybook and
+   How Sterling is built; under Build with AI, Set up, Watch it build, Live example and Follow-up runs.
 2. Follow every link on Start here, including the Figma Community page and the Release downloads
    (`sterling-ui-<version>.tgz`, and `sterling-mcp.js` from `releases/latest/download/`).
 3. Fetch `llms.txt` and follow every link in it, including the raw files on `main`.
@@ -430,19 +430,6 @@ Not planned for a release yet:
   delay, and doesn't appear on keyboard focus.
 
 - **Input/Option with description focus.** Figma has no focus variant for it; the coded option shows one.
-
-- **Storybook security advisories (critical).** `npm audit` in `ui/` reports two advisories for Storybook 10.0.0–10.6.1
-  (installed: 10.6.1), both fixed in 10.6.2: GHSA-f2ph-cmg5-wxc8 (the preview doesn't check the origin of messages,
-  so a malicious website can inject code) and GHSA-px85-f4q5-jh77 (the dev server accepts code injection from the
-  local network). The second only matters while `npm run storybook` runs; check whether the first also applies to the
-  static build the website publishes under `storybook/`. The upgrade is a patch release within 10.6:
-  - raise `storybook`, `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/react-vite` and
-    `storybook-addon-pseudo-states` together in `ui/package.json` (all have 10.6.5), then `npm install` and confirm
-    `npm audit` is clean;
-  - rebuild Storybook and run `check:a11y`, `check:interactions`, `check:parity` and `check:css`, then `npm run site`
-    and `check:site` (it checks every story id the website links or frames);
-  - look at the Theme / Density toolbar, the pseudo-states "All variants" grids and the Docs pages by hand;
-  - add a CHANGELOG entry, and republish the website so the published Storybook is the fixed build.
 
 - **From the repeat runs** (after the series; Sterling isn't changed during it):
   - **A z-index token.** Sterling has no z-index or layer token, so a screen's own popup needs a raw value.

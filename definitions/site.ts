@@ -63,7 +63,7 @@ export const INSTALL_PACKAGE_URL = `${WEBSITE_URL}install/`;
 export const MCP_SETUP_URL = `${AI_PAGE_URL}#set-up`;
 
 // The other sites of the family, for the strip above every page (foundry.config.json's site.family) and How Sterling is
-// built's links. Not Sterling's addresses: each is its own site's. Neither opens until its site is published.
+// built's links. Not Sterling's addresses: each is its own site's.
 /** Foundry's website: what Foundry is, and how a design system is built and kept with it. */
 export const FOUNDRY_SITE_URL = "https://mcasey10.github.io/foundry/";
 /** Copper's website: the other design system built with Foundry, in Angular. */
