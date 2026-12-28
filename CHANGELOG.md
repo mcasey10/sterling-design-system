@@ -5,11 +5,16 @@ All notable changes to Sterling are recorded here. The format follows
 [Semantic Versioning](https://semver.org/) as defined for a design system in
 [CONTRIBUTING.md](CONTRIBUTING.md#versions).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-28
+
+The website explains how Sterling is built and reports five follow-up builds of the demo, and Sterling itself is now
+built with Foundry. The tokens, components and guidelines are the same as in 1.2.0: updating the Figma library or the
+`sterling-ui` package changes nothing in a file or an app that uses them.
 
 ### Website
 
-- **Two-level navigation.** The menu has two groups, Sterling (Start here, Install, Tokens, Storybook, GitHub) and
+- **Two-level navigation.** The menu has two groups, Sterling (Start here, Install, Tokens, Storybook, How Sterling is
+  built, GitHub) and
   Build with AI (Set up, Watch it build, Live example, Follow-up runs). A group's link opens its first page; the
   second row lists the current group's pages. No address changed. Links to these pages use the menu's names
   (Watch it build, Try the live example), and the demo page no longer shows a breadcrumb.
@@ -21,13 +26,26 @@ All notable changes to Sterling are recorded here. The format follows
   language in `docs/demo/runs/states-and-edge-cases.md`, linked from the page and the deck.
 - **Slide decks at `/decks/`**: the site publishes each deck's PDF; no page links to them. The first is "Five
   follow-up runs" (`docs/decks/sterling-follow-up-runs/`).
-- **Two builds** (`/#two-builds`), a new section of Start here: building Sterling, and building a screen with it.
+- **How Sterling is built** (`/how-its-built/`): the two builds side by side, building Sterling and building a screen
+  with it; then each in detail, drawn by Foundry from Sterling's config, with every name they show checked against the
+  repository when the site is built. Start here keeps a short Two builds section (`/#two-builds`) that links there.
 - The demo, the live example, and Set up link to both. Set up advises letting your AI tool see the app it builds.
+- **The family strip**: a line above every page linking Foundry's site, Sterling's and Copper's, and "Built with
+  Foundry".
+- **Text fills its column** on every page, and Start here has a picture for link previews.
+- The demo page says who did what in the demo's words: Sterling supplied the components and the guidance; the design and
+  the sample data came from the user; Claude Code drafted the request, and the user reviewed it; Claude Code did the
+  building.
 - The demo page and the case study no longer say the first session had no browser available: Chrome was installed
   and could have been started from the shell, and the session didn't try.
 
 ### Tooling
 
+- **Sterling is built with Foundry** (`@mcasey10/foundry`, a development dependency installed from its own
+  repository by `npm ci` at the root): the commands, the checks, the website's page shell, the Figma plugin's
+  machinery and the MCP server come from it. Sterling keeps its tokens, definitions, components, words and example.
+- **Storybook 10.6.10 and Vite 8.4.4** (from 10.6.1 and 8.3.4), which clear the critical security advisories reported
+  for the earlier versions. Every story looks the same.
 - `docs/decks/` for public slide decks, and `check:decks`: every .pptx and .pdf is read in full and fails on a banned
   term, a local path, or an author or company in its metadata. CI runs it without the banned-terms list.
 
@@ -238,6 +256,7 @@ The first release.
   published to GitHub Pages.
 - Continuous integration on every push and pull request.
 
+[1.3.0]: https://github.com/mcasey10/sterling-design-system/releases/tag/v1.3.0
 [1.2.0]: https://github.com/mcasey10/sterling-design-system/releases/tag/v1.2.0
 [1.1.1]: https://github.com/mcasey10/sterling-design-system/releases/tag/v1.1.1
 [1.1.0]: https://github.com/mcasey10/sterling-design-system/releases/tag/v1.1.0

@@ -4,6 +4,9 @@
 # current source. The coded layer (ui/) type-checks, has a coded counterpart for every component definition,
 # uses no raw values in its CSS, builds its Storybook, and passes an accessibility run over every story in
 # every color mode. The website builds and passes its checks, including the AI page's excerpts.
+# Every job installs the root's packages first: Foundry (@mcasey10/foundry), whose commands the plugin, ui and mcp
+# scripts run. npm installs it from its public GitHub repository at the commit package-lock.json records; no token is
+# needed. Node 20.20.2 (ui needs 20.19 or later), the version Sterling is built and checked with.
 name: CI
 
 on:
@@ -20,10 +23,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 20.20.2
           cache: npm
-          cache-dependency-path: plugin/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            plugin/package-lock.json
+      - name: Node and npm
+        run: node --version && npm --version && test "$(node --version)" = v20.20.2
 
+      - name: Install the root's dependencies (Foundry)
+        run: npm ci
       - name: Install plugin dependencies
         run: npm ci
         working-directory: plugin
@@ -54,12 +63,17 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 20.20.2
           cache: npm
           cache-dependency-path: |
+            package-lock.json
             ui/package-lock.json
             mcp/package-lock.json
+      - name: Node and npm
+        run: node --version && npm --version && test "$(node --version)" = v20.20.2
 
+      - name: Install the root's dependencies (Foundry)
+        run: npm ci
       - name: Install ui dependencies
         run: npm ci
         working-directory: ui
@@ -99,6 +113,11 @@ jobs:
         run: npm run check:docs-sync
       - name: The demo replay's record has no local path or unknown address
         run: npm run check:demo-session
+      # Until the release date is set, check:release-date fails, as it should: so it runs only on a release tag (v*). It
+      # reads the changelog, ai/, and the llms.txt and MCP server that building the website made.
+      - name: Release date set (on a release tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npm run check:release-date
       - name: Build Storybook
         run: npm run build-storybook
         working-directory: ui
@@ -127,10 +146,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 20.20.2
           cache: npm
-          cache-dependency-path: mcp/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            mcp/package-lock.json
+      - name: Node and npm
+        run: node --version && npm --version && test "$(node --version)" = v20.20.2
 
+      - name: Install the root's dependencies (Foundry)
+        run: npm ci
       - name: Install the MCP server's dependencies
         run: npm ci
         working-directory: mcp

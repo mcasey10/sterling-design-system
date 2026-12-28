@@ -1,6 +1,6 @@
 # Sterling Design System
 
-A design system for data-dense applications: tokens, a Figma library, and the same components in React, all
+A design system for data-dense applications: tokens, a Figma library, and the same components in React,
 from one set of definitions: a plugin builds the Figma library, the React components follow the same definitions,
 and a check fails if a component's variants or properties ever differ between Figma and code.
 
@@ -11,11 +11,11 @@ follow its links.
 <!-- generated: start-here (npm run docs:sync, from definitions/audiences.ts) -->
 | Who you are | Where to go |
 |---|---|
-| **Evaluator**<br>You want to see what Sterling covers and how it's built, without setting anything up. | [Try the live example](https://mcasey10.github.io/sterling-design-system/example/) · *Browser*<br>A working screen built from Sterling's components<br><br>[Token reference](https://mcasey10.github.io/sterling-design-system/tokens/) and [Storybook](https://mcasey10.github.io/sterling-design-system/storybook/) · *Browser*<br>Tokens, components, guidance<br><br>[Figma Community preview](https://www.figma.com/community/file/1691833753587232312) · *Browser*<br>The Figma library |
+| **Evaluator**<br>You want to see what Sterling covers and how it's built, without setting anything up. | [Try the live example](https://mcasey10.github.io/sterling-design-system/example/) · *Browser*<br>A working screen built from Sterling's components<br><br>[Token reference](https://mcasey10.github.io/sterling-design-system/tokens/) and [Storybook](https://mcasey10.github.io/sterling-design-system/storybook/) · *Browser*<br>Tokens, components, guidance<br><br>[Figma Community preview](https://www.figma.com/community/file/1691833753587232312) · *Browser*<br>The Figma library<br><br>[How Sterling is built](https://mcasey10.github.io/sterling-design-system/how-its-built/) · *Browser*<br>The build that makes Sterling, and a screen built with it |
 | **Product designer**<br>You design screens in Figma. Start from components, variables and guidance that match the code, so what you hand off is what gets built. | [Figma library on Figma Community](https://www.figma.com/community/file/1691833753587232312) · *Duplicate*<br>Variables, components, guideline and pattern pages |
 | **Developer**<br>You build screens in React. Use the same components and tokens as the designs, with props named after the Figma properties. | [sterling-ui from the GitHub Release](https://mcasey10.github.io/sterling-design-system/install/) · *Install*<br>Components and token CSS<br><br>[Storybook Docs](https://mcasey10.github.io/sterling-design-system/storybook/) · *Browser*<br>Guidance for each component |
 | **AI-assisted developer**<br>You build with an AI coding tool. Give it Sterling's components, tokens and rules, so the code it writes follows the system instead of inventing its own. | [Watch it build](https://mcasey10.github.io/sterling-design-system/demo/) · *Browser*<br>An AI tool building a screen with Sterling<br><br>[sterling-ui from the GitHub Release](https://mcasey10.github.io/sterling-design-system/install/) · *Install*<br>Components and token CSS<br><br>[MCP server from the GitHub Release](https://mcasey10.github.io/sterling-design-system/ai-tools/#set-up) · *Download and register once*<br>Guidance and token lookup for your AI tool<br><br>Or [llms.txt](https://mcasey10.github.io/sterling-design-system/llms.txt) and [the AI files](https://mcasey10.github.io/sterling-design-system/ai/index.json) · *Read by URL*<br>The same information, for tools that read web pages |
-| **Design system owner**<br>You change Sterling itself. Edit the source, and every output is regenerated and checked. | [GitHub repository](https://github.com/mcasey10/sterling-design-system) · *Clone*<br>The source everything above is generated from |
+| **Design system owner**<br>You change Sterling itself. Edit the definitions, the Figma drawing code or the components, and checks fail if any drifts from the definitions. | [How Sterling is built](https://mcasey10.github.io/sterling-design-system/how-its-built/) · *Browser*<br>What each build makes, what runs it, and what is checked<br><br>[GitHub repository](https://github.com/mcasey10/sterling-design-system) · *Clone*<br>Every source file, the checks and the changelog |
 
 **Nothing to set up.** *Browser*: Open it in a web browser. *Duplicate*: Open the Community page and choose Open in Figma. You need a Figma account. *Read by URL*: Give your AI tool the address.
 
@@ -53,10 +53,10 @@ source.
 Rebuilding is safe. The plugin finds each component, variant, and layer by name and updates it in
 place, so every instance in the file stays linked and keeps its overrides.
 
-**Figma, code, and the AI files are built from the same sources.** One table lists every component's
+**Figma, code, and the AI files follow one set of definitions.** One table lists every component's
 variants and properties; another holds its documentation. The plugin draws the Figma components from them,
-the React components take their prop types and Storybook pages from them, and the files for AI tools are
-generated from them. A component can't gain a variant in one place and not the others without a check failing.
+the React components take their prop types and Storybook pages from them, and `npm run export:ai` writes the
+files for AI tools from them. A component can't gain a variant in one place and not the others without a check failing.
 
 **Each build checks itself.** It reports a problem, and says where, if:
 
@@ -74,7 +74,9 @@ generated from them. A component can't gain a variant in one place and not the o
 - the coded components' CSS uses a color, size, or font value that isn't a token;
 - the files for AI tools no longer match their sources, or the MCP server's copy of them is out of date.
 
-[ARCHITECTURE.md](ARCHITECTURE.md) explains how the pieces fit together, in plain language.
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how the pieces fit together, in plain language. The commands, the
+checks, the website's page shell, and the machinery behind the plugin and the MCP server come from
+[Foundry](https://mcasey10.github.io/foundry/), a framework for creating and maintaining design systems.
 
 ## Coded components
 
@@ -146,10 +148,16 @@ administrator rights needed. Run the commands from the repository's folder.
 version from [nodejs.org](https://nodejs.org), then open a new terminal. For the Figma library, also the Figma
 desktop app on a plan that allows several variable modes per collection (Professional or higher).
 
+First, once, install the root's dependencies. This installs Foundry, whose commands every build below runs:
+
+```bash
+npm ci
+```
+
 ### Storybook
 
 ```bash
-npm install --prefix ui
+npm ci --prefix ui
 ```
 
 ```bash
@@ -161,7 +169,7 @@ It worked if Storybook opens at http://localhost:6006.
 ### The Figma library
 
 ```bash
-npm install --prefix plugin
+npm ci --prefix plugin
 ```
 
 ```bash
@@ -185,7 +193,7 @@ The website (Start here, the token reference, the AI page, Storybook, and the AI
 It also needs the MCP server's dependencies, once (Storybook's are installed above):
 
 ```bash
-npm install --prefix mcp
+npm ci --prefix mcp
 ```
 
 ```bash

@@ -5,13 +5,11 @@
 // Updated in place and never pruned, so layers you add inside it survive a rerun. The original
 // frame is tracked by node ID, so duplicates are never touched.
 
-import { Kit, size, color, space, configureFrame, pinMode, PLUGIN_KEY } from "../../core/helpers";
-import { ensureFrame, ensureInstance, ensureText, setProps, variantOf } from "../../core/ensure";
-import { COLLECTIONS } from "../../core/variables";
-import { tokens } from "../../core/tokens";
+import { Kit, size, color, space, configureFrame, pinModes, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
+import { ensureFrame, ensureInstance, ensureText, setProps, variantOf } from "@mcasey10/foundry/plugin/core/ensure";
 import type { Library } from "./componentsPage";
-import { kitLayoutGrid, hasKitGrid, columnSpan, SCREEN_WIDTH, SCREEN_HEIGHT } from "../../core/layout";
-import { created, updated } from "../../core/log";
+import { kitLayoutGrid, hasKitGrid, columnSpan, SCREEN_WIDTH, SCREEN_HEIGHT } from "../../layout";
+import { created, updated } from "@mcasey10/foundry/plugin/core/log";
 
 const ROOT_ID_KEY = "skeletonRootId";
 const NAME = "Template/Desktop 1440";
@@ -59,9 +57,8 @@ export async function buildTemplate(kit: Kit, page: PageNode, lib: Library): Pro
     updated(NAME);
   }
   configureFrame(root, { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, fill: color(kit, "surface/background"), clip: true });
-  if (root.getPluginData(PLUGIN_KEY) !== "template") root.setPluginData(PLUGIN_KEY, "template");
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  if (root.getPluginData(pluginKey()) !== "template") root.setPluginData(pluginKey(), "template");
+  pinModes(kit, root);
   if (!hasKitGrid(kit, root)) root.layoutGrids = [kitLayoutGrid(kit)];
 
   // App bar with placeholder title and actions.

@@ -1,12 +1,12 @@
 // Chip/Filter — removable filter chip. State (default / hover / pressed / focus).
 // Properties: Label (text), Show remove (boolean, shows the x icon).
 
-import { Kit, size, color, density, space, configureFrame, setSize, truncate } from "../../core/helpers";
+import { Kit, size, color, density, space, configureFrame, setSize, truncate } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureInstance, ensureText, prune, tintIcon, reference, ensureFocusRing, defineProp,
   variantAxes,
-} from "../../core/ensure";
-import type { IconIndex } from "../icons";
+} from "@mcasey10/foundry/plugin/core/ensure";
+import type { IconIndex } from "@mcasey10/foundry/plugin/library/icons";
 import { describe } from "../../../../definitions/docRegistry";
 
 export function filterChipSpec(kit: Kit, icons: IconIndex): ComponentSetSpec {

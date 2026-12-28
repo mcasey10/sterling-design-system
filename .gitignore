@@ -1,4 +1,4 @@
-site/
+/site/
 /dist/
 /parity/
 *.log
@@ -9,3 +9,4 @@ site/
 
 # Working files for the Figma Community page images (not part of Sterling).
 /docs/images/community/
+/node_modules/

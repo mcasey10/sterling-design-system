@@ -1,9 +1,10 @@
-// The website's text about the repeat runs: Start here's "Two builds" section and the Follow-up runs page (/runs/).
-// The pictures are in docs/demo/runs/images/ (made outside the repository from the runs' captures; each is 1600 px
-// wide at 2x), copied into site/ by build-pages.ts. The alt texts were written with the pictures.
+// The website's text about the repeat runs: the Follow-up runs page (/runs/). The two builds, which these runs are the
+// second of, are on How Sterling is built (content/site/how-its-built.ts). The pictures are in docs/demo/runs/images/
+// (made outside the repository from the runs' captures; each is 1600 px wide at 2x), copied into site/ by the page
+// modules (content/site/). The alt texts were written with the pictures.
 
-import { AI_PAGE_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, RUNS_PAGE_URL, TWO_BUILDS_URL, repositoryFileUrl, repositoryFolderUrl } from "../../../definitions/site";
-import { esc } from "../../../scripts/lib/page-shell.mjs";
+import { AI_PAGE_URL, TWO_BUILDS_URL, repositoryFileUrl, repositoryFolderUrl } from "../../../definitions/site";
+import { esc } from "@mcasey10/foundry/site/shell.mjs";
 
 /** Where the pictures are kept in the repository. */
 export const RUNS_IMAGES = "docs/demo/runs/images";
@@ -18,10 +19,6 @@ interface Visual {
 }
 
 export const VISUALS = {
-  twoBuilds: {
-    file: "V0-two-builds.png", width: 1600, height: 1182,
-    alt: "Diagram of two builds. On the left, Sterling's definitions produce a Figma library, the sterling-ui React package, and AI files with an MCP server. On the right, a design mockup (what it looks like), a request (what it does), and sample data (what it shows) from the user go with the package and the MCP server to an AI coding tool, which builds the Pool loans screen. A review of the screen (checks, judgment, iteration) reports gaps to a Sterling backlog of gaps and new needs, which feeds the next version of the definitions; a dashed line notes that in this test the mockup came from Sterling's own example, and a footnote says that in a team, people building with Sterling refine the AI's draft and report gaps while the design system's owners decide what goes into the next version.",
-  },
   fix1: {
     file: "V1-fix-1.png", width: 1600, height: 946,
     alt: "Loan LN-204389's row, with its LTV of 93.0% flagged with a warning icon; the row looks the same before and after the fix. Below it, two diagrams: before, the screen used its own table styled with the data grid's internal styles and added the reason itself, and a screen reader heard \"93.0%, breaks a rule: LTV 93.0% — above 90%\"; after, the screen uses Sterling's data grid, the reason travels with the cell, and a screen reader hears \"Warning 93.0%, LTV 93.0% — above 90%\".",
@@ -66,28 +63,6 @@ export const VISUAL_CSS = `
 `;
 
 type Link = (url: string, label: string) => string;
-
-/** Start here's "Two builds" section. The picture is served at the site root. */
-export function twoBuildsSection(link: Link): string {
-  return `<section class="panel" id="two-builds" aria-labelledby="two-builds-title">
-  <h2 id="two-builds-title">Two builds</h2>
-  <p class="lead">Sterling involves two different builds. Knowing which is which makes the demo and the example easier to read.</p>
-  ${visual(VISUALS.twoBuilds, VISUALS.twoBuilds.file)}
-  <p><strong>Building Sterling.</strong> Sterling's definitions (tokens, components and guidance) produce three outputs: the
-  Figma library, the sterling-ui React package, and the AI files with an MCP server. The Figma library includes a worked
-  example, the Pool loans screen, drawn by the plugin from the same definitions. Designed and built with Claude Code, under
-  my direction.</p>
-  <p><strong>Building with Sterling.</strong> Someone uses Sterling to build their own screen. They bring a design mockup
-  (what it looks like), a request (what it does) and sample data (what it shows). Sterling supplies the components and the
-  guidance. In the demo, an AI coding tool did the building. What a review of that screen finds goes two ways: fixes to the
-  screen, and gaps in Sterling, which go on its backlog. In a team, the people building with Sterling refine the AI's draft
-  and report gaps; the design system's owners decide what goes into the next version.</p>
-  <p><strong>Where the two meet in the demo.</strong> The demo's mockup is a picture of Sterling's own Figma example. That
-  makes the demo a best case: the screen Sterling's components were designed around. A screen Sterling wasn't designed for
-  is the next test.</p>
-  <p class="links">${link(DEMO_PAGE_URL, "Watch it build")} · ${link(EXAMPLE_PAGE_URL, "Live example")} · ${link(RUNS_PAGE_URL, "Follow-up runs")}</p>
-</section>`;
-}
 
 /** The Follow-up runs page's main content. Pictures are served next to the page. */
 export function runsMain(link: Link): string {

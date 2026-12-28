@@ -1,13 +1,13 @@
-# Publishes the Sterling website (site/) to GitHub Pages on every push to main, or a manual run from the
-# Actions tab: Start here, Install sterling-ui, the token reference, the AI page, Storybook under storybook/, the
-# AI files under ai/, and llms.txt.
-# Pages is set to build from GitHub Actions (Settings → Pages). The build job is skipped if the
-# repository is ever made private.
+# Publishes the Sterling website (site/) to GitHub Pages at a release: when a release tag (v*) is pushed, or a manual
+# run from the Actions tab on that tag. Start here, Install sterling-ui, the token reference, the AI page, Storybook
+# under storybook/, the AI files under ai/, and llms.txt. A push to main publishes nothing.
+# Pages is set to build from GitHub Actions (Settings → Pages), and the github-pages environment allows tags v*
+# (Settings → Environments). The build job is skipped if the repository is ever made private.
 name: Site
 
 on:
   push:
-    branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -30,11 +30,17 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 20.20.2
           cache: npm
           cache-dependency-path: |
+            package-lock.json
             ui/package-lock.json
             mcp/package-lock.json
+      - name: Node and npm
+        run: node --version && npm --version && test "$(node --version)" = v20.20.2
+      # Foundry (@mcasey10/foundry), whose commands build and check the site, from its public repository.
+      - name: Install the root's dependencies (Foundry)
+        run: npm ci
       - name: Install ui dependencies
         run: npm ci
         working-directory: ui
@@ -57,6 +63,10 @@ jobs:
         run: npm run check:site
       - name: The AI page's excerpts match their sources, and its code is as delivered
         run: npm run check:excerpts
+      # Until the release date is set, the changelog's heading and what is copied from it (ai/, llms.txt, the MCP server)
+      # hold RELEASE-DATE. This stops the run before anything is uploaded, so a tag can't publish it.
+      - name: Release date set
+        run: npm run check:release-date
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

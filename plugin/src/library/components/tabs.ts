@@ -2,10 +2,10 @@
 // 2px accent underline and stronger text, so selection isn't shown by color alone.
 // Properties: Label, Count (text).
 
-import { Kit, color, density, space, configureFrame, truncate } from "../../core/helpers";
+import { Kit, color, density, space, configureFrame, truncate } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureFrame, ensureText, prune, reference, ensureFocusRing, defineProp, variantAxes,
-} from "../../core/ensure";
+} from "@mcasey10/foundry/plugin/core/ensure";
 import { describe } from "../../../../definitions/docRegistry";
 
 export function tabSpec(kit: Kit): ComponentSetSpec {

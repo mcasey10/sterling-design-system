@@ -1,5 +1,5 @@
 // Everything the sterling-ui package exports: every component, its props type, and the types and helpers an
-// application needs to use them. `npm run package` (ui/scripts/build-package.mjs) builds the package from
+// application needs to use them. `npm run package` (Foundry's `package` command) builds the package from
 // this file; `npm run check:ai` fails if a component named in the export isn't exported here.
 // Styles are separate files: import "sterling-ui/styles.css" once (tokens, text styles, and every
 // component's CSS) and, to load Inter, "sterling-ui/fonts.css".

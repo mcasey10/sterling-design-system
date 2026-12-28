@@ -10,17 +10,17 @@
 // Nothing outside this page is modified; library components are only instanced.
 
 import {
-  Kit, size, color, space, density, frame, text, configureFrame, setSize, pinMode, takeOver, solid, bindFill, PLUGIN_KEY, ARCHITECTURE_PAGE, doc,
-} from "../../core/helpers";
+  Kit, size, color, space, density, frame, text, configureFrame, setSize, pinModes, takeOver, solid, bindFill,
+  pluginKey, doc,
+} from "@mcasey10/foundry/plugin/core/helpers";
+import { ARCHITECTURE_PAGE } from "./names";
 import {
   ComponentSetSpec, Props, combos, ensureComponent, ensureComponentSet, ensureFrame, ensureInstance, ensureText,
   ensureProp, prune, reference, setProps, tintIcon, variantOf, nested,
-} from "../../core/ensure";
-import { COLLECTIONS } from "../../core/variables";
-import { tokens } from "../../core/tokens";
-import { para } from "../../core/docBlocks";
+} from "@mcasey10/foundry/plugin/core/ensure";
+import { para } from "@mcasey10/foundry/plugin/core/docBlocks";
 import type { Library } from "./componentsPage";
-import { created, updated, warn } from "../../core/log";
+import { created, updated, warn } from "@mcasey10/foundry/plugin/core/log";
 
 const ROOT = ARCHITECTURE_PAGE;
 const HOLDER = "Demo components";
@@ -51,8 +51,7 @@ function ensureHolder(kit: Kit, page: PageNode): FrameNode {
     created(`${HOLDER} frame`);
   }
   configureFrame(holder, { gap: space(kit, "space/24"), padding: space(kit, "space/48"), fill: color(kit, "surface/background") });
-  pinMode(kit, holder, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, holder, COLLECTIONS.density, "Default");
+  pinModes(kit, holder);
   return holder;
 }
 
@@ -809,8 +808,7 @@ export async function buildComponentArchitecture(kit: Kit, page: PageNode, lib: 
     width: ROOT_WIDTH,
     fill: color(kit, "surface/background"),
   });
-  pinMode(kit, root, COLLECTIONS.color, tokens.color.$modes[0]);
-  pinMode(kit, root, COLLECTIONS.density, "Default");
+  pinModes(kit, root);
   page.appendChild(root);
   root.x = pos ? pos.x : 0;
   root.y = pos ? pos.y : 0;
@@ -843,7 +841,7 @@ export async function buildComponentArchitecture(kit: Kit, page: PageNode, lib: 
   // Leaders are drawn last, once auto layout has settled every position.
   for (const sec of sections) drawLeaders(kit, sec);
 
-  if (root.getPluginData(PLUGIN_KEY) !== "generated") root.setPluginData(PLUGIN_KEY, "generated");
+  if (root.getPluginData(pluginKey()) !== "generated") root.setPluginData(pluginKey(), "generated");
   if (pos) updated(`Page ${ROOT}`);
   else created(`Page ${ROOT} content`);
   return root;

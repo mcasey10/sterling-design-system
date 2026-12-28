@@ -3,8 +3,8 @@
 // Label is a plain text layer (overridable), not a text property: a text property has one default
 // across the set, which would make the Sell variant read "Buy".
 
-import { Kit, color, space, configureFrame } from "../../core/helpers";
-import { ComponentSetSpec, Props, combos, ensureText, prune, variantAxes } from "../../core/ensure";
+import { Kit, color, space, configureFrame } from "@mcasey10/foundry/plugin/core/helpers";
+import { ComponentSetSpec, Props, combos, ensureText, prune, variantAxes } from "@mcasey10/foundry/plugin/core/ensure";
 import { describe } from "../../../../definitions/docRegistry";
 
 const LABELS: Record<string, string> = { buy: "Buy", sell: "Sell" };

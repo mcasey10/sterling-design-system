@@ -20,8 +20,13 @@ export const EXAMPLE_PAGE_URL = `${WEBSITE_URL}example/`;
 export const RUNS_PAGE_URL = `${WEBSITE_URL}runs/`;
 /** Slide decks, as PDFs (docs/decks/<deck>/<deck>.pdf, published flat as decks/<deck>.pdf). No page links here. */
 export const DECKS_URL = `${WEBSITE_URL}decks/`;
-/** Start here's "Two builds" section: building Sterling, and building a screen with it. */
-export const TWO_BUILDS_URL = `${WEBSITE_URL}#two-builds`;
+/** How Sterling is built: the two builds, the build that makes Sterling in detail, and a product built with it. */
+export const BUILT_URL = `${WEBSITE_URL}how-its-built/`;
+/**
+ * The two builds, building Sterling and building a screen with it: How Sterling is built's first section. (Start here
+ * keeps a section with the same id, #two-builds, which links here: the published deck links /#two-builds.)
+ */
+export const TWO_BUILDS_URL = `${BUILT_URL}#two-builds`;
 /** The machine-readable files for AI tools (ai/ in the repository, published as is). */
 export const AI_FILES_URL = `${WEBSITE_URL}ai/`;
 /** llms.txt: the plain-text entry point for AI tools that read by URL. */
@@ -56,3 +61,10 @@ export const FIGMA_FILE_URL = "https://www.figma.com/design/1Ah1TdgOoCkaCq1dUZFY
 export const INSTALL_PACKAGE_URL = `${WEBSITE_URL}install/`;
 /** How to set up the MCP server, on the AI page. */
 export const MCP_SETUP_URL = `${AI_PAGE_URL}#set-up`;
+
+// The other sites of the family, for the strip above every page (foundry.config.json's site.family) and How Sterling is
+// built's links. Not Sterling's addresses: each is its own site's.
+/** Foundry's website: what Foundry is, and how a design system is built and kept with it. */
+export const FOUNDRY_SITE_URL = "https://mcasey10.github.io/foundry/";
+/** Copper's website: the other design system built with Foundry, in Angular. */
+export const COPPER_SITE_URL = "https://mcasey10.github.io/copper-design-system/";

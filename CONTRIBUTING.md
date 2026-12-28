@@ -1,8 +1,9 @@
 # Contributing to Sterling
 
 Every change to Sterling goes through the same four stages: **propose, build, check, release**.
-Sterling's Figma file and its coded components are both generated from this repo, so a change is
-always a change to the tokens, the definitions, or the code, never an edit made by hand in Figma. [ARCHITECTURE.md](ARCHITECTURE.md) explains
+A plugin in this repo builds Sterling's Figma library, the React components follow the same
+definitions, and checks fail if the two drift. So a change is always a change to the tokens, the
+definitions, or the code, never an edit made by hand in Figma. [ARCHITECTURE.md](ARCHITECTURE.md) explains
 why, and how the pieces fit together.
 
 Sterling is a personal project, maintained by Michael Casey, and isn't accepting outside contributions.
@@ -36,7 +37,8 @@ Work on a branch, in this order: **tokens → components → guidelines and patt
 | A component's variants, properties, or their defaults | `definitions/components.ts` |
 | How a component is drawn in Figma | `plugin/src/library/components/` |
 | The React component, its CSS, and its stories | `ui/src/components/` |
-| How a coded component maps to its definition | `ui/src/parity/coded.ts` |
+| What a component takes and reports in code beyond its definition | `definitions/contract.ts` |
+| Which React component codes a definition | `ui/src/parity/coded.ts` |
 | A component's description, usage text, or documentation link | `definitions/docRegistry.ts` |
 | A guideline's or pattern's text | `definitions/guidelines.ts` |
 | A guideline's or pattern's examples | `plugin/src/library/pages/` |
@@ -44,22 +46,69 @@ Work on a branch, in this order: **tokens → components → guidelines and patt
 
 **A component change has three parts, made together:**
 
-1. **The definition** (`definitions/components.ts`): the variant, property, or default.
+1. **The definition** (`definitions/components.ts`): the variant, property, or default, and in
+   `definitions/contract.ts` anything code takes or reports beyond it (an input, an event, a slot).
 2. **The Figma spec** (`plugin/src/library/components/`): how the plugin draws it.
 3. **The React component** (`ui/src/components/`): the prop, its styling, and its stories, with
    its entry in `ui/src/parity/coded.ts` updated.
 
 The checks hold you to it: the library check fails if the Figma component doesn't match its
 definition, and `check:parity` fails if the coded component doesn't, or doesn't exist. If Figma and
-code must differ, record the difference and the reason in `coded.ts` and in
-[ARCHITECTURE.md](ARCHITECTURE.md#11-where-figma-and-code-differ).
+code must differ, record the difference and the reason in `definitions/contract.ts` (`notInCode`,
+`members`) and in [ARCHITECTURE.md](ARCHITECTURE.md#11-where-figma-and-code-differ).
+
+### A new component
+
+The general process is in Foundry's author guide ("Designing a new component", `docs/author-guide.md`
+in Foundry): start from a need in a screen, decide whether it belongs in Sterling or stays in the
+screen, design the visuals, write the spec, capture it as the definition, build both sides, check,
+validate it in the screen that needed it, and release it as a minor version. For Sterling:
+
+- **System or one-off.** A component joins Sterling when it's general, or a second screen needs it.
+  Until then it stays in the screen (an example's own `_Example/*` component). Needs that Sterling
+  doesn't cover go to the backlog in [docs/reference.md](docs/reference.md#backlog); a proposal
+  (section 1) starts from there.
+- **Visuals.** So far an AI coding tool proposed each component's visuals as plugin code and the
+  maintainer directed and approved them in review. That suits conventional components. For anything
+  visual, new, or distinctive, a designer draws it first in a Figma working file, never the Sterling
+  file, which Build library would overwrite.
+- **The spec** is the definition, the contract entry, and the documentation entry together, written
+  before the code: purpose, when to use it and not, variants, properties, every state, keyboard and
+  accessibility, long text and large numbers, and any new tokens.
+- **Validate** it in the screen that needed it, in Figma and in code, before the release.
+
+**Every file a new component touches:**
+
+| File | What changes | Checked by |
+|---|---|---|
+| `definitions/components.ts` | The definition: variant properties, values, component properties and defaults | The library checks; `check:parity` |
+| `definitions/contract.ts` | Inputs, events, slots, state inputs, properties with no counterpart in code | `check:parity`; `check:ai` |
+| `definitions/docRegistry.ts` | Description, details, use / don't use, related guidance, preview variants | The library checks; `check:docs`; `check:ai` |
+| `definitions/guidelines.ts` | Guidance text, when the component brings a rule or a pattern | `check:ai` |
+| `definitions/icons.ts`, `definitions/grid.ts` | A new icon glyph; a grid part's data | The library checks; `check:ai` |
+| `tokens/tokens.json` | New tokens with their `$descriptions`, and a `contrast.rules` entry for each new text and background pair | `npm run check:tokens`; `npm run contrast` |
+| `plugin/src/library/components/<name>.ts` | The Figma spec | The library checks; the link check |
+| `plugin/src/library/pages/componentsPage.ts` | Places the component on the Components page and returns it with the library | No check: Build library simply doesn't build it |
+| `plugin/src/library/loadLibrary.ts` | Finds it for Build example, when the example uses it | No check |
+| `plugin/src/library/checkRows.ts` | Its link text, when it has link text | The library checks |
+| `plugin/src/library/pages/guidelines.ts`, `patterns.ts` | Its examples, when a guideline or pattern shows it | The library checks |
+| `ui/src/components/<Name>.tsx`, `.css`, `.stories.tsx` | The React component, its CSS (tokens only), and stories for every state | `check:parity`; `check:css`; `check:a11y`; `check:interactions` |
+| `ui/src/parity/coded.ts` | The coded table entry | `check:parity` |
+| `ui/src/index.ts` | The export from the sterling-ui package, with its props type | `check:ai` |
+| `ai/` | Regenerated with `npm run export:ai` | `check:ai` |
+| `mcp/test/fixture.json` | The component counts | `npm run check:mcp` |
+| `README.md`, `docs/figma-community.md`, `mcp/README.md` | Counts, regenerated with `npm run docs:sync` | `check:docs-sync` |
+| `docs/reference.md` | Its entry under Components | No check |
+| `ARCHITECTURE.md` | Section 11 when Figma and code differ; the count in section 3's `check:parity` row | No check |
+| `CLAUDE.md` | The `check:parity` count | No check |
+| `CHANGELOG.md` | The entry for the release | No check |
 
 Rules that keep a rebuild safe:
 
 - **Update in place; never recreate.** The plugin finds components, variants, and layers by name.
   Keep those names stable, and instances in every file stay linked with their overrides.
 - **To rename** a component, variant, or property, use the rename support in
-  `plugin/src/core/ensure.ts` (`previousNames`, `legacyVariantName`). It renames the existing node
+  Foundry's `@mcasey10/foundry/plugin/core/ensure.ts` (`previousNames`, `legacyVariantName`). It renames the existing node
   instead of making a new one.
 - **Bind everything to variables.** No raw colors, and no raw sizes where a token exists. In code,
   that means `var(--stl-…)` and the `stl-text-…` classes only; `check:css` enforces it.
@@ -75,12 +124,13 @@ Rules that keep a rebuild safe:
   `contrast.rules` in `tokens.json`.
 - **Sample data is fictional and neutral.** No real companies, people, or brands. Library pages use
   generic records; anything specific to one product belongs to an example.
-- **The library never depends on an example.** Code in `core/` and `library/` doesn't import from
-  `example/`.
+- **The library never depends on an example.** Code in `library/` (and Foundry's plugin machinery)
+  doesn't import from `example/`.
 
 ## 3. Check
 
-From the repo root, all of these must pass:
+From the repo root (run `npm install` there once: it installs Foundry, whose commands these scripts
+run), all of these must pass:
 
 ```bash
 npm run contrast
@@ -224,7 +274,7 @@ npm run figma:fingerprint -- <file key>
 ```
 
 It prints a call for an AI tool connected to Figma's MCP server, which runs the read-only code in
-`scripts/lib/figma-fingerprint.js` in that file. Save the result before Build library and again after it,
+Foundry's `@mcasey10/foundry/release/figma-fingerprint.js` in that file. Save the result before Build library and again after it,
 then compare them; every row must be the same:
 
 ```bash
@@ -246,18 +296,22 @@ npm run figma:fingerprint -- compare before.json after.json
    the MCP server copy from it.
 5. **Set the release date, last before pushing:** write it into the heading, run `npm run export:ai`,
    `npm run docs:sync`, and `npm run check:mcp`, re-run the checks, and commit. `npm run check:release-date`
-   fails while `RELEASE-DATE` is anywhere; it must pass before a push.
-6. **Merge to `main`.** The checks run again, and the website (Start here, the token reference,
-   Storybook, the AI files, and llms.txt) is republished. Open it and follow its links.
-7. **Rebuild the Sterling Figma file** with both commands, confirm the checks pass, then publish
-   the library from Figma's Assets panel with the changelog entry as the description. Fingerprint the
-   file before and after the rebuild (`npm run figma:fingerprint`, see [Check](#3-check)): only the
-   pages this release changes may differ, such as the Cover and Read me, which show the version.
-8. **Tag the release** `v<version>` on GitHub, and attach its two downloads: the package
-   (`npm run package` writes `ui/package/sterling-ui-<version>.tgz`) and the MCP server
-   (`npm run check:mcp` builds it; attach it as `sterling-mcp.js`).
-9. **Update the Figma Community page** with the text in `docs/figma-community.md`, and check
-   the live site (`docs/reference.md`, "After a release: check the live site").
+   fails while `RELEASE-DATE` is anywhere; it must pass before a push. The tag's runs check it again, and the
+   website isn't published if it fails.
+6. **Merge to `main`.** The checks run again. The website isn't published yet: it goes out from the tag
+   (step 10).
+7. **Build the library in the Sterling Figma file** with both commands. Fingerprint the file before and
+   after the build (`npm run figma:fingerprint`, see [Check](#3-check)).
+8. **Check it:** the plugin's checks pass, and only the pages this release changes differ between the
+   fingerprints, such as the Cover and Read me, which show the version.
+9. **Publish the library** from Figma's Assets panel, with the changelog entry as the description.
+10. **Tag the release** `v<version>` on GitHub, last: it is the one step that can't be redone. Attach its
+    two downloads: the package (`npm run package` writes `ui/package/sterling-ui-<version>.tgz`) and the
+    MCP server (`npm run check:mcp` builds it; attach it as `sterling-mcp.js`). The tag publishes the
+    website (Start here, the token reference, Storybook, the AI files, and llms.txt) from the tagged
+    commit.
+11. **Update the Figma Community page** with the text in `docs/figma-community.md`, and check
+    the live site (`docs/reference.md`, "After a release: check the live site").
 
 ### Versions
 

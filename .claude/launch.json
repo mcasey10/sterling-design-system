@@ -18,7 +18,8 @@
       "name": "site",
       "runtimeExecutable": "node",
       "runtimeArgs": [
-        "scripts/serve-site.mjs"
+        "node_modules/@mcasey10/foundry/bin/foundry.mjs",
+        "site:serve"
       ],
       "port": 6008
     }

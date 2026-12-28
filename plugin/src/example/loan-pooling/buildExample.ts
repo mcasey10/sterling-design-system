@@ -2,20 +2,19 @@
 // variables, text styles, and components without changing them, so run "Build library" first.
 // Then runs the link check on the example page and the example checks (data and action triggers).
 
-import { useStrokeScale, ensurePage, followLinkStyles, linkInstanceProblems } from "../../core/helpers";
-import { loadKit, loadLibrary } from "../../library/libraryLoader";
-import { report, warn } from "../../core/log";
-import { snapshotInstances, compareInstances } from "../../core/linkCheck";
+import { useStrokeScale, ensurePage, followLinkStyles, linkInstanceProblems } from "@mcasey10/foundry/plugin/core/helpers";
+import { loadKit, loadComponentsPage } from "@mcasey10/foundry/plugin/library/libraryLoader";
+import { loadLibrary } from "../../library/loadLibrary";
+import { report, warn } from "@mcasey10/foundry/plugin/core/log";
+import { snapshotInstances, compareInstances } from "@mcasey10/foundry/plugin/core/linkCheck";
 import { buildLoanExample, EXAMPLE_PAGE } from "./loanPooling";
 import { CHECK_FAILED } from "./checks";
+import type { BuildResult } from "@mcasey10/foundry/plugin/core/setup";
 
-export async function buildExample(): Promise<{ summary: string; extra: string; focus: SceneNode }> {
+export async function buildExample(): Promise<BuildResult> {
   const kit = await loadKit();
   useStrokeScale(kit);
-  const componentsPage = figma.root.children.find((p) => p.name === "Components");
-  if (!componentsPage) throw new Error('Components page not found — run "Build library" first.');
-  await componentsPage.loadAsync();
-  const lib = loadLibrary(componentsPage);
+  const lib = loadLibrary(await loadComponentsPage());
 
   const instancesBefore = await snapshotInstances([EXAMPLE_PAGE]);
   const page = await ensurePage(EXAMPLE_PAGE);

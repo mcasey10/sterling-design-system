@@ -222,7 +222,8 @@ in Figma, and where to compare each step with the generated file.
 
 ## Build
 
-Requires Node.js 20.19 or later (check with `node --version`).
+Requires Node.js 20.19 or later (check with `node --version`). Run `npm install` at the repository's root first:
+it installs Foundry, which the plugin builds on.
 
 ```bash
 cd plugin
@@ -230,7 +231,8 @@ npm install
 npm run build
 ```
 
-This bundles everything under `plugin/src/` and `tokens/tokens.json` into `plugin/dist/code.js`.
+This bundles everything under `plugin/src/`, the Foundry plugin machinery it imports, and `tokens/tokens.json` into
+`plugin/dist/code.js`.
 
 To type-check without building:
 
@@ -282,7 +284,7 @@ After editing a `.mmd` file, re-render from the repo root:
 npm run diagrams
 ```
 
-It renders every diagram with the Mermaid CLI at a pinned version (`scripts/lib/diagrams.mjs`), through npx: the
+It renders every diagram with the Mermaid CLI at the version pinned in `foundry.config.json` (`diagrams.mermaidCli`), through npx: the
 first run downloads it and a headless browser. To render one, add its path: `npm run diagrams -- docs/diagrams/ai-layer.mmd`.
 Each SVG's first line names its source and the hash of what it was rendered from (the source, and for a themed
 diagram its colors too), and `npm run check:diagrams` (in CI) fails if a source, or a color token a diagram uses,
@@ -327,16 +329,16 @@ tools, Storybook, the AI files, and llms.txt), and `npm run check:site` checks e
 (as loaded, and as without JavaScript), phone width, every internal link and anchor, and the AI page's steps by
 keyboard. `npm run check:excerpts` checks the AI page's excerpts: each is read from its source when the site
 builds, the code excerpts must be identical to the commit the page says they were delivered in (so it needs the
-repository's history), and the MCP exchange is made with the built server (`mcp/scripts/exchange.mjs`).
+repository's history), and the MCP exchange is made with the built server (Foundry's `@mcasey10/foundry/mcp/exchange.mjs`).
 
 - **`site/tokens/index.html`**: the token reference, in the website's page shell
-  (`scripts/lib/page-shell.mjs`), with inline CSS and nothing loaded from another site. It shows color
+  (Foundry's `@mcasey10/foundry/site/shell.mjs`), with inline CSS and nothing loaded from another site. It shows color
   tokens in Light and Dark with their primitive alias and hex, primitive ramps, spacing / radius / size
   scales, the Density table, type specimens, and every contrast pair with its ratio and result. Its
   section links used to be on the site's home page (`/#color` and the rest); Start here forwards them.
 - **`site/tokens.css`**: CSS custom properties for code. `npm run tokens:css` writes the same file
   to `dist/tokens.css` without building the page; both come from one generator,
-  `scripts/lib/token-css.mjs`, so never edit either by hand. Everything carries Sterling's
+  Foundry's `@mcasey10/foundry/tokens/css.mjs`, so never edit either by hand. Everything carries Sterling's
   code prefix, `stl-`:
   - primitives (`--stl-blue-600`);
   - semantic colors aliasing them (`--stl-color-accent-default: var(--stl-blue-600)`); Dark applies
@@ -345,14 +347,15 @@ repository's history), and the MCP exchange is made with the built server (`mcp/
   - Density (Default on `:root`; `.stl-density-compact` or `.stl-density-comfortable` on a container);
   - `.stl-text-*` type classes (Numeric uses `tabular-nums`).
 
-The contrast results come from `scripts/lib/tokens.mjs`, the same code `npm run contrast`
+The contrast results come from Foundry's `@mcasey10/foundry/tokens/load.mjs`, the same code `npm run contrast`
 uses, so the page and the check can't disagree.
 
 **Publishing:** [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) runs the contrast
-and token checks, builds the site, and publishes it to GitHub Pages on every push to `main`. It
-does nothing while the repository is private (GitHub Pages isn't available for private repos on
-GitHub Free). Once the repository is public, turn Pages on in **Settings → Pages → Source: GitHub
-Actions**; the next push to `main` publishes the site.
+and token checks, builds the site, and publishes it to GitHub Pages at a release: when a release tag
+(`v*`) is pushed, or a manual run on that tag. A push to `main` publishes nothing. It does nothing while the
+repository is private (GitHub Pages isn't available for private repos on GitHub Free). Pages is on in
+**Settings → Pages → Source: GitHub Actions**, and the `github-pages` environment must allow tags `v*`
+(**Settings → Environments**); the next release tag publishes the site.
 
 **Continuous integration:** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every
 push and pull request: it type-checks and builds the plugin, runs the contrast and token checks, and
@@ -362,9 +365,9 @@ builds the token site; and for the coded layer it type-checks, runs the parity, 
 
 - **The export** (`ai/`, committed, generated): `index.json`, `components.json`, `tokens.dtcg.json` (DTCG
   2025.10), `guidelines.json`, written by `npm run export:ai` from the tokens, `definitions/`, and the coded
-  components (`ui/scripts/lib/ai-export.ts`). `npm run check:ai` fails if they no longer match the sources.
-- **llms.txt**, at the website's root, is rendered from `ai/index.json` (`llmsTxt`) by `scripts/lib/llms.mjs`.
-  To add a section, add it in `ai-export.ts`; `check:ai` validates every link in it.
+  components (Foundry's `export:ai`, with Sterling's words in `content/ai.ts`). `npm run check:ai` fails if they no longer match the sources.
+- **llms.txt**, at the website's root, is rendered from `ai/index.json` (`llmsTxt`) by Foundry's `@mcasey10/foundry/ai/llms.mjs`.
+  To add a section, add it in `content/ai.ts`; `check:ai` validates every link in it.
 - **The MCP server** (`mcp/`): eight read-only tools over a copy of the export, in one file. Users download it
   from the Release as `sterling-mcp.js` and register it with any MCP client; [mcp/README.md](../mcp/README.md)
   has the setup and the tools. `npm run check:mcp` rebuilds and tests it.
@@ -393,10 +396,10 @@ Some documentation is generated from data, between marker comments (`<!-- genera
 
 ## After a release: check the live site
 
-Once the Site workflow has published `main`:
+Once the Site workflow has published the release tag:
 
-1. Open every page from the navigation, in Light and Dark: under Sterling, Start here, Install, Tokens and Storybook;
-   under Build with AI, Set up, Watch it build, Live example and Follow-up runs.
+1. Open every page from the navigation, in Light and Dark: under Sterling, Start here, Install, Tokens, Storybook and
+   How Sterling is built; under Build with AI, Set up, Watch it build, Live example and Follow-up runs.
 2. Follow every link on Start here, including the Figma Community page and the Release downloads
    (`sterling-ui-<version>.tgz`, and `sterling-mcp.js` from `releases/latest/download/`).
 3. Fetch `llms.txt` and follow every link in it, including the raw files on `main`.
@@ -427,19 +430,6 @@ Not planned for a release yet:
   delay, and doesn't appear on keyboard focus.
 
 - **Input/Option with description focus.** Figma has no focus variant for it; the coded option shows one.
-
-- **Storybook security advisories (critical).** `npm audit` in `ui/` reports two advisories for Storybook 10.0.0–10.6.1
-  (installed: 10.6.1), both fixed in 10.6.2: GHSA-f2ph-cmg5-wxc8 (the preview doesn't check the origin of messages,
-  so a malicious website can inject code) and GHSA-px85-f4q5-jh77 (the dev server accepts code injection from the
-  local network). The second only matters while `npm run storybook` runs; check whether the first also applies to the
-  static build the website publishes under `storybook/`. The upgrade is a patch release within 10.6:
-  - raise `storybook`, `@storybook/addon-a11y`, `@storybook/addon-docs`, `@storybook/react-vite` and
-    `storybook-addon-pseudo-states` together in `ui/package.json` (all have 10.6.5), then `npm install` and confirm
-    `npm audit` is clean;
-  - rebuild Storybook and run `check:a11y`, `check:interactions`, `check:parity` and `check:css`, then `npm run site`
-    and `check:site` (it checks every story id the website links or frames);
-  - look at the Theme / Density toolbar, the pseudo-states "All variants" grids and the Docs pages by hand;
-  - add a CHANGELOG entry, and republish the website so the published Storybook is the fixed build.
 
 - **From the repeat runs** (after the series; Sterling isn't changed during it):
   - **A z-index token.** Sterling has no z-index or layer token, so a screen's own popup needs a raw value.

@@ -4,9 +4,9 @@
 // frames and instances inside the parent it's given, so they work on screens that are updated in place and in
 // documentation frames that are redrawn.
 
-import { Kit, color, space, setSize, frame } from "../core/helpers";
-import { ensureFrame, ensureInstance, ensureText, setProps, variantOf, prune } from "../core/ensure";
-import { columnSpan } from "../core/layout";
+import { Kit, color, space, setSize, frame } from "@mcasey10/foundry/plugin/core/helpers";
+import { ensureFrame, ensureInstance, ensureText, setProps, variantOf, prune } from "@mcasey10/foundry/plugin/core/ensure";
+import { columnSpan } from "../layout";
 import type { Library } from "./pages/componentsPage";
 
 function fillWidth(node: SceneNode & LayoutMixin) {

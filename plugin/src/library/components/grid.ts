@@ -4,13 +4,13 @@
 // Row height and cell padding are bound to the Density collection, so switching a frame's
 // Density mode resizes the whole grid.
 
-import { Kit, size, color, density, space, configureFrame, setSize, truncate, untruncate, widthOf, bindFill } from "../../core/helpers";
+import { Kit, size, color, density, space, configureFrame, setSize, truncate, untruncate, widthOf, bindFill } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, tintIcon, variantOf, setProps, nested,
   reference, ensureComponent, ensureFocusRing, defineProp, variantAxes,
-} from "../../core/ensure";
-import type { IconIndex } from "../icons";
-import { warn } from "../../core/log";
+} from "@mcasey10/foundry/plugin/core/ensure";
+import type { IconIndex } from "@mcasey10/foundry/plugin/library/icons";
+import { warn } from "@mcasey10/foundry/plugin/core/log";
 import { describe } from "../../../../definitions/docRegistry";
 
 // The dataset types, the placeholder data, and which columns stretch are shared with the coded Data grid.

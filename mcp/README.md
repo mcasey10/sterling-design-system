@@ -30,7 +30,7 @@ Any terminal: PowerShell on Windows, Terminal on macOS, or the terminal in your 
    node "/full/path/to/sterling-mcp.js" --version
    ```
 
-   It prints `Sterling MCP server 1.2.0 · …`.
+   It prints `Sterling MCP server 1.3.0 · …`.
 
 3. Register it with your AI tool, once:
 

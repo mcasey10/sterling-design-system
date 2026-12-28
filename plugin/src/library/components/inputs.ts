@@ -5,12 +5,12 @@
 // the flagged border and add the focus ring.
 // Properties: Label, Value, Placeholder, Helper (text), Show label, Show helper (boolean).
 
-import { Kit, size, color, density, space, configureFrame, setSize, truncate } from "../../core/helpers";
+import { Kit, size, color, density, space, configureFrame, setSize, truncate } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, tintIcon, reference, ensureFocusRing,
   defineProp, variantAxes,
-} from "../../core/ensure";
-import type { IconIndex } from "../icons";
+} from "@mcasey10/foundry/plugin/core/ensure";
+import type { IconIndex } from "@mcasey10/foundry/plugin/library/icons";
 import { describe } from "../../../../definitions/docRegistry";
 import { defaultText } from "../../../../definitions/components";
 

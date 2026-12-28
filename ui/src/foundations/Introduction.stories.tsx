@@ -5,8 +5,8 @@ import { Link } from "../components/Link";
 import { VERSION, textClass } from "../tokens";
 import "./foundations.css";
 
-// On the published site, the website sits one folder above Storybook (set by scripts/build-site.mjs), so its pages
-// are linked relatively; anywhere else (npm run storybook), they are linked at their published addresses.
+// On the published site, the website sits one folder above Storybook (site.storybook.env in foundry.config.json),
+// so its pages are linked relatively; anywhere else (npm run storybook), they are linked at their published addresses.
 const TOKEN_SITE: string | undefined = import.meta.env.STORYBOOK_TOKEN_SITE_URL;
 const onSite = (url: string) => (TOKEN_SITE && url.startsWith(WEBSITE_URL) ? TOKEN_SITE + url.slice(WEBSITE_URL.length) : url);
 
@@ -16,8 +16,8 @@ function IntroductionPage() {
       <section>
         <h1 className={textClass("Display")}>Sterling {VERSION}</h1>
         <p>
-          A design system for data-dense applications. This is Sterling in code: React components built from the same
-          tokens and component definitions as the Figma library, so the two can't drift apart.
+          A design system for data-dense applications. This is Sterling in code: React components that follow the same
+          tokens and component definitions as the Figma library, and checks fail if the two drift apart.
         </p>
       </section>
       <section>

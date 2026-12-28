@@ -2,10 +2,10 @@
 
 ## Purpose
 Sterling is a design system for data-dense applications. It is delivered as a **local Figma
-plugin** that generates everything — variables, text styles, components, documentation pages —
-from a single token file, and as **React components in Storybook** (`ui/`) built from the same
-tokens and component definitions. One Figma file holds the library and, on its own page at the end,
-**an example built with Sterling** (a loan pooling and commitment workflow).
+plugin** that builds the Figma library — variables, text styles, components, documentation pages —
+from the token file and the component definitions, and as **React components in Storybook** (`ui/`)
+that follow the same definitions; checks fail if the two drift. One Figma file holds the library and,
+on its own page at the end, **an example built with Sterling** (a loan pooling and commitment workflow).
 
 `tokens/tokens.json` is the **source of truth**. Never hand-edit generated output in Figma and
 expect it to survive; change the tokens or plugin code and rerun the plugin.
@@ -31,9 +31,9 @@ expect it to survive; change the tokens or plugin code and rerun the plugin.
   Component architecture stay domain-neutral (placeholder labels and data). Anything specific to
   one product brief — sample data, workflow rules, domain actions, planning diagrams — belongs to
   that example's page, code (`plugin/src/example/<name>/`), and docs (`docs/examples/<name>/`).
-  `core/` and `library/` never import from `example/`. `definitions/` imports nothing from `plugin/`.
+  `library/` (and Foundry's plugin machinery) never imports from `example/`. `definitions/` imports nothing from `plugin/`.
 - **Plan before building.** Propose token and component changes for approval before writing plugin
-  code. Build incrementally: tokens → foundations → components → template.
+  code. Build incrementally, in CONTRIBUTING's order: tokens → components → guidelines and patterns → example.
 
 ## Project structure
 ```
@@ -42,7 +42,7 @@ tokens/tokens.json        Source of truth: primitives + semantic tokens,
 definitions/              Plain data about components, with no Figma code (shared with other builds):
   components.ts           THE table of variant properties, values, and component properties with
                           defaults. The plugin builds from it (`variantAxes`, `defineProp` in
-                          core/ensure.ts); a library check fails if a built component differs
+                          @mcasey10/foundry/plugin/core/ensure.ts); a library check fails if a built component differs
   grid.ts                 Data grid datasets: Column / GridRow / Dataset types, the generic placeholder data,
                           which columns stretch, and numericColumnWidth(). Shared by the plugin and ui/
   site.ts                 THE public addresses (website and its pages, repository, raw files, Release downloads,
@@ -61,34 +61,38 @@ definitions/              Plain data about components, with no Figma code (share
   guidelines.ts           THE table of Guidelines and Patterns text: each section's summary, rules, and do /
                           don't notes; each pattern's summary, use / don't use, and numbered steps. The plugin
                           draws it and builds the examples (found by position: keep the order in step)
+foundry.config.json       Everything Foundry's commands need to know about Sterling: the token collections and their
+                          CSS, the Figma plugin's pages and commands, the website, the AI export, the MCP server, the
+                          React target, the checks, the release. Foundry (the dev dependency @mcasey10/foundry, installed
+                          from its repository at a tag) holds the commands, the checks, and the plugin's machinery; its
+                          author guide (docs/author-guide.md in Foundry) explains the config and every command
+content/                  Sterling's words for what Foundry writes: ai.ts (the AI export and llms.txt), mcp.ts (the MCP
+                          server's profile), docs-sync.ts (the generated parts of docs), replay.ts (the demo replay
+                          record's words), site/ (the website's pages, pages.ts in build order, and the token
+                          reference's words, tokens.ts)
 plugin/
   manifest.json           Figma plugin manifest ("Sterling"; no network access, dynamic-page access)
-  src/main.ts             Entry point — runs "Build library" or "Build example", reports results
-  src/core/               Shared machinery, no design content:
-    meta.ts               Name, tagline, and version (version read from the root package.json)
-    tokens.ts             Typed import of tokens.json (bundled by esbuild)
-    variables.ts          Variable collections (Primitives, Color, Spacing, Size, Density)
-    textStyles.ts         Inter text styles
-    helpers.ts            Node helpers (bound fills/strokes/spacing, text, pages, mode pinning),
-                          library page order
-    ensure.ts             In-place builders: match children/variants by name, update,
-                          never recreate (keeps instance links and overrides)
-    docBlocks.ts          Documentation building blocks (paragraphs, sections, steps, stages)
-    layout.ts             Desktop screen layout: 1440 × 900, 12-col grid, column spans
-    linkCheck.ts          Before/after check that instances keep their main component
-    log.ts                Run report (created / updated / warnings)
+  src/main.ts             Entry point: hands Foundry's runPlugin Sterling's config, tokens, tables, and page builders;
+                          runs "Build library" or "Build example", reports results
+  src/meta.ts             Name, tagline, and version (version read from the root package.json)
+  src/tokens.ts           Typed import of tokens.json (bundled by esbuild), with the groups Sterling's pages read
+  src/layout.ts           Desktop screen layout: 1440 × 900, 12-col grid, column spans (figma.screen)
+                          The machinery is Foundry's (@mcasey10/foundry/plugin/): variable collections, text styles,
+                          node helpers, in-place builders (core/ensure.ts), documentation blocks, the link check, the
+                          run report, "Build library" (library/buildLibrary.ts), the read-only library loader, doc
+                          links, the library checks, and the Icon/<name> components (layer "Glyph"). See Foundry's
+                          author guide, "The Figma plugin"
   src/library/            Sterling itself:
-    buildLibrary.ts       "Build library": variables, styles, every library page, link check
-    libraryLoader.ts      Read-only library lookup, used by "Build example"
+    checkRows.ts          Sterling's rows of the library checks: link text, the generic grid's layout, the pages
+                          whose instances can hold links; the tabular-figures reminder
+    loadLibrary.ts        Sterling's read-only view of the library, used by "Build example"
     compositions.ts       Reusable layouts from library components (filter panel, view toolbar, view menu,
                           card, link row); used by the Patterns page and by examples
-    docLinks.ts           Sets documentation links from the registry (after Guidelines / Patterns are drawn)
-    checks.ts             Library checks: definitions matched, descriptions, doc links, registry coverage,
-                          hidden Primitives
-    icons.ts              Icon/<name> components drawn from definitions/icons.ts (layer "Glyph")
     components/*.ts       One spec per component; grid and bulk bar are data/spec-driven
                           (grid.ts also builds Skeleton row and Empty state; menu.ts builds
                           Input/Option and Input/Menu)
+    pages/names.ts        Names of the library pages Sterling's pages and checks refer to (the order is
+                          foundry.config.json's figma.pages)
     pages/cover.ts        Cover page: name, tagline, version, component montage (rebuilt each run)
     pages/readme.ts       Read me page (rebuilt each run at the same position)
     pages/foundations.ts  Foundations page (rebuilt each run at the same position)
@@ -109,7 +113,7 @@ plugin/
                           grid layout, annotation targets
   tsconfig.json           TypeScript config (uses @figma/plugin-typings)
   package.json            build (esbuild → dist/code.js), watch, typecheck
-  dist/                   Build output (gitignored)
+  dist/                   Build output
 ui/                       Sterling in code (React + Storybook, Vite). Own package.json; Node 20.19+
   .storybook/             main.ts, preview.tsx (token CSS, Theme / Density toolbar, a11y as errors),
                           manager.ts (title with the version)
@@ -125,15 +129,18 @@ ui/                       Sterling in code (React + Storybook, Vite). Own packag
                           Dialog is a native <dialog>. No other runtime dependencies besides React
   src/stories/definitions.tsx  Docs text (docRegistry), controls and defaults, and the "All variants"
                           grid (columns = State, forced with the pseudo-states addon), all from definitions/
-  src/parity/             parity.ts (how definitions map to code: no `state` prop; hover / focus /
-                          pressed are CSS, disabled is a boolean prop) and coded.ts (coded components)
-  scripts/check-parity.ts `npm run check:parity`: every defined component is coded (24 of 24) and follows
-                          definitions/components.ts; a new Figma component fails it until it is coded
+  src/parity/coded.ts     The coded components (Figma name → React component and source file). How a definition
+                          maps to code (no `state` prop; hover / focus / pressed are CSS, disabled is a boolean
+                          prop, other State parts are definitions/contract.ts's stateInputs) is Foundry's React
+                          mapping and parity rules (@mcasey10/foundry/targets/react/).
+                          `npm run check:parity`: every defined component is coded (24 of 24) and follows
+                          definitions/components.ts and definitions/contract.ts; a new Figma component fails it
+                          until it is coded
   src/index.ts            Everything the sterling-ui package exports: every component, its props type, the
                           grid's data types, numericColumnWidth, textClass, densityClass. A new component is
-                          added here too (check:ai fails otherwise)
-  scripts/build-package.mjs  `npm run package`: ui/package/ (gitignored) and sterling-ui-<version>.tgz, with
-                          dist/index.js, dist/types/, dist/styles.css (tokens + components), dist/fonts.css.
+                          added here too (check:ai fails otherwise).
+                          `npm run package` (foundry package): ui/package/ (gitignored) and sterling-ui-<version>.tgz,
+                          with dist/index.js, dist/types/, dist/styles.css (tokens + components), dist/fonts.css.
                           Private: installed from the tarball, never published to a registry
   src/examples/<name>/    Example screens written against the sterling-ui package (Storybook resolves it to
                           src/index.ts). Examples › Pool loans is the demo session's screen: committed as
@@ -141,108 +148,112 @@ ui/                       Sterling in code (React + Storybook, Vite). Own packag
                           sterling-ui, React, and its own files; never a component's internal stl- classes
   scripts/export-demo-data.ts  Writes demo/data/pool-2026-07.json from the plugin's loan example (data and
                           rules only); `npm run check:demo-data` fails if it is out of date
-  scripts/lib/ai-export.ts  Builds the export in ai/ from the sources; scripts/export-ai.ts writes it
-                          (`npm run export:ai`), scripts/check-ai.ts checks it (`npm run check:ai`)
 ai/                       The machine-readable export for AI tools (committed, generated: never hand-edit):
                           index.json, components.json, tokens.dtcg.json (DTCG 2025.10), guidelines.json.
-                          Regenerate with `npm run export:ai` after changing tokens, definitions/, or coded.ts
+                          `npm run export:ai` (foundry export:ai) writes it from the sources and content/ai.ts;
+                          `npm run check:ai` checks it. Regenerate after changing tokens, definitions/, or coded.ts
 demo/                     The demo kit: a test of building a screen from what Sterling publishes (demo/README.md).
                           template/ (empty app, the session's CLAUDE.md and settings), data/, prompt.md.
-                          `npm run demo:kit` builds demo/kit/ (gitignored). NEVER commit a local path: the
-                          folders the session must not read come from demo/kit.local.json (gitignored)
-mcp/                      A read-only MCP server over the export, for AI tools. Own package.json (exact dependency
-                          versions: @modelcontextprotocol/sdk, zod); stdio only, NO network access, nothing on npm
-  scripts/build.mjs       Copies ai/ into data/ (gitignored) and bundles everything into dist/server.js (gitignored)
-  src/tools.ts            THE table of the eight tools: name, description (what a client reads), arguments, logic.
-                          src/tool-names.ts lists the names (also used by llms.txt); src/lookup.ts matches names
-                          and finds the closest for an unknown one; src/server.ts wires tools to the protocol
-  test/                   `npm run check:mcp` (root): every tool, the bundled data against ai/, no network code,
-                          and the built file running alone in an empty folder. Rebuild after `npm run export:ai`
-scripts/contrast-check.mjs  Reports WCAG contrast for every pair in tokens.json
-                          `contrast.rules`; fails if body text < 4.5:1 or large
-                          text/UI < 3:1. Run: `npm run contrast` (repo root)
-scripts/check-tokens.mjs  Token checks: every published token (color, spacing, size, density) has a
-                          description in its group's "$descriptions"; versions agree. Run: `npm run check:tokens`
-scripts/build-token-css.mjs   Token CSS for code: `npm run tokens:css` writes dist/tokens.css (gitignored)
-scripts/build-token-site.mjs  The token reference: `npm run tokens:site` writes site/tokens/index.html,
-                          site/tokens.css (gitignored; the same CSS), and site/fonts/ (Inter 3.19 copied
-                          from ui/node_modules/inter-ui, when installed). Addresses from ai/index.json
-scripts/lib/page-shell.mjs  The website's page shell: head, fonts, token CSS, the site navigation (NAV: two groups,
-                          Sterling and Build with AI; the header shows both, then the current group's pages), the Light /
-                          Dark switch, the footer. Every website page uses it; phone width up
-ui/scripts/build-pages.ts `npm run pages` (in ui/): Start here (site/index.html) from AUDIENCES in
-                          definitions/audiences.ts, Install sterling-ui (site/install/) from definitions/setup.ts, and
-                          Sterling and AI tools (site/ai-tools/): Chip/Status followed from source to code in seven
-                          steps, the MCP setup block (ending with a first prompt); the demo replay (site/demo/); and the live example
-                          (site/example/: Examples › Pool loans from the built Storybook in a frame, under a slim bar,
-                          with Open Graph tags for link previews); and Five follow-up runs (site/runs/; its text and Start
-                          here's "Two builds" section are in ui/scripts/lib/repeat-runs.ts, the pictures in
-                          docs/demo/runs/images/). Needs the MCP server built (npm run build in mcp/)
+                          `npm run demo:kit` builds demo/kit/ (gitignored). NEVER commit a user name or a real user
+                          folder. The demo series' run folders, named in docs/demo/runs/, are allowed. The folders the
+                          session must not read come from demo/kit.local.json (gitignored)
+mcp/                      The read-only MCP server over the export, for AI tools: Foundry's server
+                          (@mcasey10/foundry/mcp/: the eight tools in src/tools.ts, stdio only, NO network access)
+                          with Sterling's profile (content/mcp.ts) bundled in. Sterling's mcp/ holds package.json,
+                          README.md, and test/fixture.json; nothing on npm.
+                          `npm run build` (in mcp/) copies ai/ into data/ (gitignored) and bundles everything into
+                          dist/server.js (gitignored)
+  test/fixture.json       What `npm run check:mcp` (root) asserts about Sterling: counts, categories, the package, and
+                          calls to every tool; with Foundry's own tests: the bundled data against ai/, no network
+                          code, and the built file running alone in an empty folder. Rebuild after `npm run export:ai`
+(npm scripts)             Root npm scripts call Foundry's commands by name (contrast, check:tokens, tokens:css,
+                          tokens:site, site, diagrams, figma:fingerprint, …); ui/'s and mcp/'s do the same. What each
+                          reads and writes is in Foundry's author guide, "Commands". Sterling's own facts:
+                          `npm run contrast` fails if body text < 4.5:1 or large text/UI < 3:1 (`contrast.rules` in
+                          tokens.json); `npm run check:tokens`: every published token (color, spacing, size, density)
+                          has a description in its group's "$descriptions", and the versions agree; `npm run
+                          tokens:css` writes dist/tokens.css; `npm run tokens:site` writes site/tokens/index.html,
+                          site/tokens.css, and site/fonts/ (Inter 3.19 from ui/node_modules/inter-ui).
+                          The website's page shell (head, fonts, token CSS, the family strip from site.family, the
+                          navigation: two groups, Sterling and Build with AI, from foundry.config.json's site.nav; the
+                          Light / Dark switch; the footer; text filling its column, site.fillColumn) is Foundry's
+                          (@mcasey10/foundry/site/shell.mjs). Every website page uses it; phone width up
+content/site/             Sterling's website pages (`npm run pages` in ui/, foundry site:pages): Start here
+                          (site/index.html, with its link-preview picture docs/images/preview.png) from AUDIENCES in
+                          definitions/audiences.ts; How Sterling is built (site/how-its-built/): the two builds side by
+                          side (figures.ts), then Build 1 and Build 2 in detail, drawn by Foundry from site.buildDiagrams
+                          (how-its-built.ts says how Sterling's sub-folder scripts are read); Install sterling-ui
+                          (site/install/) from definitions/setup.ts, and Sterling and AI tools (site/ai-tools/):
+                          Chip/Status followed from source to code in seven steps, the MCP setup block (ending with a
+                          first prompt); the demo replay (site/demo/); and the live example (site/example/: Examples ›
+                          Pool loans from the built Storybook in a frame, under a slim bar, with Open Graph tags for
+                          link previews); and Five follow-up runs (site/runs/; its text is in
+                          ui/scripts/lib/repeat-runs.ts, the pictures in docs/demo/runs/images/). Start here keeps a
+                          one-sentence "Two builds" section (#two-builds, which the published deck links).
+                          Needs the MCP server built (npm run build in mcp/)
 ui/scripts/lib/excerpts.ts  THE AI page's excerpts, read from the real files by selector (TS entry, JSON path, lines,
                           code symbol); each must match once. Step 7's code must be identical to 2872cf0, as delivered.
-                          `npm run check:excerpts` runs them (needs git history and the built MCP server)
-mcp/scripts/exchange.mjs  A real exchange with the built server (tools/list, get_component, get_pattern), as JSON,
-                          for the AI page's step 6
+                          `npm run check:excerpts` runs them (needs git history and the built MCP server). Step 6's
+                          exchange with the built server comes from Foundry (@mcasey10/foundry/mcp/exchange.mjs)
 definitions/setup.ts      THE setup instructions (Where / You need / Do / Scope / It worked if + Next / If it didn't),
                           shown by the website and mcp/README.md. Do = every action, numbered, in order (a skip
                           condition opens its step); You need = requirement, check, one-line pointer, never instructions;
                           It worked if only describes what you see, never a new step
                           (the rule is in setup.ts's header and CONTRIBUTING, Writing for Sterling)
-ui/scripts/demo-extract.ts  `npm run demo:extract -- <transcript.jsonl> --banned <file>`: writes docs/demo/session.json
-                          (the demo replay's record) from the demo session's transcript: the request, each MCP call with
-                          its answer shortened, the session's notes; no paths, no user messages, no reasoning. The banned
-                          terms come from a file outside the repo. Never commit a transcript. `npm run
-                          check:demo-session` (scripts/check-demo-session.mjs) checks the record. docs/demo/ also holds
-                          the screen as delivered (rendered from 2872cf0's own Storybook), for the /demo/ page
-ui/scripts/check-interactions.mjs  `npm run check:interactions` (needs a Storybook build): runs every story with a play
+docs/demo/session.json    The demo replay's record. `npm run demo:extract -- <transcript.jsonl> --banned <file>` (in
+                          ui/; foundry demo:extract) writes it from the demo session's transcript: the request, each
+                          MCP call with its answer shortened, the session's notes; no paths, no user messages, no
+                          reasoning; its words from content/replay.ts. The banned terms come from a file outside the
+                          repo. Never commit a transcript. `npm run check:demo-session` checks the record. docs/demo/
+                          also holds the screen as delivered (rendered from 2872cf0's own Storybook), for the /demo/ page
+(more checks)             `npm run check:interactions` (needs a Storybook build): runs every story with a play
                           function (tagged play-fn) in headless Chrome; fails if it throws. Examples › Pool loans ›
                           Filter counts checks the loan counts after a filter, Reset, "Any lender", and Clear all;
-                          Loans by status, wrapped checks no wrapped line starts with a separator, at every width
-ui/scripts/check-site.mjs `npm run check:site`: every website page, axe in Light and Dark (system preference
+                          Loans by status, wrapped checks no wrapped line starts with a separator, at every width.
+                          `npm run check:site`: every website page, axe in Light and Dark (system preference
                           emulated), as loaded and as without JavaScript (script-added parts marked data-script-added),
                           no sideways scroll at 375px, every internal link and anchor, the AI page's steps by keyboard,
-                          every Storybook story id a page links or frames (against storybook/index.json), og:image files
-scripts/build-site.mjs    `npm run site`: site/ = Start here + install/ + tokens/ + ai-tools/ + demo/ + example/ + Storybook under
-                          storybook/ + a copy of ai/ + llms.txt (what Pages publishes); builds the MCP server first;
-                          scripts/serve-site.mjs (`npm run site:serve`)
-ui/scripts/docs-sync.ts   `npm run docs:sync`: writes the generated parts of docs between `<!-- generated: … -->`
-                          markers: README's Start here table (AUDIENCES), mcp/README.md's setup block (setup.ts),
-                          docs/figma-community.md's version and counts, and docs/reference.md's icon count.
-                          `npm run check:docs-sync` fails if stale
+                          every Storybook story id a page links or frames (against storybook/index.json), og:image files.
+                          `npm run site`: site/ = Start here + install/ + how-its-built/ + tokens/ + ai-tools/ + demo/ +
+                          example/ + runs/ + Storybook under storybook/ + a copy of ai/ + llms.txt (what Pages publishes); builds
+                          the MCP server first; `npm run site:serve` shows it.
+                          `npm run docs:sync` (rules in content/docs-sync.ts): writes the generated parts of docs between
+                          `<!-- generated: … -->` markers: README's Start here table (AUDIENCES), mcp/README.md's setup
+                          block (setup.ts), docs/figma-community.md's version and counts, and docs/reference.md's icon
+                          count. `npm run check:docs-sync` fails if stale
 docs/figma-community.md   The Figma Community page text (pasted at release); docs/github-about.md: the About panel
 docs/decks/               Public slide decks (<deck>/<deck>.pptx and the PDF made from it), indexed in its README.md;
                           linked from LinkedIn, not from any page. `npm run site` publishes each PDF at decks/<deck>.pdf
-                          (DECKS_URL). `npm run check:decks` (ui/scripts/check-decks.mjs) reads them
-scripts/check-release-date.mjs  `npm run check:release-date`: fails while the placeholder RELEASE-DATE is in
+                          (DECKS_URL). `npm run check:decks` reads them
+(release checks)          `npm run check:release-date`: fails while the placeholder RELEASE-DATE is in
                           CHANGELOG.md, ai/, site/llms.txt, or mcp/dist/server.js. The version is set with the
-                          placeholder; the date is written in last. It must pass before any push
-scripts/figma-fingerprint.mjs  `npm run figma:fingerprint -- <file key>`: the call that fingerprints a Figma file
-                          (read-only code in scripts/lib/figma-fingerprint.js: every library page, variable, text
-                          style); `-- compare before.json after.json` compares two. Never commit a file key
-scripts/lib/llms.mjs      Renders llms.txt from ai/index.json (`llmsTxt`: intro, guidance, sections of text and
-                          links). To add a section, add it in ui/scripts/lib/ai-export.ts; check:ai validates it
-scripts/lib/tokens.mjs    Shared token loading, alias resolution, and contrast evaluation
-scripts/lib/token-names.mjs  Token name → CSS name (no imports; shared with ui/)
-scripts/lib/token-css.mjs The one generator of the token CSS. CSS names carry the `stl-` code prefix
-                          (--stl-space-8, .stl-text-body); Figma names take no prefix. Never hand-edit
-                          generated CSS
-package.json              Version (the single source; shown on the Cover and Read me pages) and root
-                          scripts (contrast check, token checks, token site); no dependencies
+                          placeholder; the date is written in last. It must pass before any push.
+                          `npm run figma:fingerprint -- <file key>`: the call that fingerprints a Figma file
+                          (read-only code in @mcasey10/foundry/release/figma-fingerprint.js: every library page,
+                          variable, text style); `-- compare before.json after.json` compares two. Never commit a
+                          file key.
+                          llms.txt is rendered from ai/index.json (`llmsTxt`: intro, guidance, sections of text and
+                          links). To add a section, add it in content/ai.ts; check:ai validates it
+scripts/lib/token-names.mjs  Token name → CSS name (no imports; shared with ui/; `npm run check:tokens` confirms it
+                          gives Foundry's names). CSS names carry the `stl-` code prefix (--stl-space-8,
+                          .stl-text-body); Figma names take no prefix. Never hand-edit generated CSS
+package.json              Version (the single source; shown on the Cover and Read me pages), root scripts, and the
+                          one dev dependency, Foundry
 README.md                 Public front page: what Sterling is, what's in it, how it's built, how to run it
 docs/reference.md         Maintainer reference: every collection, component, property, and tool option
 CONTRIBUTING.md           Propose, build, check, release; versioning rules
 CHANGELOG.md              Every release, starting at 1.0.0
 LICENSE, LICENSE-docs.md  MIT for code; CC BY 4.0 for documentation and design content
-.github/workflows/        ci.yml (checks on every push and pull request); pages.yml (publishes the token
-                          site from main; skipped while the repo is private)
+.github/workflows/        ci.yml (checks on every push and pull request); pages.yml (publishes the website
+                          from a release tag v*; skipped while the repo is private)
 ARCHITECTURE.md           How it fits together, for designers
 docs/mermaid-config.json, docs/mermaid.css   Shared settings for rendering diagrams
 docs/diagrams/            Library diagrams: ai-layer.mmd (how the AI layer is built and used; on the AI page),
                           rendered per color mode in Sterling's colors from the tokens (ai-layer.svg, ai-layer.dark.svg)
-docs/examples/<name>/     Planning docs for an example: .mmd sources (source of truth) and rendered .svg
-scripts/render-diagrams.mjs  `npm run diagrams`: every .mmd in docs/ → SVG beside it (Mermaid CLI, pinned in
-                          scripts/lib/diagrams.mjs, which also builds the per-mode colors), stamped with the hash of
-                          the source (and colors). `npm run check:diagrams` fails if either changed without a
+docs/examples/<name>/     Planning docs for an example: .mmd sources (source of truth) and rendered .svg.
+                          `npm run diagrams`: every .mmd in docs/ → SVG beside it (the Mermaid CLI version pinned in
+                          foundry.config.json's diagrams, which also maps the per-mode colors), stamped with the hash
+                          of the source (and colors). `npm run check:diagrams` fails if either changed without a
                           re-render. Never hand-edit a rendered SVG
 ```
 
@@ -267,7 +278,7 @@ scripts/render-diagrams.mjs  `npm run diagrams`: every .mmd in docs/ → SVG bes
   a page divider · Example: Loan pooling.
 - **Menu commands**: "Build library" (variables, styles, every library page; never touches an
   example's screens or data) and "Build example" (only the example page; reads the library via
-  libraryLoader and never writes to variables, styles, or library pages).
+  loadLibrary.ts, on Foundry's libraryLoader, and never writes to variables, styles, or library pages).
 
 ## Update strategy
 - **Documentation frames** (Cover, Read me, Foundations, Guidelines, Patterns, an example's About frame):

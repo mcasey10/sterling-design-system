@@ -11,8 +11,24 @@
 //     entry under Guidelines › Component usage in the Figma file, or its Docs page in Storybook. Set docs to
 //     send one component somewhere else.
 // Components whose names start with "_" (demo and example components) aren't published and need no entry.
+// The format (the types) and the helpers that read it are Foundry's (@mcasey10/foundry/format/docs.ts); this file narrows the
+// section and pattern names to Sterling's and re-exports the helpers, so their importers are unchanged.
 
 import { STORYBOOK_URL } from "./pluginAddresses";
+import { targets } from "../foundry.config.json";
+import type * as Docs from "@mcasey10/foundry/format/docs";
+import { storybookDocs } from "@mcasey10/foundry/format/docs";
+
+export { isPublished, targetLabel, targetFrameName, isOneSentence } from "@mcasey10/foundry/format/docs";
+
+/**
+ * Sterling's Storybook Docs pages: each component's under the title in foundry.config.json
+ * (targets.react.storybook.docsTitle, "Components/"), every icon on one page (the folder of iconDocs, "Icon").
+ */
+const DOCS_PAGES = storybookDocs(targets.react.storybook.docsTitle, targets.react.storybook.iconDocs);
+
+/** The id of a component's Docs page in Storybook, e.g. "Controls/Icon button" → "components-controls-icon-button--docs". */
+export const storybookDocsId = DOCS_PAGES.storybookDocsId;
 
 /** Sections of the Guidelines page; each is a frame named "Guideline/<section>". */
 export type GuidelineSection =
@@ -22,28 +38,10 @@ export type PatternName =
   | "Filters, grid, and bulk actions" | "Bulk action bar" | "Filter panel and chips" | "Saved views" | "Status chips"
   | "Warning and exception cells" | "Confirmation dialog" | "Form layout" | "Loading, empty, and error states";
 
-export type DocTarget =
-  | { page: "Guidelines"; section: GuidelineSection }
-  | { page: "Guidelines"; component: string }
-  | { page: "Patterns"; pattern: PatternName }
-  | { url: string; label?: string };
-
-export interface ComponentDoc {
-  description: string;
-  details: string;
-  use: string;
-  dont: string;
-  related: DocTarget[];
-  docs?: DocTarget;
-  /**
-   * Variants shown side by side in the component's entry under Guidelines › Component usage (variant
-   * property → value). Default: the component's default variant alone.
-   */
-  preview?: Record<string, string>[];
-}
-
+export type DocTarget = Docs.DocTarget<GuidelineSection, PatternName>;
+export type ComponentDoc = Docs.ComponentDoc<GuidelineSection, PatternName>;
 /** A component's documentation with its link target resolved. */
-export type ResolvedDoc = ComponentDoc & { docs: DocTarget };
+export type ResolvedDoc = Docs.ResolvedDoc<GuidelineSection, PatternName>;
 
 /**
  * Where each published component's documentation link points (the link in Figma's Component documentation
@@ -60,17 +58,8 @@ export const DOCS_TARGET: "figma" | "storybook" = "storybook";
 // needs, so the plugin doesn't bundle the rest. STORYBOOK_URL is re-exported here, where it used to be.
 export { STORYBOOK_URL } from "./pluginAddresses";
 
-/** A Storybook title as it appears in a story id: lowercase, with every run of other characters as one hyphen. */
-const storyId = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-/**
- * The id of a component's Docs page in Storybook, e.g. "Controls/Icon button" → "components-controls-icon-button--docs".
- * Every icon shares the Icon page. `npm run check:docs` fails if a published component has no such page.
- */
-export const storybookDocsId = (name: string) => `${storyId(`Components/${name.startsWith("Icon/") ? "Icon" : name}`)}--docs`;
-
 /** The address of a component's Docs page in the published Storybook. */
-export const storybookDocsUrl = (name: string) => `${STORYBOOK_URL}?path=/docs/${storybookDocsId(name)}`;
+export const storybookDocsUrl = (name: string) => DOCS_PAGES.storybookDocsUrlAt(STORYBOOK_URL, name);
 
 /** A component's default documentation target, by DOCS_TARGET. */
 function defaultTarget(name: string, inFigma: DocTarget): DocTarget {
@@ -356,26 +345,3 @@ export function docFor(name: string): ResolvedDoc | undefined {
 
 /** The one-sentence Figma description for a component ("" if missing, which the library checks report). */
 export const describe = (name: string) => docFor(name)?.description ?? "";
-
-/** True if a component is published (names starting with "_" or "." are hidden from publishing). */
-export const isPublished = (name: string) => !name.startsWith("_") && !name.startsWith(".");
-
-/** Human-readable name of a documentation target, e.g. "Guidelines › Data display". */
-export function targetLabel(t: DocTarget): string {
-  if ("url" in t) return t.label ?? t.url;
-  if (t.page === "Patterns") return `Patterns › ${t.pattern}`;
-  return "component" in t ? `Guidelines › Component usage › ${t.component}` : `Guidelines › ${t.section}`;
-}
-
-/** The name of the frame a Guidelines or Patterns target points to. */
-export function targetFrameName(t: Exclude<DocTarget, { url: string }>): string {
-  if (t.page === "Patterns") return `Pattern/${t.pattern}`;
-  return "component" in t ? `Component/${t.component}` : `Guideline/${t.section}`;
-}
-
-/** True if a description is exactly one sentence: one ending punctuation mark, at the end. */
-export function isOneSentence(text: string): boolean {
-  const t = text.trim();
-  const ends = t.match(/[.!?](?=\s|$)/g) ?? [];
-  return t.length > 0 && ends.length === 1 && /[.!?]$/.test(t);
-}

@@ -10,39 +10,19 @@
 // plugin/src/library/pages/guidelines.ts and patterns.ts. Text there is found by position, so keep the
 // order of do / don't pairs and steps in step with those files.
 
+// The format (DoDont, Guideline, PatternDoc) and sentence() are Foundry's (@mcasey10/foundry/format/guidelines.ts); the names
+// here are Sterling's sections and patterns.
+
 import { ICON_DOC } from "./docRegistry";
 import type { GuidelineSection, PatternName } from "./docRegistry";
+import type * as Format from "@mcasey10/foundry/format/guidelines";
+import { sentence } from "@mcasey10/foundry/format/guidelines";
 
-/** A do / don't pair: the rule it shows, and the note under each example. */
-export interface DoDont {
-  title: string;
-  do: string;
-  dont: string;
-}
-
-export interface Guideline {
-  name: Exclude<GuidelineSection, "Component usage">;
-  summary: string;
-  /** A table shown instead of rules (Principles). The first column groups rows: "" continues the group above. */
-  table?: { headers: string[]; rows: string[][] };
-  /** Term and text, in page order. */
-  rules: [string, string][];
-  doDont: DoDont[];
-}
-
-export interface PatternDoc {
-  name: PatternName;
-  summary: string;
-  /** Completes "Use when …". */
-  use: string;
-  /** Completes "Don't use when …". */
-  dont: string;
-  /** Numbered from 1: the label above a region of the composition, and the note with the same number. */
-  steps: [label: string, note: string][];
-}
-
-/** "starting a data view" → "Starting a data view": turns a "use when" phrase into a sentence. */
-export const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export { sentence };
+export type DoDont = Format.DoDont;
+/** A Guidelines section's text (Component usage is drawn from the documentation registry instead). */
+export type Guideline = Format.Guideline<Exclude<GuidelineSection, "Component usage">>;
+export type PatternDoc = Format.PatternDoc<PatternName>;
 
 export const GUIDELINES: Guideline[] = [
   {
